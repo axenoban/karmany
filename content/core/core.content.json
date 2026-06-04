@@ -7,6 +7,8 @@
     "turnSeconds": 60,
     "startingHandSize": 0,
     "startingLegacyPoints": 0,
+    "legacyTarget": 5,
+    "marketSize": 3,
     "startingTileId": "refugio_valle_jade"
   },
   "resources": {
@@ -325,6 +327,46 @@
       ],
       "effects": ["draw_resonance_2_discard_1"]
     }
+  },
+  "cards": {
+    "resonancia_eco_menor": {
+      "name": "Resonancia de Eco Menor",
+      "type": "resonance",
+      "image": "assets/processed/cards/resonancia_eco_menor.png",
+      "power": 0,
+      "effects": ["draw_resonance_2_discard_1"]
+    },
+    "resonancia_impulso": {
+      "name": "Resonancia de Impulso",
+      "type": "resonance",
+      "image": "assets/processed/cards/resonancia_impulso.png",
+      "power": 2,
+      "effects": ["power_plus_2"]
+    },
+    "resonancia_calma": {
+      "name": "Resonancia de Calma",
+      "type": "resonance",
+      "image": "assets/processed/cards/resonancia_calma.png",
+      "power": 0,
+      "effects": ["grant_ek_2"]
+    },
+    "resonancia_raiz": {
+      "name": "Resonancia de Raíz",
+      "type": "resonance",
+      "image": "assets/processed/cards/resonancia_raiz.png",
+      "power": 0,
+      "effects": ["grant_mn_1"]
+    }
+  },
+  "decks": {
+    "resonance": {
+      "name": "Mazo de Resonancias",
+      "cards": [
+        "resonancia_eco_menor",
+        "resonancia_impulso",
+        "resonancia_calma",
+        "resonancia_raiz"
+      ]
+    }
   }
 }
-

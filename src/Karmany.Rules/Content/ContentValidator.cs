@@ -9,6 +9,8 @@ public static class ContentValidator
         Require(content.Rules.PlayersMin >= 1, "rules.playersMin must be at least 1.", errors);
         Require(content.Rules.PlayersMax >= content.Rules.PlayersMin, "rules.playersMax must be >= playersMin.", errors);
         Require(content.Rules.TurnSeconds > 0, "rules.turnSeconds must be positive.", errors);
+        Require(content.Rules.LegacyTarget > content.Rules.StartingLegacyPoints, "rules.legacyTarget must be greater than startingLegacyPoints.", errors);
+        Require(content.Rules.MarketSize >= 0, "rules.marketSize must be >= 0.", errors);
         Require(!string.IsNullOrWhiteSpace(content.Rules.StartingTileId), "rules.startingTileId is required.", errors);
         Require(content.Tiles.ContainsKey(content.Rules.StartingTileId), $"starting tile '{content.Rules.StartingTileId}' does not exist.", errors);
 
@@ -19,6 +21,8 @@ public static class ContentValidator
         ValidateKeys("karmany", content.Karmany.Keys, errors);
         ValidateKeys("beasts", content.Beasts.Keys, errors);
         ValidateKeys("equipment", content.Equipment.Keys, errors);
+        ValidateKeys("cards", content.Cards.Keys, errors);
+        ValidateKeys("decks", content.Decks.Keys, errors);
 
         foreach (var (id, effect) in content.Effects)
         {
@@ -31,6 +35,13 @@ public static class ContentValidator
             foreach (var nestedEffect in effect.Effects)
             {
                 Require(content.Effects.ContainsKey(nestedEffect), $"effect '{id}' references unknown nested effect '{nestedEffect}'.", errors);
+            }
+
+            if (effect.Kind == "draw_cards")
+            {
+                Require(!string.IsNullOrWhiteSpace(effect.Deck), $"effect '{id}' requires deck.", errors);
+                Require(effect.Deck is not null && content.Decks.ContainsKey(effect.Deck), $"effect '{id}' references unknown deck '{effect.Deck}'.", errors);
+                Require(effect.Count > 0, $"effect '{id}' requires count > 0.", errors);
             }
         }
 
@@ -72,6 +83,23 @@ public static class ContentValidator
             Require(!string.IsNullOrWhiteSpace(equipment.Name), $"equipment '{id}' requires name.", errors);
             ValidateResourceAmounts($"equipment '{id}' cost", equipment.Cost, content, errors);
             ValidateEffectRefs($"equipment '{id}' effects", equipment.Effects, content, errors);
+        }
+
+        foreach (var (id, card) in content.Cards)
+        {
+            Require(!string.IsNullOrWhiteSpace(card.Name), $"card '{id}' requires name.", errors);
+            Require(card.Power >= 0, $"card '{id}' power must be >= 0.", errors);
+            ValidateEffectRefs($"card '{id}' effects", card.Effects, content, errors);
+        }
+
+        foreach (var (id, deck) in content.Decks)
+        {
+            Require(!string.IsNullOrWhiteSpace(deck.Name), $"deck '{id}' requires name.", errors);
+            Require(deck.Cards.Count > 0, $"deck '{id}' must include at least one card.", errors);
+            foreach (var cardId in deck.Cards)
+            {
+                Require(content.Cards.ContainsKey(cardId), $"deck '{id}' references unknown card '{cardId}'.", errors);
+            }
         }
 
         return errors;
@@ -126,4 +154,3 @@ public static class ContentValidator
         }
     }
 }
-

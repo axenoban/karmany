@@ -10,11 +10,10 @@ Este directorio contendra pruebas automatizadas para:
 
 ## Pruebas actuales
 
-`Karmany.Rules.Tests` es una prueba de consola sin dependencias externas. Carga `content/core/core.content.json`, inicia una partida de 4 jugadores, explora, mueve, combate y valida avance de turno.
+`Karmany.Rules.Tests` es una prueba de consola sin dependencias externas. Carga `content/core/core.content.json`, inicia partidas de 4 jugadores, explora, resuelve decisiones de descarte, mueve, compra equipo, combate, valida avance de turno y comprueba victoria por PL.
 
 Ejecutar:
 
 ```powershell
 dotnet run --project tests\Karmany.Rules.Tests\Karmany.Rules.Tests.csproj
 ```
-

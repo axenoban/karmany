@@ -50,7 +50,7 @@ require(content.rules, "rules is required.");
 require(Number.isInteger(content.rules?.turnSeconds) && content.rules.turnSeconds > 0, "rules.turnSeconds must be positive.");
 require(has(content.tiles, content.rules?.startingTileId), `starting tile '${content.rules?.startingTileId}' does not exist.`);
 
-for (const mapName of ["resources", "effects", "tiles", "trainers", "karmany", "beasts", "equipment"]) {
+for (const mapName of ["resources", "effects", "tiles", "trainers", "karmany", "beasts", "equipment", "cards", "decks"]) {
   validateMap(mapName, content[mapName]);
 }
 
@@ -58,6 +58,12 @@ for (const [id, effect] of Object.entries(content.effects ?? {})) {
   require(supportedEffectKinds.has(effect.kind), `effect '${id}' has unsupported kind '${effect.kind}'.`);
   if (effect.resource) {
     require(has(content.resources, effect.resource), `effect '${id}' references unknown resource '${effect.resource}'.`);
+  }
+
+  if (effect.kind === "draw_cards") {
+    require(effect.deck, `effect '${id}' requires deck.`);
+    require(has(content.decks, effect.deck), `effect '${id}' references unknown deck '${effect.deck}'.`);
+    require(Number.isInteger(effect.count) && effect.count > 0, `effect '${id}' count must be > 0.`);
   }
 
   validateEffectRefs(`effect '${id}' effects`, effect.effects);
@@ -96,6 +102,20 @@ for (const [id, equipment] of Object.entries(content.equipment ?? {})) {
   validateEffectRefs(`equipment '${id}' effects`, equipment.effects);
 }
 
+for (const [id, card] of Object.entries(content.cards ?? {})) {
+  require(card.name, `card '${id}' requires name.`);
+  require(Number.isInteger(card.power) && card.power >= 0, `card '${id}' power must be >= 0.`);
+  validateEffectRefs(`card '${id}' effects`, card.effects);
+}
+
+for (const [id, deck] of Object.entries(content.decks ?? {})) {
+  require(deck.name, `deck '${id}' requires name.`);
+  require(Array.isArray(deck.cards) && deck.cards.length > 0, `deck '${id}' must include cards.`);
+  for (const cardId of deck.cards ?? []) {
+    require(has(content.cards, cardId), `deck '${id}' references unknown card '${cardId}'.`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Content validation failed for ${file}`);
   for (const error of errors) {
@@ -105,4 +125,3 @@ if (errors.length > 0) {
 }
 
 console.log(`Content validation passed: ${file}`);
-

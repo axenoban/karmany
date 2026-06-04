@@ -20,5 +20,10 @@ Estructura prevista:
 - turnos de 60 segundos desde contenido;
 - exploracion;
 - movimiento;
-- efectos simples;
+- robo, mano y descarte de cartas;
+- decisiones pendientes;
+- mirada privada de losetas;
+- bono de poder consumible;
+- mercado y compra de equipo;
 - combate basico.
+- condicion de victoria por PL.

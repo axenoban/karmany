@@ -4,6 +4,7 @@ public enum GamePhase
 {
     Setup,
     PlayerTurn,
+    WaitingForDecision,
     Completed
 }
 
@@ -12,7 +13,9 @@ public enum GameActionType
     EndTurn,
     ExploreTile,
     MoveToTile,
-    FightBeast
+    FightBeast,
+    ResolveDecision,
+    BuyEquipment
 }
 
 public sealed record GameSetupOptions
@@ -37,6 +40,9 @@ public sealed record GameAction
     public string PlayerId { get; init; } = "";
     public string? TargetTileInstanceId { get; init; }
     public string? BeastId { get; init; }
+    public string? EquipmentId { get; init; }
+    public string? DecisionId { get; init; }
+    public List<string> SelectedIds { get; init; } = new();
     public int BonusPower { get; init; }
 }
 
@@ -61,7 +67,12 @@ public sealed class GameState
     public List<PlayerState> Players { get; init; } = new();
     public BoardState Board { get; init; } = new();
     public List<string> TileDeck { get; init; } = new();
+    public Dictionary<string, DeckState> Decks { get; init; } = new(StringComparer.Ordinal);
+    public List<string> Market { get; init; } = new();
+    public List<string> EquipmentMarketDeck { get; init; } = new();
+    public List<PendingDecision> PendingDecisions { get; init; } = new();
     public List<GameEvent> Events { get; init; } = new();
+    public string? WinnerPlayerId { get; set; }
 
     public PlayerState CurrentPlayer => Players[CurrentPlayerIndex];
 }
@@ -74,9 +85,11 @@ public sealed class PlayerState
     public bool IsBot { get; init; }
     public string LocationTileInstanceId { get; set; } = "";
     public int LegacyPoints { get; set; }
+    public int PendingPowerBonus { get; set; }
     public Dictionary<string, int> Resources { get; init; } = new(StringComparer.Ordinal);
     public List<string> Hand { get; init; } = new();
     public List<string> Equipment { get; init; } = new();
+    public HashSet<string> KnownTileInstanceIds { get; init; } = new(StringComparer.Ordinal);
 }
 
 public sealed class BoardState
@@ -93,3 +106,20 @@ public sealed class TileInstance
     public bool Revealed { get; set; }
 }
 
+public sealed class DeckState
+{
+    public string DeckId { get; init; } = "";
+    public List<string> DrawPile { get; init; } = new();
+    public List<string> DiscardPile { get; init; } = new();
+}
+
+public sealed class PendingDecision
+{
+    public string DecisionId { get; init; } = "";
+    public string PlayerId { get; init; } = "";
+    public string Type { get; init; } = "";
+    public string SourceEffectId { get; init; } = "";
+    public string? DeckId { get; init; }
+    public int RequiredCount { get; init; }
+    public List<string> Options { get; init; } = new();
+}

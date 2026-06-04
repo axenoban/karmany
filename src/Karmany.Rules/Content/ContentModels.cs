@@ -14,6 +14,8 @@ public sealed record GameContent
     public Dictionary<string, KarmanyDefinition> Karmany { get; init; } = new();
     public Dictionary<string, BeastDefinition> Beasts { get; init; } = new();
     public Dictionary<string, EquipmentDefinition> Equipment { get; init; } = new();
+    public Dictionary<string, CardDefinition> Cards { get; init; } = new();
+    public Dictionary<string, DeckDefinition> Decks { get; init; } = new();
 }
 
 public sealed record RuleConfig
@@ -23,6 +25,8 @@ public sealed record RuleConfig
     public int TurnSeconds { get; init; } = 60;
     public int StartingHandSize { get; init; } = 0;
     public int StartingLegacyPoints { get; init; } = 0;
+    public int LegacyTarget { get; init; } = 10;
+    public int MarketSize { get; init; } = 3;
     public string StartingTileId { get; init; } = "";
 }
 
@@ -102,9 +106,23 @@ public sealed record EquipmentDefinition
     public List<string> Effects { get; init; } = new();
 }
 
+public sealed record CardDefinition
+{
+    public string Name { get; init; } = "";
+    public string Type { get; init; } = "";
+    public string Image { get; init; } = "";
+    public int Power { get; init; }
+    public List<string> Effects { get; init; } = new();
+}
+
+public sealed record DeckDefinition
+{
+    public string Name { get; init; } = "";
+    public List<string> Cards { get; init; } = new();
+}
+
 public sealed record ResourceAmount
 {
     public string Resource { get; init; } = "";
     public int Amount { get; init; }
 }
-

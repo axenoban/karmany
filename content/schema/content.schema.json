@@ -13,7 +13,9 @@
     "trainers",
     "karmany",
     "beasts",
-    "equipment"
+    "equipment",
+    "cards",
+    "decks"
   ],
   "properties": {
     "schemaVersion": { "type": "string" },
@@ -27,6 +29,8 @@
         "turnSeconds": { "type": "integer", "minimum": 1 },
         "startingHandSize": { "type": "integer", "minimum": 0 },
         "startingLegacyPoints": { "type": "integer", "minimum": 0 },
+        "legacyTarget": { "type": "integer", "minimum": 1 },
+        "marketSize": { "type": "integer", "minimum": 0 },
         "startingTileId": { "$ref": "#/$defs/stableId" }
       },
       "additionalProperties": false
@@ -65,6 +69,16 @@
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/stableId" },
       "additionalProperties": { "$ref": "#/$defs/equipment" }
+    },
+    "cards": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/card" }
+    },
+    "decks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/deck" }
     }
   },
   "additionalProperties": false,
@@ -192,7 +206,31 @@
         "effects": { "$ref": "#/$defs/effectRefs" }
       },
       "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "required": ["name", "type", "image", "power"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "image": { "type": "string" },
+        "power": { "type": "integer", "minimum": 0 },
+        "effects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "deck": {
+      "type": "object",
+      "required": ["name", "cards"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "cards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
-
