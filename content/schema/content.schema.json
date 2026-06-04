@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://karmany.local/schema/content.schema.json",
+  "title": "Karmany Monsta Content",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contentVersion",
+    "rules",
+    "resources",
+    "effects",
+    "tiles",
+    "trainers",
+    "karmany",
+    "beasts",
+    "equipment",
+    "cards",
+    "decks"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "contentVersion": { "type": "string" },
+    "rules": {
+      "type": "object",
+      "required": ["playersMin", "playersMax", "turnSeconds", "startingTileId"],
+      "properties": {
+        "playersMin": { "type": "integer", "minimum": 1 },
+        "playersMax": { "type": "integer", "minimum": 1 },
+        "turnSeconds": { "type": "integer", "minimum": 1 },
+        "startingHandSize": { "type": "integer", "minimum": 0 },
+        "startingLegacyPoints": { "type": "integer", "minimum": 0 },
+        "legacyTarget": { "type": "integer", "minimum": 1 },
+        "marketSize": { "type": "integer", "minimum": 0 },
+        "startingTileId": { "$ref": "#/$defs/stableId" }
+      },
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/resource" }
+    },
+    "effects": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/effect" }
+    },
+    "tiles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/tile" }
+    },
+    "trainers": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/trainer" }
+    },
+    "karmany": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/karmany" }
+    },
+    "beasts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/beast" }
+    },
+    "equipment": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/equipment" }
+    },
+    "cards": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/card" }
+    },
+    "decks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/stableId" },
+      "additionalProperties": { "$ref": "#/$defs/deck" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "effectRefs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/stableId" },
+      "default": []
+    },
+    "resourceAmount": {
+      "type": "object",
+      "required": ["resource", "amount"],
+      "properties": {
+        "resource": { "$ref": "#/$defs/stableId" },
+        "amount": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "required": ["name", "abbreviation"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "abbreviation": { "type": "string", "minLength": 1 },
+        "isScore": { "type": "boolean", "default": false },
+        "isPremiumGameplayResource": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["grant_resource", "lose_resource", "gain_legacy_points", "composite", "peek_tiles", "draw_cards", "modify_power"]
+        },
+        "resource": { "$ref": "#/$defs/stableId" },
+        "amount": { "type": "integer" },
+        "count": { "type": "integer", "minimum": 0 },
+        "power": { "type": "integer" },
+        "deck": { "type": "string" },
+        "scope": { "type": "string" },
+        "choiceGroup": { "type": "string" },
+        "effects": { "$ref": "#/$defs/effectRefs" },
+        "metadata": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "tile": {
+      "type": "object",
+      "required": ["name", "level", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "level": { "type": "string", "minLength": 1 },
+        "image": { "type": "string" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/stableId" } },
+        "exploreEffects": { "$ref": "#/$defs/effectRefs" },
+        "routeEffects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "trainer": {
+      "type": "object",
+      "required": ["name", "role", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "image": { "type": "string" },
+        "passiveEffects": { "$ref": "#/$defs/effectRefs" },
+        "activeEffects": { "$ref": "#/$defs/effectRefs" },
+        "startEffects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "karmany": {
+      "type": "object",
+      "required": ["name", "level", "type", "power", "legacyPoints", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "level": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "power": { "type": "integer", "minimum": 0 },
+        "linkDefense": { "type": "integer", "minimum": 0 },
+        "legacyPoints": { "type": "integer", "minimum": 0 },
+        "image": { "type": "string" },
+        "acquisition": { "type": "string" },
+        "abilityEffects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "beast": {
+      "type": "object",
+      "required": ["name", "classification", "defense", "legacyReward", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "classification": { "type": "string", "minLength": 1 },
+        "defense": { "type": "integer", "minimum": 0 },
+        "legacyReward": { "type": "integer", "minimum": 0 },
+        "image": { "type": "string" },
+        "resourceRewards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resourceAmount" }
+        },
+        "defeatEffects": { "$ref": "#/$defs/effectRefs" },
+        "staticEffects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "equipment": {
+      "type": "object",
+      "required": ["name", "rarity", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "rarity": { "type": "string", "minLength": 1 },
+        "image": { "type": "string" },
+        "cost": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/resourceAmount" }
+        },
+        "effects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "required": ["name", "type", "image", "power"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "image": { "type": "string" },
+        "power": { "type": "integer", "minimum": 0 },
+        "effects": { "$ref": "#/$defs/effectRefs" }
+      },
+      "additionalProperties": false
+    },
+    "deck": {
+      "type": "object",
+      "required": ["name", "cards"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "cards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stableId" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
