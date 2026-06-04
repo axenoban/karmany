@@ -10,8 +10,6 @@ MemoryCaptures/
 Recordings/
 
 # Unity generated files
-*.csproj
-*.sln
 *.suo
 *.tmp
 *.user
@@ -50,4 +48,3 @@ desktop.ini
 
 # Logs
 *.log
-

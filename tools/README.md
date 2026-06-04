@@ -8,3 +8,13 @@ Este directorio contendra scripts para:
 - validar contenido;
 - preparar assets para Unity.
 
+## Herramientas actuales
+
+- `validate-content.mjs`: valida referencias internas del contenido sin dependencias externas.
+
+Ejecutar:
+
+```powershell
+node tools\validate-content.mjs content\core\core.content.json
+```
+

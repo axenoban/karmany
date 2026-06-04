@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "1.0.0",
+  "contentVersion": "0.1.0",
+  "rules": {
+    "playersMin": 2,
+    "playersMax": 4,
+    "turnSeconds": 60,
+    "startingHandSize": 0,
+    "startingLegacyPoints": 0,
+    "startingTileId": "refugio_valle_jade"
+  },
+  "resources": {
+    "mn": {
+      "name": "Materia Natural",
+      "abbreviation": "MN",
+      "isScore": false,
+      "isPremiumGameplayResource": false
+    },
+    "mr": {
+      "name": "Mineral Rúnico",
+      "abbreviation": "MR",
+      "isScore": false,
+      "isPremiumGameplayResource": false
+    },
+    "ek": {
+      "name": "Energía Kármica",
+      "abbreviation": "EK",
+      "isScore": false,
+      "isPremiumGameplayResource": false
+    },
+    "fa": {
+      "name": "Fragmento Ancestral",
+      "abbreviation": "FA",
+      "isScore": false,
+      "isPremiumGameplayResource": true
+    },
+    "pl": {
+      "name": "Puntos de Legado",
+      "abbreviation": "PL",
+      "isScore": true,
+      "isPremiumGameplayResource": false
+    }
+  },
+  "effects": {
+    "grant_mn_1": {
+      "kind": "grant_resource",
+      "resource": "mn",
+      "amount": 1
+    },
+    "grant_mn_2": {
+      "kind": "grant_resource",
+      "resource": "mn",
+      "amount": 2
+    },
+    "grant_mr_2": {
+      "kind": "grant_resource",
+      "resource": "mr",
+      "amount": 2
+    },
+    "grant_ek_2": {
+      "kind": "grant_resource",
+      "resource": "ek",
+      "amount": 2
+    },
+    "grant_fa_1": {
+      "kind": "grant_resource",
+      "resource": "fa",
+      "amount": 1
+    },
+    "lose_mn_2": {
+      "kind": "lose_resource",
+      "resource": "mn",
+      "amount": 2
+    },
+    "gain_pl_1": {
+      "kind": "gain_legacy_points",
+      "amount": 1
+    },
+    "peek_n1_tile": {
+      "kind": "peek_tiles",
+      "count": 1,
+      "scope": "level_1"
+    },
+    "peek_adjacent_tile": {
+      "kind": "peek_tiles",
+      "count": 1,
+      "scope": "adjacent_hidden"
+    },
+    "draw_resonance_2_discard_1": {
+      "kind": "draw_cards",
+      "deck": "resonance",
+      "count": 2,
+      "metadata": {
+        "discard": 1
+      }
+    },
+    "power_plus_2": {
+      "kind": "modify_power",
+      "power": 2,
+      "scope": "next_combat"
+    },
+    "explore_refugio_valle_jade": {
+      "kind": "composite",
+      "effects": ["grant_mn_2"]
+    },
+    "explore_campamento_rio_bruma": {
+      "kind": "composite",
+      "effects": ["grant_ek_2"]
+    },
+    "explore_puesto_rocoso": {
+      "kind": "composite",
+      "effects": ["grant_mr_2"]
+    },
+    "route_refugio_valle_jade": {
+      "kind": "composite",
+      "effects": ["peek_n1_tile"]
+    },
+    "route_bosque_raices": {
+      "kind": "composite",
+      "effects": ["grant_mn_1"]
+    },
+    "route_puente_musgo_n2": {
+      "kind": "composite",
+      "effects": ["power_plus_2"]
+    }
+  },
+  "tiles": {
+    "refugio_valle_jade": {
+      "name": "Refugio del Valle Jade",
+      "level": "inicio",
+      "image": "assets/processed/tiles/refugio_valle_jade.png",
+      "tags": ["inicio", "mn", "ruta"],
+      "exploreEffects": ["explore_refugio_valle_jade"],
+      "routeEffects": ["route_refugio_valle_jade"]
+    },
+    "campamento_rio_bruma": {
+      "name": "Campamento del Río Bruma",
+      "level": "inicio",
+      "image": "assets/processed/tiles/campamento_rio_bruma.png",
+      "tags": ["inicio", "ek", "ruta"],
+      "exploreEffects": ["explore_campamento_rio_bruma"],
+      "routeEffects": ["draw_resonance_2_discard_1"]
+    },
+    "puesto_rocoso": {
+      "name": "Puesto Rocoso",
+      "level": "inicio",
+      "image": "assets/processed/tiles/puesto_rocoso.png",
+      "tags": ["inicio", "mr", "ruta"],
+      "exploreEffects": ["explore_puesto_rocoso"],
+      "routeEffects": []
+    },
+    "sendero_primer_vinculo": {
+      "name": "Sendero del Primer Vínculo",
+      "level": "inicio",
+      "image": "assets/processed/tiles/sendero_primer_vinculo.png",
+      "tags": ["inicio", "mn", "ek", "ruta"],
+      "exploreEffects": ["grant_mn_2"],
+      "routeEffects": []
+    },
+    "bosque_raices": {
+      "name": "Bosque de Raíces",
+      "level": "1",
+      "image": "assets/processed/tiles/bosque_raices.png",
+      "tags": ["nivel_1", "mn", "ruta"],
+      "exploreEffects": ["grant_mn_2", "draw_resonance_2_discard_1"],
+      "routeEffects": ["route_bosque_raices"]
+    },
+    "mina_pequena": {
+      "name": "Mina Pequeña",
+      "level": "1",
+      "image": "assets/processed/tiles/mina_pequena.png",
+      "tags": ["nivel_1", "mr", "ruta"],
+      "exploreEffects": ["grant_mr_2"],
+      "routeEffects": []
+    },
+    "puente_musgo": {
+      "name": "Puente de Musgo",
+      "level": "1",
+      "image": "assets/processed/tiles/puente_musgo.png",
+      "tags": ["nivel_1", "ruta", "n2"],
+      "exploreEffects": ["draw_resonance_2_discard_1"],
+      "routeEffects": ["route_puente_musgo_n2"]
+    }
+  },
+  "trainers": {
+    "alderion": {
+      "name": "Alderion",
+      "role": "Explorador",
+      "image": "assets/processed/trainers/alderion.png",
+      "passiveEffects": ["peek_adjacent_tile"],
+      "activeEffects": [],
+      "startEffects": []
+    },
+    "lyra": {
+      "name": "Lyra",
+      "role": "Maga de Vínculo",
+      "image": "assets/processed/trainers/lyra.png",
+      "passiveEffects": [],
+      "activeEffects": ["draw_resonance_2_discard_1"],
+      "startEffects": []
+    },
+    "dorian": {
+      "name": "Dorian",
+      "role": "Duelista",
+      "image": "assets/processed/trainers/dorian.png",
+      "passiveEffects": ["power_plus_2"],
+      "activeEffects": [],
+      "startEffects": []
+    },
+    "nara": {
+      "name": "Nara",
+      "role": "Maestra Artesana",
+      "image": "assets/processed/trainers/nara.png",
+      "passiveEffects": [],
+      "activeEffects": [],
+      "startEffects": []
+    }
+  },
+  "karmany": {
+    "terrakor": {
+      "name": "Terrakor",
+      "level": "inicial",
+      "type": "estable",
+      "power": 6,
+      "linkDefense": 0,
+      "legacyPoints": 1,
+      "image": "assets/processed/karmany/terrakor.png",
+      "acquisition": "karmany_inicial",
+      "abilityEffects": ["power_plus_2"]
+    },
+    "aquaris": {
+      "name": "Aquaris",
+      "level": "inicial",
+      "type": "defensivo",
+      "power": 5,
+      "linkDefense": 0,
+      "legacyPoints": 1,
+      "image": "assets/processed/karmany/aquaris.png",
+      "acquisition": "karmany_inicial",
+      "abilityEffects": []
+    },
+    "pyrox": {
+      "name": "Pyrox",
+      "level": "inicial",
+      "type": "salvaje",
+      "power": 5,
+      "linkDefense": 0,
+      "legacyPoints": 1,
+      "image": "assets/processed/karmany/pyrox.png",
+      "acquisition": "karmany_inicial",
+      "abilityEffects": []
+    },
+    "lumirra": {
+      "name": "Lumirra",
+      "level": "inicial",
+      "type": "tactico",
+      "power": 5,
+      "linkDefense": 0,
+      "legacyPoints": 1,
+      "image": "assets/processed/karmany/lumirra.png",
+      "acquisition": "karmany_inicial",
+      "abilityEffects": ["draw_resonance_2_discard_1"]
+    }
+  },
+  "beasts": {
+    "garravol": {
+      "name": "Garravol",
+      "classification": "basica",
+      "defense": 8,
+      "legacyReward": 1,
+      "image": "assets/processed/beasts/garravol.png",
+      "resourceRewards": [{ "resource": "mn", "amount": 2 }],
+      "defeatEffects": ["lose_mn_2"],
+      "staticEffects": []
+    },
+    "picorroca": {
+      "name": "Picorroca",
+      "classification": "basica",
+      "defense": 8,
+      "legacyReward": 1,
+      "image": "assets/processed/beasts/picorroca.png",
+      "resourceRewards": [{ "resource": "mr", "amount": 2 }],
+      "defeatEffects": [],
+      "staticEffects": ["power_plus_2"]
+    },
+    "raicillo_feral": {
+      "name": "Raicillo Feral",
+      "classification": "basica",
+      "defense": 9,
+      "legacyReward": 1,
+      "image": "assets/processed/beasts/raicillo_feral.png",
+      "resourceRewards": [{ "resource": "mn", "amount": 2 }],
+      "defeatEffects": ["lose_mn_2"],
+      "staticEffects": []
+    }
+  },
+  "equipment": {
+    "cristal_crecimiento": {
+      "name": "Cristal de Crecimiento",
+      "rarity": "basico",
+      "image": "assets/processed/equipment/cristal_crecimiento.png",
+      "cost": [
+        { "resource": "mn", "amount": 2 },
+        { "resource": "ek", "amount": 2 }
+      ],
+      "effects": ["power_plus_2"]
+    },
+    "guante_runico": {
+      "name": "Guante Rúnico",
+      "rarity": "basico",
+      "image": "assets/processed/equipment/guante_runico.png",
+      "cost": [
+        { "resource": "mr", "amount": 2 },
+        { "resource": "ek", "amount": 2 }
+      ],
+      "effects": ["power_plus_2"]
+    },
+    "nucleo_luminico": {
+      "name": "Núcleo Lumínico",
+      "rarity": "avanzado",
+      "image": "assets/processed/equipment/nucleo_luminico.png",
+      "cost": [
+        { "resource": "ek", "amount": 3 },
+        { "resource": "mr", "amount": 2 }
+      ],
+      "effects": ["draw_resonance_2_discard_1"]
+    }
+  }
+}
+

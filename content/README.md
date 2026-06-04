@@ -15,3 +15,13 @@ Categorias previstas:
 - `effects`;
 - `modes`.
 
+## Archivos actuales
+
+- `schema/content.schema.json`: contrato JSON Schema del formato de contenido.
+- `core/core.content.json`: primer set base para probar reglas y flujo de partida.
+
+Validacion rapida:
+
+```powershell
+node tools\validate-content.mjs content\core\core.content.json
+```

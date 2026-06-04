@@ -20,3 +20,24 @@ El proyecto esta en fase de definicion tecnica y preparacion de arquitectura. La
 - `src/`: codigo fuente del cliente, servidor y motor de reglas.
 - `tests/`: pruebas automatizadas de reglas, simulaciones y contenido.
 
+## Motor de reglas
+
+La primera base del motor vive en `src/Karmany.Rules`. Es una libreria C# determinista pensada para ser usada por el servidor autoritativo y probada sin interfaz.
+
+Para validar contenido sin instalar dependencias:
+
+```powershell
+node tools\validate-content.mjs content\core\core.content.json
+```
+
+Cuando este instalado el SDK de .NET compatible con `net8.0`, las pruebas del motor se ejecutan con:
+
+```powershell
+dotnet run --project tests\Karmany.Rules.Tests\Karmany.Rules.Tests.csproj
+```
+
+Si `dotnet` no esta en el PATH de Windows, usa:
+
+```powershell
+& "$env:USERPROFILE\.dotnet\dotnet.exe" run --project tests\Karmany.Rules.Tests\Karmany.Rules.Tests.csproj
+```

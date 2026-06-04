@@ -7,3 +7,18 @@ Estructura prevista:
 - `Karmany.Client`: proyecto Unity.
 - `Karmany.Shared`: contratos, modelos y eventos compartidos.
 
+## Estado actual
+
+`Karmany.Rules` ya define:
+
+- modelos de contenido;
+- validador de contenido;
+- estado de partida;
+- acciones;
+- eventos;
+- setup determinista con semilla;
+- turnos de 60 segundos desde contenido;
+- exploracion;
+- movimiento;
+- efectos simples;
+- combate basico.
