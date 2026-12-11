@@ -32,9 +32,22 @@ Este repositorio es solo para el juego físico. El antiguo proyecto digital (mot
 ## Estructura
 
 ```
-index.html   Página del taller PnP (datos de componentes + maquetación + impresión)
+index.html   Página del taller PnP (datos v0.74 + maquetación + impresión)
 img/         Ilustraciones de los componentes
+docs/        Versión vigente de los componentes (v0.75, rev. editorial 13)
 ```
+
+## Versión vigente de los componentes (v0.75)
+
+`docs/` es una **copia** (no un traslado) de `docs/` del repositorio `axenoban/Karmany-monsta`, rama `main`, commit `cdc30db` (06-12-2026). El original sigue allí sin cambios.
+
+- [Reglamento v0.75](docs/rules_v075/libro_de_reglas_v075.md) y [maestro](docs/rules_v075/master_v075.md).
+- [Textos visibles de cartas v0.75](docs/rules_v075/editorial_card_text_v075.md) y [criterio editorial](docs/rules_v075/editorial_policy.md).
+- Catálogos: [Karmany/elementales 53](docs/rules_v075/elemental_catalog_53.md), [Equipo 37](docs/rules_v075/equipment_catalog_37.md), [Resonancias 41](docs/rules_v075/resonance_catalog_41.md), [Losetas 41](docs/rules_v075/tile_catalog_41.md), [Entrenadores 8](docs/rules_v075/trainer_catalog_8.md), [Objetivos y misiones](docs/rules_v075/objectives_missions_catalog.md).
+- Kits de prototipo imprimibles: [card_kit.html](docs/rules_v075/prototype_11b/card_kit.html) (167 cartas proxy) y [board_kit.html](docs/rules_v075/prototype_11b/board_kit.html) (41 losetas, tableros, ayudas).
+- [Manual de diseño físico v1.0 y Biblia de arte IA v1.0](docs/physical_design/README.md).
+
+**Pendiente:** los datos de `index.html` siguen en v0.74; hay que actualizarlos a estos textos v0.75.
 
 ## Convención de nombres de imágenes
 
