@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karmany Monsta: Forja de Resonancia - Print & Play v0.74 (Full Art · Reversos mínimos)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* FORZAR COLORES EN IMPRESIÓN / EXPORTACIÓN PDF (CRÍTICO) */
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background: #0f172a; 
+            padding: 20px; 
+            margin: 0;
+            color: #334155;
+        }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            @page { size: A4 portrait; margin: 0; }
+        }
+
+        /* Páginas A4 - Márgenes Exactos (5mm) */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            background: white;
+            margin: 0 auto 20mm auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            page-break-after: always;
+            padding: 5mm;
+            box-sizing: border-box;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: flex-start;
+            gap: 2mm;
+            position: relative;
+            overflow: hidden;
+        }
+        @media print { .page { margin: 0; box-shadow: none; page-break-after: always; padding: 5mm; } }
+
+        /* UTILIDADES TIPOGRÁFICAS */
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .text-shadow-sm { text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .text-shadow-glow { text-shadow: 0 0 4px rgba(255,255,255,0.8); }
+
+        /* CARTAS (63x88mm) - Estructura TCG Profesional */
+        .card {
+            width: 63mm;
+            height: 88mm;
+            box-sizing: border-box;
+            position: relative;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 4mm;
+            padding: 2mm;
+            overflow: hidden;
+            background-color: white;
+        }
+
+        /* LOSETAS (Hexágonos perfectos: 75x86.6mm) */
+        .hex-wrapper {
+            width: 77mm;
+            height: 88.6mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' stroke='%2394a3b8' stroke-width='1' stroke-dasharray='4%2c 4' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+        }
+        .hex-cut {
+            width: 75mm;
+            height: 86.6mm;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .hex-safe-zone {
+            width: 90%;
+            height: 60%;
+            padding: 2mm 2mm;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* ENTRENADORES (Rotados para encajar en A4 Vertical y jugarse en Horizontal) */
+        .trainer-wrapper {
+            width: 196mm;
+            height: 282mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px dashed #cbd5e1;
+            box-sizing: border-box;
+            border-radius: 4mm;
+        }
+        
+        /* TOKENS (20x20mm) */
+        .token-container { display: flex; flex-wrap: wrap; gap: 3mm; justify-content: center; align-content: flex-start; padding: 5mm; height: 100%; }
+        
+        .line-clamp-4 {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+
+        /* v0.74: componentes adicionales */
+        .section-title { width:100%; font-family:'Cinzel',serif; font-weight:900; text-align:center; color:#0f172a; margin:2mm 0 4mm; letter-spacing:.08em; }
+        .info-card { width:63mm; height:88mm; box-sizing:border-box; position:relative; border:1.5px dashed #cbd5e1; border-radius:4mm; padding:2mm; overflow:hidden; background:white; }
+        .standee { width:46mm; height:80mm; border:1.5px dashed #94a3b8; border-radius:3mm; overflow:hidden; position:relative; background:white; }
+        .dice-face { width:28mm; height:28mm; border:1px solid #334155; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:900; box-sizing:border-box; padding:1mm; }
+        .dice-net { display:grid; grid-template-columns:repeat(4,28mm); grid-template-rows:repeat(3,28mm); width:112mm; height:84mm; position:relative; }
+        .central-zone { border:2px dashed #94a3b8; border-radius:3mm; background:rgba(248,250,252,.9); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2mm; min-height:27mm; }
+        .fullart-note { color:#cbd5e1; font-size:12px; margin-top:4px; font-weight:700; }
+
+
+        /* ================================================================
+           v0.74 MODULAR — VISIBILIDAD POR COMPONENTE
+           Las páginas ocultas no aparecen ni en pantalla ni en impresión.
+           ================================================================ */
+        .section-hidden { display: none !important; }
+        .section-controls {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(148,163,184,.35);
+        }
+        .section-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 7px;
+            margin-top: 9px;
+        }
+        .section-toggle-btn {
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font: 800 12px/1.15 'Outfit', sans-serif;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s, transform .15s;
+        }
+        .section-toggle-btn:hover { transform: translateY(-1px); border-color:#94a3b8; }
+        .section-toggle-btn[aria-pressed="true"] {
+            background: #064e3b;
+            border-color: #10b981;
+            color: #ecfdf5;
+        }
+        .section-toggle-btn[aria-pressed="false"] {
+            background: #1e293b;
+            border-color: #334155;
+            color: #94a3b8;
+            opacity: .82;
+        }
+        .section-toggle-btn .section-count {
+            display:inline-block;
+            float:right;
+            min-width:22px;
+            text-align:center;
+            border-radius:999px;
+            background:rgba(255,255,255,.12);
+            padding:1px 6px;
+            font-size:10px;
+        }
+        .section-page-label {
+            position:absolute;
+            top:2mm;
+            right:3mm;
+            z-index:999;
+            padding:1mm 2mm;
+            border-radius:999px;
+            background:rgba(15,23,42,.82);
+            color:white;
+            font:800 9px/1 'Outfit',sans-serif;
+            pointer-events:none;
+        }
+        @media print {
+            .section-hidden { display:none !important; }
+            .section-page-label { display:none !important; }
+        }
+
+        /* ================================================================
+           LOSETAS — ZONA SEGURA Y AUTOAJUSTE DE TEXTO
+           Mantiene 75 x 86.6 mm. Se reduce tipografía antes de recortar.
+           ================================================================ */
+        .tile-front .hex-safe-zone,
+        .beast-front .hex-safe-zone {
+            width: 88%;
+            height: 62%;
+            padding: .7mm 1.1mm;
+            box-sizing: border-box;
+            justify-content: flex-start;
+            gap: .65mm;
+            overflow: hidden;
+            transform: translateY(-.4mm);
+        }
+        /* v0.74 ajuste de legibilidad: las losetas aprovechan más altura
+           para conservar consignas completas con tipografía mayor. */
+        .tile-front .hex-safe-zone {
+            height: 68%;
+        }
+        .tile-front .hex-header,
+        .beast-front .hex-header { flex: 0 0 auto; }
+        .tile-front .hex-title-wrap,
+        .beast-front .hex-title-wrap { flex:0 0 auto; margin:0; }
+        .tile-front .hex-title {
+            font-size: var(--hex-title-size, 18px);
+            line-height: .96;
+        }
+        .tile-front .hex-subtitle {
+            font-size: var(--hex-subtitle-size, 7.5px);
+            line-height: 1;
+            margin-top: 1px;
+        }
+        .tile-front .tile-panels,
+        .beast-front .tile-panels {
+            width:100%;
+            min-height:0;
+            flex:1 1 auto;
+            display:flex;
+            flex-direction:column;
+            justify-content:flex-end;
+            gap: var(--hex-gap, 1.3px);
+            overflow:hidden;
+            padding-bottom:.3mm;
+        }
+        .tile-front .tile-panel,
+        .beast-front .tile-panel {
+            box-sizing:border-box;
+            padding: var(--hex-panel-pad-y, 1.2px) var(--hex-panel-pad-x, 3px);
+            font-size: var(--hex-body-size, 9.2px);
+            line-height: var(--hex-line-height, 1.00);
+            min-height:0;
+        }
+        /* Texto principal de consignas más grande en losetas.
+           No modifica ni resume el contenido. */
+        .tile-front .tile-panel {
+            --hex-body-size: 10.8px;
+            --hex-line-height: 1.08;
+        }
+        .tile-front .tile-panel:nth-child(1),
+        .beast-front .tile-panel:nth-child(1) { width:100%; align-self:center; }
+        .tile-front .tile-panel:nth-child(2),
+        .beast-front .tile-panel:nth-child(2) { width:95%; align-self:center; }
+        .tile-front .tile-panel:nth-child(3),
+        .beast-front .tile-panel:nth-child(3) { width:89%; align-self:center; }
+        .tile-front.hex-density-dense { --hex-body-size:10.5px; --hex-title-size:17px; --hex-gap:1px; }
+        .tile-front.hex-density-compact { --hex-body-size:10.1px; --hex-title-size:16px; --hex-subtitle-size:7px; --hex-gap:.8px; }
+        .tile-front.hex-density-tight { --hex-body-size:9.7px; --hex-title-size:15px; --hex-subtitle-size:6.7px; --hex-gap:.55px; --hex-panel-pad-y:.9px; }
+        .beast-front.hex-density-dense { --hex-body-size:8.7px; --hex-title-size:16px; --hex-gap:1px; }
+        .beast-front.hex-density-compact { --hex-body-size:8.0px; --hex-title-size:15px; --hex-gap:.8px; }
+        .hex-fit-zone { overflow:hidden; }
+
+    
+        /* ================================================================
+           v0.74 MODULAR — CONTROLES DE OPACIDAD / LEGIBILIDAD
+           Los valores modificados en pantalla se conservan al imprimir.
+           ================================================================ */
+        :root{
+            --card-art-opacity: .78;
+            --card-panel-opacity: .72;
+            --tile-art-opacity: .46;
+            --tile-panel-opacity: .93;
+            --tile-title-opacity: .84;
+            --beast-art-opacity: .72;
+            --beast-panel-opacity: .92;
+        }
+        .opacity-controls{
+            margin-top:14px;
+            padding-top:14px;
+            border-top:1px solid rgba(148,163,184,.35);
+        }
+        .opacity-controls-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(205px,1fr));
+            gap:10px;
+            margin-top:10px;
+        }
+        .opacity-control{
+            background:#0f172a;
+            border:1px solid #475569;
+            border-radius:10px;
+            padding:10px;
+        }
+        .opacity-control label{
+            display:block;
+            color:#e2e8f0;
+            font:800 12px/1.2 'Outfit',sans-serif;
+            margin-bottom:6px;
+        }
+        .opacity-control input[type="range"]{width:100%;}
+        .opacity-control small{
+            color:#94a3b8;
+            font:600 10px/1.25 'Outfit',sans-serif;
+            display:block;
+            margin-top:4px;
+        }
+
+        /* Cartas Full Art */
+        .card-art-layer{
+            opacity:var(--card-art-opacity);
+            transition:opacity .12s linear;
+        }
+        .card-art-veil{
+            background:linear-gradient(to top,
+                rgba(2,6,23,.97) 0%,
+                rgba(2,6,23,.56) 42%,
+                rgba(2,6,23,.20) 70%,
+                rgba(2,6,23,.74) 100%);
+            pointer-events:none;
+        }
+        .readability-panel{
+            background-color:rgba(2,6,23,var(--card-panel-opacity)) !important;
+        }
+
+        /* Losetas */
+        .tile-art-layer{
+            opacity:var(--tile-art-opacity) !important;
+            filter:saturate(.94) contrast(.98) brightness(.86);
+            transition:opacity .12s linear;
+        }
+        .tile-front .tile-title-panel{
+            width:100%;
+            background-color:rgba(255,255,255,var(--tile-title-opacity)) !important;
+            border:1px solid rgba(148,163,184,.72);
+            border-radius:2.2mm;
+            padding:1.1mm 1.8mm 1.0mm;
+            box-shadow:0 1px 3px rgba(15,23,42,.16);
+            backdrop-filter:blur(1px);
+        }
+        .tile-front .tile-panel{
+            background-color:rgba(255,255,255,var(--tile-panel-opacity)) !important;
+            box-shadow:0 1px 3px rgba(15,23,42,.16);
+            backdrop-filter:blur(1px);
+        }
+        .tile-front .hex-header > div:last-child{
+            background-color:rgba(255,255,255,var(--tile-title-opacity)) !important;
+        }
+
+        /* Bestias */
+        .beast-art-layer{
+            opacity:var(--beast-art-opacity) !important;
+            transition:opacity .12s linear;
+        }
+        .beast-front .tile-panel{
+            background-color:rgba(255,255,255,var(--beast-panel-opacity)) !important;
+            box-shadow:0 1px 3px rgba(15,23,42,.18);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="controls no-print max-w-4xl mx-auto bg-slate-800 text-white p-6 rounded-2xl shadow-2xl border border-slate-700 mb-8">
+        <h1 class="text-4xl font-cinzel text-emerald-400 mb-3 drop-shadow-md">🐉 Karmany Monsta: Print & Play v0.74 — Full Art Modular</h1>
+        <div class="bg-amber-900/50 border border-amber-500 text-amber-200 p-4 rounded-xl font-bold mb-5 shadow-inner">
+            <span class="text-xl">⚠️ IMPORTANTE AL IMPRIMIR EN PDF:</span><br>
+            Abre "Más opciones" en la ventana de impresión y <strong>ACTIVA "Gráficos de fondo"</strong>. Sin esto, se perderán los marcos y colores.<br>
+            <strong>TAMAÑO:</strong> Selecciona A4, Orientación Vertical y Márgenes en "Ninguno".
+        </div>
+        <div class="fullart-note">🎨 Esta edición usa exclusivamente frentes <strong>FULL ART</strong>. La vista estándar fue retirada.</div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-900 border-none py-3 px-8 text-lg rounded-full cursor-pointer font-black shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-transform transform hover:scale-105 uppercase tracking-wide">
+                🖨️ Generar PDF / Imprimir
+            </button>
+            <p class="text-slate-400 font-outfit text-sm">Set v0.74 Full Art · reversos mínimos: solo tipo, nivel, rareza o categoría necesaria para el seteo.</p>
+        </div>
+
+
+        <div class="section-controls">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="font-cinzel text-lg font-black text-white">Componentes visibles / imprimibles</div>
+                    <div class="text-slate-400 text-sm">Ocultar una sección también la elimina de la impresión. Los frentes y reversos de esa sección se ocultan juntos.</div>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="showAllSections" class="bg-emerald-700 hover:bg-emerald-600 px-4 py-2 rounded-lg font-black text-sm">Mostrar todo</button>
+                    <button type="button" id="hideAllSections" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-black text-sm">Ocultar todo</button>
+                </div>
+            </div>
+            <div id="sectionControls" class="section-controls-grid"></div>
+
+            <div class="opacity-controls">
+                <div class="font-cinzel text-lg font-black text-white">Opacidad y legibilidad</div>
+                <div class="text-slate-400 text-sm">Estos controles afectan la vista y también la impresión/PDF.</div>
+                <div class="opacity-controls-grid">
+                    <div class="opacity-control">
+                        <label>Ilustración — Cartas Full Art</label>
+                        <input type="range" min="0.25" max="1" step="0.01" value="0.78"
+                               oninput="document.documentElement.style.setProperty('--card-art-opacity',this.value)">
+                        <small>Karmany, Equipo, Resonancia y cartas de Entrenador.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Fondo de texto — Cartas</label>
+                        <input type="range" min="0.35" max="1" step="0.01" value="0.72"
+                               oninput="document.documentElement.style.setProperty('--card-panel-opacity',this.value)">
+                        <small>Sube para hacer más sólido el cuadro de habilidad.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Ilustración — Losetas</label>
+                        <input type="range" min="0.15" max="1" step="0.01" value="0.46"
+                               oninput="document.documentElement.style.setProperty('--tile-art-opacity',this.value)">
+                        <small>Reduce el fondo sin perder completamente la ilustración.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Cuadros de texto — Losetas</label>
+                        <input type="range" min="0.45" max="1" step="0.01" value="0.93"
+                               oninput="document.documentElement.style.setProperty('--tile-panel-opacity',this.value)">
+                        <small>Al explorar, Uso y Entrada.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Cabecera — Losetas</label>
+                        <input type="range" min="0.35" max="1" step="0.01" value="0.84"
+                               oninput="document.documentElement.style.setProperty('--tile-title-opacity',this.value)">
+                        <small>Fondo detrás del nombre y subtítulo.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Ilustración — Bestias</label>
+                        <input type="range" min="0.25" max="1" step="0.01" value="0.72"
+                               oninput="document.documentElement.style.setProperty('--beast-art-opacity',this.value)">
+                        <small>Ajusta el arte sin modificar los textos.</small>
+                    </div>
+                    <div class="opacity-control">
+                        <label>Cuadros de texto — Bestias</label>
+                        <input type="range" min="0.45" max="1" step="0.01" value="0.92"
+                               oninput="document.documentElement.style.setProperty('--beast-panel-opacity',this.value)">
+                        <small>Recompensa, fallo y efecto.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pnp-container"></div>
+
+    <script>
+        function f(text) {
+            if(!text) return "";
+            return text
+                .replace(/MN/g, '🍃 MN')
+                .replace(/MR/g, '💎 MR')
+                .replace(/EK/g, '✨ EK')
+                .replace(/FA/g, '🧬 FA')
+                .replace(/Poder/g, '⚔️ Poder')
+                .replace(/Defensa/g, '🛡️ Defensa')
+                .replace(/PL/g, '🏆 PL')
+                .replace(/Dado de Instinto/g, '🧿 Instinto')
+                .replace(/Dado de Riesgo 2.0/g, '🎲 Riesgo')
+                .replace(/Dado de Riesgo/g, '🎲 Riesgo');
+        }
+
+        function createPage(type, sectionId = 'otros') {
+            const p = document.createElement('div');
+            p.className = 'page ' + type;
+            p.dataset.section = sectionId;
+            const meta = COMPONENT_SECTIONS.find(s => s.id === sectionId);
+            if (meta) {
+                const label = document.createElement('div');
+                label.className = 'section-page-label no-print';
+                label.textContent = meta.label;
+                p.appendChild(label);
+            }
+            return p;
+        }
+
+        const karmanyRaw = [["K-01","Terrakor","Coloso de Raices","Inicial / Nivel 1","Estable","6","-","0 al vincular","Karmany inicial","Una vez por ronda, cuando combate contra una Bestia, gana +2 Poder. Este bono no puede aplicarse mas de una vez por ronda, aunque combata varias Bestias.","../img/k-1.png"],["K-02","Aquaris","Guardian de Bruma","Inicial / Nivel 1","Defensivo","5","-","0 al vincular","Karmany inicial","Si pierdes contra una Bestia, evita el retroceso o reduce en 2 recursos basicos la perdida de derrota.","../img/k-2.png"],["K-03","Pyrox","Salamandra Ignea","Inicial / Nivel 1","Salvaje","5","-","0 al vincular","Karmany inicial","Puedes lanzar el Dado de Riesgo 2.0 al combatir. Solo las caras 5-6 agregan Poder, pero el impacto es alto.","../img/k-3.png"],["K-04","Lumirra","Cria de Luz","Inicial / Nivel 1","Tactico","5","-","0 al vincular","Karmany inicial","Una vez por combate, puedes descartar 1 Resonancia para robar 2 Resonancias y elegir 1 para ese combate; descarta la otra.","../img/k-4.png"],["K-05","Floravia","Custodia Verde","Nivel 1","Recolector","5","8","0 al vincular","Paga 2 MN + 1 EK o derrota Defensa 8","Una vez por ronda, cuando recolectes MN, obten +2 MN adicionales.","../img/k-5.png"],["K-06","Brisu","Pequeno Veloz","Nivel 1","Tactico","5","8","0 al vincular","Paga 2 EK o derrota Defensa 8","Despues de explorar una loseta Nivel 1, mira 1 loseta oculta adyacente.","../img/k-6.png"],["K-07","Rocerno","Cria de Piedra","Nivel 1","Defensivo","5","9","0 al vincular","Paga 2 MR + 1 MN o derrota Defensa 9","La primera vez por ronda que una derrota te haga perder recursos basicos, pierde 2 recursos menos.","../img/k-7.png"],["K-08","Mistolin","Eco de Niebla","Nivel 1","Tactico","5","8","0 al vincular","Paga 2 EK","Una vez por ronda, cuando robes Resonancias, roba 1 adicional y descarta 1.","../img/k-8.png"],["K-09","Verdan","Brote de Vael","Nivel 1","Estable","6","9","0 al vincular","Derrota Defensa 9","No tiene efecto adicional. Su valor esta en su Poder estable superior para Nivel 1.","../img/k-9.png"],["K-10","Brumak","Rastreador de Niebla","Nivel 2","Tactico","8","12","0 al vincular","Paga 3 EK o derrota Defensa 12","Contra Bestias en losetas Nivel 2, gana +2 Poder.","../img/k-10.png"],["K-11","Rauk Colmillo","Depredador Salvaje","Nivel 2","Salvaje","8","14","0 al vincular","Derrota Defensa 14","Puede lanzar el Dado de Riesgo 2.0. Si obtiene 6 y gana, gana +1 PL adicional. Maximo una vez por partida.","../img/k-11.png"],["K-12","Nimbara","Guardiana de Lluvia","Nivel 2","Defensivo","7","12","0 al vincular","Paga 1 EK + 2 MR o derrota Defensa 12","Cuando pierdas contra una Bestia media o compleja, pierde 2 recursos basicos menos.","../img/k-12.png"],["K-13","Ferrak","Mandibula Runica","Nivel 2","Estable","9","14","0 al vincular","Paga 2 MR + 2 MN o derrota Defensa 14","Cuando combate contra Bestias medias, gana +2 Poder.","../img/k-13.png"],["K-14","Selenix","Zorro de Resonancia","Nivel 2","Tactico","7","12","0 al vincular","Paga 1 MN + 2 EK","Una vez por ronda, despues de ganar un combate, roba 1 Resonancia.","../img/k-14.png"],["K-15","Lignar","Guardabosque Viejo","Nivel 2","Recolector","7","12","0 al vincular","Paga 2 MN + 1 EK o derrota Defensa 12","Cuando recolectes mediante Interactuar con loseta, puedes convertir 1 recurso basico obtenido en otro recurso basico.","../img/k-15.png"],["K-16","Volcrin","Ala de Ceniza","Nivel 2","Salvaje","8","14","0 al vincular","Derrota Defensa 14","Puedes lanzar el Dado de Riesgo 2.0. Si sale 1, ademas de la penalizacion del dado, descarta 1 Resonancia.","../img/k-16.png"],["K-17","Orial","Ciervo Luminico","Nivel 2","Defensivo","8","12","0 al vincular","Paga 3 EK o derrota Defensa 12","Cuando defiendes en PvP, gana +2 Poder.","../img/k-17.png"],["K-18","Torkal","Tortuga de Ruinas","Nivel 2","Defensivo","7","14","0 al vincular","Paga 3 MR o derrota Defensa 14","Si pierdes contra Bestia, puedes descartar 1 Resonancia en lugar de perder recursos basicos.","../img/k-18.png"],["K-19","Velkar","Acechador de Ruinas","Nivel 3","Tactico","11","16","0 al vincular","Derrota Defensa 16","En PvP, el rival debe jugar o declarar su Resonancia antes que tu. Tu decides despues de verla.","../img/k-19.png"],["K-20","Dravok","Colmillo de Obsidiana","Nivel 3","Salvaje","12","18","0 al vincular","Derrota Defensa 18","Puede lanzar el Dado de Riesgo 2.0. Si gana con resultado 6, obten 2 recursos basicos.","../img/k-20.png"],["K-21","Celestia","Guardiana del Santuario","Nivel 3","Defensivo","11","16","0 al vincular","Paga 1 FA + 2 EK o derrota Defensa 16","La primera vez en cada ronda que pierdas un combate, no pierdes recursos basicos por esa derrota.","../img/k-21.png"],["K-22","Runakar","Titan de Cristal","Nivel 3","Estable","13","20","0 al vincular","Derrota Defensa 20 o paga 1 FA + 3 MR","Gana +2 Poder contra Bestias complejas, Jefes o Legendarias.","../img/k-22.png"],["K-23","Eryndra","Ave de Resonancia","Nivel 3","Tactico","11","16","0 al vincular","Derrota Defensa 16 o paga 1 FA + 2 EK","Una Resonancia +0 que uses en combate puede valer +4 Poder. Maximo una vez por combate.","../img/k-23.png"],["K-24","Aeterna Draconis","Guardian de Memoria","Legendaria","Ancestral / Legendario","18","26","8 al derrotar","Solo en Santuario de Aeterna. Requiere Libro III, 1 FA disponible para intento, ronda 6 o 7 en mapa base / 8 o 9 en mapa 41 y Karmany activo.","Una vez por partida, puedes repetir una carta de Resonancia usada en combate. No entra al mercado normal. Cuenta como Karmany Legendario.","../img/k-24.png"],["K-25","Zephyr","Cria de Viento Bruma","Inicial / Nivel 1","Tactico / movilidad","5","-","0 al vincular","Karmany inicial","Despues de explorar una loseta oculta, gana +2 Poder en tu proximo combate esta ronda. Si no combates este turno, roba 1 Resonancia al final del turno.","../img/k-25.png"],["K-26","Umbrio","Sombra del Primer Eco","Inicial / Nivel 1","Control / defensivo","5","-","0 al vincular","Karmany inicial","Una vez por ronda, cuando una Bestia o rival te obligue a descartar una carta, puedes gastar 1 recurso basico para evitar ese descarte.","../img/k-26.png"],["K-27","Gemmir","Topo de Cristal Tierno","Inicial / Nivel 1","Recolector / forja","5","-","0 al vincular","Karmany inicial","La primera vez por ronda que recolectes MN o MR, puedes convertir 1 recurso basico obtenido en otro recurso basico.","../img/k-27.png"],["K-28","Vulkai","Chispa Salvaje Menor","Inicial / Nivel 1","Salvaje controlado","5","-","0 al vincular","Karmany inicial","Puede lanzar el Dado de Riesgo solo contra Bestias. Si gana con resultado 5 o 6, obten +1 recurso basico.","../img/k-28.png"]];
+
+        const bestiasRaw = [["B-01","Garravol","Basica","8","1 PL + 2 MN","Descarta 2 recursos basicos de tu eleccion.","Ninguno.","../img/b-01.png"],["B-02","Picorroca","Basica","8","1 PL + 2 MR","Retrocede 1 loseta.","Si usaste Dado de Riesgo 2.0, gana +2 Poder.","../img/b-02.png"],["B-03","Raicillo Feral","Basica","9","1 PL + 2 MN","Pierdes 2 MN si tienes; si no, 2 recursos basicos de tu eleccion.","Si tu Karmany es Recolector, gana +2 Poder en este combate.","../img/b-03.png"],["B-04","Murcielago Bruma","Basica","8","1 PL + roba 3 Resonancias y descarta 1","Descarta 1 Resonancia.","Ninguno.","../img/b-04.png"],["B-05","Cuernillo Verde","Basica","9","1 PL + 2 MN o 2 EK","Descarta 2 recursos basicos de tu eleccion.","No puede ser evitada con cartas de movimiento.","../img/b-05.png"],["B-06","Limo de Runa","Basica","9","1 PL + 2 EK","Retrocede 1 loseta.","Las Resonancias +0 no suman efectos contra esta Bestia.","../img/b-06.png"],["B-07","Terranuk","Media","12","2 PL + 2 MR","Descarta 2 recursos basicos de tu eleccion y retrocedes 1 loseta.","Si lo derrotas con Karmany Estable, obtienes +2 MN.","../img/b-07.png"],["B-08","Brumacerno","Media","14","2 PL + 2 EK","Retrocede 1 loseta y descarta 1 Resonancia.","Las Resonancias +0 no pueden usarse contra esta Bestia.","../img/b-08.png"],["B-09","Garraespina","Media","12","2 PL + 2 MN + roba 3 Resonancias y descarta 1","Descarta 2 recursos basicos de tu eleccion.","Si pierdes, no puedes recolectar en tu siguiente accion.","../img/b-09.png"],["B-10","Vigia de Atalaya","Media","14","2 PL + mira una loseta oculta adyacente","Retrocede 1 loseta.","-","../img/b-10.png"],["B-11","Escarabajo Runico","Media","12","2 PL + 2 MR","Pierdes 2 MR si tienes; si no, 2 recursos basicos de tu eleccion.","Si ganas con Catalizador equipado, gana +1 PL.","../img/b-11.png"],["B-12","Aullador de Bruma","Media","14","2 PL + 2 EK","Descarta 1 carta de tu mano.","Antes del combate, debes jugar tu Resonancia boca abajo.","../img/b-12.png"],["B-13","Raptor de Ruinas","Media","14","2 PL + puedes renovar 1 carta de Equipo del mercado","Pierdes 2 recursos basicos y retrocedes.","Si usas Herramienta equipada, gana +2 Poder contra esta Bestia.","../img/b-13.png"],["B-14","Feraluz","Media","12","2 PL + roba 3 Resonancias y descarta 1","Descarta 1 Resonancia si tienes.","Si no jugaste Resonancia en este combate, esta Bestia gana +1 Defensa.","../img/b-14.png"],["B-15","Vermis de Cristal","Compleja","18","3 PL + 1 FA","Descarta 2 recursos basicos de tu eleccion y 1 carta de la mano.","Permanece si no es derrotada.","../img/b-15.png"],["B-16","Colmillo de Ceniza","Compleja","16","3 PL + 2 MR + 2 EK","Descarta 3 recursos basicos de tu eleccion.","Si usas Dado de Riesgo 2.0 y sacas 1, descarta tambien 1 Resonancia.","../img/b-16.png"],["B-17","Guardian del Umbral","Compleja","20","3 PL + 1 FA","Retrocede 1 loseta y descarta 1 Resonancia.","Solo puede enfrentarse si tienes Libro II o superior.","../img/b-17.png"],["B-18","Cervix de Obsidiana","Compleja","18","3 PL + roba 2 Equipo y conserva 1 del mazo; puedes dejarlo en mercado","Pierdes 2 MR y retrocedes.","Los efectos de Proteccion no evitan el retroceso contra esta Bestia.","../img/b-18.png"],["B-19","Brumagor","Compleja","16","3 PL + 2 EK + roba 3 Resonancias y descarta 1","Descarta 2 Resonancias.","Si ganas usando carta +3 o mayor, gana +1 PL.","../img/b-19.png"],["B-20","Raiz Devora","Compleja","18","3 PL + 2 MN + 1 FA","Pierdes 1 recurso y no puedes moverte en tu siguiente accion.","Si tu Karmany es Recolector, esta Bestia gana +1 Defensa.","../img/b-20.png"],["B-21","Centinela Runico","Compleja","20","3 PL + 2 MR + roba 1 Resonancia","Descarta 1 Equipo equipado de tu eleccion si tienes; si no, descarta 1 recurso basico de tu eleccion.","Permanece si no es derrotada.","../img/b-21.png"],["B-22","Custodio del Santuario","Jefe","22","5 PL + 1 FA","Descarta 3 recursos basicos de tu eleccion y retrocedes 1 loseta.","Solo puede enfrentarse con Libro II o superior.","../img/b-22.png"],["B-23","Drakmaw","Jefe","24","6 PL + 2 FA + roba 2 Equipo y conserva 1 ancestral si esta disponible","Pierdes 2 recursos basicos, 1 Resonancia y retrocedes 1 loseta.","Durante este combate no puedes repetir ni modificar el Dado de Riesgo.","../img/b-23.png"],["B-24","Eco de Aeterna","Jefe","23","5 PL + roba 2 Resonancias y conserva 1","Descarta 1 Resonancia y pierde 2 EK.","Si tienes Libro III, gana +2 Poder contra esta Bestia.","../img/b-24.png"]];
+
+        const equipoRaw = [["EQ-01","Cristal de Crecimiento","Basico","2 MN + 1 EK","Tu Karmany gana +2 Poder contra Bestias.","../img/eq-01.png"],["EQ-02","Guante Runico","Basico","2 MR + 1 EK","La primera Resonancia +0 que juegues en cada ronda gana +2 Poder.","../img/eq-02.png"],["EQ-03","Baculo de Bruma","Basico","2 MN + 1 MR","Despues de Explorar, gana +2 Poder en tu proximo combate de ese turno.","../img/eq-03.png"],["EQ-04","Daga de Resonancia","Basico","2 MR","Despues de un PvP, roba 1 Resonancia.","../img/eq-04.png"],["EQ-05","Nucleo Luminico","Avanzado","2 EK + 2 MR","Una vez por ronda, antes de combatir, roba 2 Resonancias y conserva 1; descarta la otra.","../img/eq-05.png"],["EQ-06","Sello de Impacto","Avanzado","2 MR + 2 EK","La primera vez por ronda que derrotes una Bestia media o compleja, gana +1 PL.","../img/eq-06.png"],["EQ-07","Anillo del Eco","Avanzado","2 MR + 2 EK","Una vez por ronda, repite un Dado de Riesgo. Debes conservar el nuevo resultado.","../img/eq-07.png"],["EQ-08","Prisma Ancestral","Ancestral","1 FA + 2 EK","La Resonancia que juegues en combate gana +2 Poder.","../img/eq-08.png"],["EQ-09","Catalizador de Aeterna","Ancestral","1 FA + 2 MR + 1 EK","Contra Jefes o Legendarios, gana +4 Poder.","../img/eq-09.png"],["EQ-10","Armadura de Terracota","Basico","2 MR + 1 MN","La primera vez por ronda que pierdas contra una Bestia, pierde 2 recursos basicos menos.","../img/eq-10.png"],["EQ-11","Capa de Bruma","Basico","2 MN + 1 EK","La primera vez por ronda que pierdas contra una Bestia, no retrocedes.","../img/eq-11.png"],["EQ-12","Escudo de Raiz","Basico","3 MN","Cuando defiendes en PvP, gana +2 Poder.","../img/eq-12.png"],["EQ-13","Brazal de Piedra","Basico","2 MR","La primera vez por ronda que perderias MN o MR, evita hasta 2 de esos recursos.","../img/eq-13.png"],["EQ-14","Manto de Serenidad","Avanzado","2 EK + 1 MN","La primera vez por ronda que una Bestia te obligue a descartar una Resonancia, ignora ese descarte.","../img/eq-14.png"],["EQ-15","Coraza Runica","Avanzado","2 MR + 2 EK","Una vez por ronda, ignora el efecto negativo de una cara 1 o 2 del Dado de Riesgo.","../img/eq-15.png"],["EQ-16","Guardia del Libro","Avanzado","2 MR + 2 EK","Una vez por ronda, despues de perder un combate, roba 2 Resonancias y conserva 1; descarta la otra.","../img/eq-16.png"],["EQ-17","Placa Ancestral","Ancestral","1 FA + 2 MR","La primera vez por ronda que pierdas contra una Bestia compleja o jefe, no pierdes recursos.","../img/eq-17.png"],["EQ-18","Velo de Aeterna","Ancestral","1 FA + 2 EK","Contra Jefes o Legendarios, puedes jugar hasta 2 Resonancias en ese combate. Este efecto es una excepcion al limite normal de 1 Resonancia por jugador por combate.","../img/eq-18.png"],["EQ-19","Pico Runico","Basico","2 MN + 1 MR","Cuando recolectes MR, obten +2 MR adicionales. Maximo una vez por ronda.","../img/eq-19.png"],["EQ-20","Botas Ligeras","Basico","3 MN","Una vez por ronda, si llegas a una loseta Nivel 2 o superior, puedes moverte 1 loseta revelada adyacente adicional sin gastar accion.","../img/eq-20.png"],["EQ-21","Brujula de Vael","Basico","2 MN + 1 EK","Antes de Explorar, mira 1 loseta oculta adyacente.","../img/eq-21.png"],["EQ-22","Mochila Reforzada","Basico","2 MN","Tu limite de mano aumenta a 7.","../img/eq-22.png"],["EQ-23","Lampara de Ruinas","Avanzado","2 MR + 1 MN","La primera vez por ronda que explores una loseta Nivel 2, mira la primera carta del mazo de Bestias y puedes dejarla arriba o ponerla al fondo.","../img/eq-23.png"],["EQ-24","Cuerda de Atalaya","Avanzado","2 MN + 1 EK","Una vez por ronda, despues de resolver una loseta, puedes moverte 1 loseta revelada adyacente.","../img/eq-24.png"],["EQ-25","Kit de Artesano","Avanzado","2 MN + 1 MR","Tu primer Equipo basico que craftees cada ronda cuesta 1 recurso comun menos.","../img/eq-25.png"],["EQ-26","Taladro de Cristal","Ancestral","3 MR + 1 EK","Una vez por partida, la primera vez que obtengas FA mediante una loseta o al derrotar una Bestia despues de crear este Equipo, obten +1 FA adicional. No se activa con Mision ni Sintonia.","../img/eq-26.png"],["EQ-27","Mapa de las Derivas","Ancestral","1 FA + 2 MN","Antes de Explorar una loseta Nivel 3, mira hasta 2 losetas Nivel 3 ocultas adyacentes y elige cual explorar.","../img/eq-27.png"],["EQ-28","Colgante de Armonia","Basico","2 EK + 1 MR","Tu primer vinculo de cada ronda cuesta 1 recurso comun menos. No reduce FA.","../img/eq-28.png"],["EQ-29","Piedra de Calma","Basico","2 EK","Despues de perder un PvP, roba 1 Resonancia.","../img/eq-29.png"],["EQ-30","Amuleto de Raiz","Basico","2 MN + 1 EK","Al final de tu turno, si no combatiste, roba 1 Resonancia.","../img/eq-30.png"],["EQ-31","Medallon del Eco","Basico","2 MR","La primera vez por ronda que juegues una Resonancia +0, roba 1 Resonancia y descarta 1.","../img/eq-31.png"],["EQ-32","Reliquia de Vinculo","Avanzado","2 EK + 1 MN","Tu primer Karmany Nivel 2 vinculado cada ronda cuesta 1 recurso comun menos. No reduce FA.","../img/eq-32.png"],["EQ-33","Totem del Guardian","Avanzado","2 EK + 2 MR","Si tienes un Karmany Defensivo activo, gana +2 Poder contra Bestias.","../img/eq-33.png"],["EQ-34","Sello del Santuario","Avanzado","1 FA + 2 EK","Contra Legendarios, gana +4 Poder.","../img/eq-34.png"],["EQ-35","Fragmento del Libro","Ancestral","1 FA + 2 EK","Una vez por partida, despues de usar una Resonancia, devuelvela a tu mano en vez de descartarla.","../img/eq-35.png"],["EQ-36","Corona de Resonancia","Ancestral","1 FA + 2 EK + 1 MR","Al final de la partida, si tienes Libro III, gana +3 PL.","../img/eq-36.png"]];
+
+        const resoRaw = [["R-01","Impulso Luminico","Ataque","+4","Si ganas, recupera 2 EK.","../img/r-01.png","Combate"],["R-02","Golpe Salvaje","Ataque","+6","Despues del combate, descarta 1 carta de tu mano. Si tu Karmany no usa Dado de Riesgo, puedes lanzar el Dado de Riesgo 2.0; aplica resultados 1-6 completos. Ese dado no puede repetirse ni modificarse por otro efecto.","../img/r-02.png","Combate"],["R-03","Corte de Bruma","Ataque","+4","Si estas en una loseta revelada o explorada este turno, roba 2 Resonancias y descarta 1.","../img/r-03.png","Combate"],["R-04","Embate de Raiz","Ataque","+3","Si combates contra Bestia, gana +2 Poder adicional.","../img/r-04.png","Combate"],["R-05","Furia Controlada","Ataque","+6","Solo PvP legal. Si pierdes, descarta 1 Resonancia adicional de tu mano si tienes. Puedes lanzar Dado de Riesgo 2.0 aunque tu Karmany no sea Salvaje; aplica resultados 1-6 completos. No puede combinarse con otro efecto que permita Dado en este PvP.","../img/r-05.png","PvP"],["R-06","Chispa del Libro","Ataque","+3","Si tienes Libro II o III, roba 2 Resonancias y descarta 1.","../img/r-06.png","Combate"],["R-07","Golpe Certero","Ataque","+4","Carta segura de buen valor. Si esta carta te hace igualar exactamente la Defensa, roba 1 Resonancia.","../img/r-07.png","Combate"],["R-08","Resonancia Creciente","Ataque","+3","Si usas Karmany Estable, gana +2 Poder adicional.","../img/r-08.png","Combate"],["R-09","Ruptura Runica","Ataque","+4","Si ganas contra Bestia, obten +2 MR.","../img/r-09.png","Combate"],["R-10","Pulso de Batalla","Ataque","+4","En PvP, si el rival jugo una Resonancia en este combate, gana +2 Poder adicional; si no jugo Resonancia, gana +1 Poder adicional.","../img/r-10.png","Combate"],["R-11","Destello Final","Ataque","+8","Solo puedes usarla en ronda 6 o 7. No puede usarse contra Aeterna. Despues descarta 2 recursos basicos.","../img/r-11.png","Combate"],["R-12","Ira del Santuario","Ataque","+5","Contra Jefes o Legendario, gana +3 Poder adicional.","../img/r-12.png","Combate"],["R-13","Defensa Instintiva","Defensa","+3","Si pierdes, no retrocedes.","../img/r-13.png","Combate"],["R-14","Guardia de Raiz","Defensa","+0","Si pierdes contra Bestia, no pierdes recursos basicos. Si evita al menos 1 recurso perdido, roba 1 Resonancia.","../img/r-14.png","Reaccion"],["R-15","Reflejo Karmico","Defensa","+3","Si pierdes PvP, el rival no puede robar carta ni asimilar carta. Si pierdes el PvP, roba 1 Resonancia.","../img/r-15.png","Combate"],["R-16","Escudo Breve","Defensa","+4","Si pierdes, reduce la penalizacion en hasta 2 recursos basicos.","../img/r-16.png","Combate"],["R-17","Paso Cubierto","Defensa","+0","Juega al sufrir un retroceso: evita ese retroceso y despues puedes moverte 1 loseta revelada adyacente.","../img/r-17.png","Reaccion"],["R-18","Calma Interior","Defensa","+0","Cancela el descarte de 1 Resonancia provocado por derrota. Si cancelas ese descarte, roba 1 Resonancia y descarta 1.","../img/r-18.png","Reaccion"],["R-19","Piel de Bruma","Defensa","+0","Juega cuando pierdas un combate: no retrocedes.","../img/r-19.png","Reaccion"],["R-20","Ultima Defensa","Defensa","+5","Si pierdes de todos modos, roba 2 Resonancias y descarta 1.","../img/r-20.png","Combate"],["R-21","Paso Silencioso","Exploracion","+0","Juega antes de un combate obligatorio contra Bestia para evitarlo. No funciona contra Jefes ni Legendarios.","../img/r-21.png","Reaccion"],["R-22","Mirada del Sendero","Exploracion","+0","Mira 1 loseta oculta adyacente antes de explorar. Si es Nivel 1, puedes mirar otra Nivel 1 adyacente. Despues roba 1 Resonancia y descarta 1.","../img/r-22.png","Exploracion"],["R-23","Visita Segura","Exploracion","+0","Despues de usar Mover para entrar en una loseta revelada nueva para ti, roba 2 Resonancias y descarta 1.","../img/r-23.png","Movimiento"],["R-24","Avance Ligero","Exploracion","+0","Muevete 1 loseta revelada adicional. Si terminas en una loseta Nivel 2 o superior, roba 1 Resonancia.","../img/r-24.png","Movimiento"],["R-25","Rastreo de Vael","Exploracion","+2","Si revelas Nivel 2, puedes mirar la primera Bestia antes de combatir. Si combates esa Bestia, gana +2 Poder.","../img/r-25.png","Exploracion"],["R-26","Eco del Bosque","Exploracion","+0","Al explorar Nivel 1, recolecta 2 MN adicionales. Si ya estas en Nivel 2 o superior, puedes ganar 1 EK en vez de esos MN.","../img/r-26.png","Exploracion"],["R-27","Brujula Espiritual","Exploracion","+0","Antes de Explorar, mira una loseta Nivel 3 oculta adyacente. Si es Santuario, roba 1 Resonancia; si no, roba 1 Resonancia y descarta 1.","../img/r-27.png","Exploracion"],["R-28","Camino Abierto","Exploracion","+2","Despues de explorar, puedes moverte a una loseta revelada adyacente.","../img/r-28.png","Exploracion"],["R-29","Pulso de Vinculo","Vinculo","+2","Si usas esta carta al derrotar un Karmany, paga 1 EK menos para vincularlo.","../img/r-29.png","Combate/Vinculo"],["R-30","Llamado Sereno","Vinculo","+0","Mira 3 Karmany del mazo compatible con tu nivel actual; revela 1 y devuelve los otros abajo. Si no revelas o no puedes revelar un Karmany, gana 1 EK.","../img/r-30.png","Vinculo"],["R-31","Cambio de Guardia","Vinculo","+0","Antes de combatir, cambia tu Karmany activo por uno en reserva sin gastar accion. El nuevo Karmany gana +1 Poder en este combate.","../img/r-31.png","Reaccion"],["R-32","Resonancia Compartida","Vinculo","+2","Si tu Karmany fue vinculado esta ronda, gana +2 Poder adicional.","../img/r-32.png","Combate"],["R-33","Marca de Confianza","Vinculo","+0","Al vincular un Karmany, paga 1 recurso comun menos. No reduce FA. Despues roba 1 Resonancia.","../img/r-33.png","Vinculo"],["R-34","Eco de Compania","Vinculo","+0","Si tienes 2 o mas Karmany, roba 2 Resonancias y descarta 1.","../img/r-34.png","Final de turno"],["R-35","Contraimpulso","Reaccion","+2","Despues de que el rival juegue Resonancia, juega esta carta y gana +2 Poder adicional.","../img/r-35.png","Reaccion PvP"],["R-36","Mano Rapida","Reaccion","+0","Cuando un rival intente robar carta de tu mano o asimilar carta, descarta esta carta para cancelar ese efecto. Si cancelas el efecto, roba 1 Resonancia.","../img/r-36.png","Reaccion"],["R-37","Instinto de Caza","Reaccion","+0","En un combate contra Bestia, gana +2 Poder.","../img/r-37.png","Combate"],["R-38","Reserva Oculta","Reaccion","+0","Despues de descartar recursos basicos por una derrota, roba 1 Resonancia y descarta 1.","../img/r-38.png","Reaccion"],["R-39","Destino Cambiante","Reaccion","+0","Despues de lanzar Dado de Riesgo 2.0, repite el dado, convierte un resultado 1 en 3, o cancela el descarte de la cara 2. Si repites, debes quedarte con el nuevo resultado. No puede combinarse con Anillo del Eco en el mismo combate.","../img/r-39.png","Reaccion"],["R-40","Ultimo Aliento","Reaccion","+4","Si estas perdiendo un combate por 4 o menos, juega esta carta para sumar +4 Poder. Alternativamente, puedes lanzar Dado de Riesgo 2.0 aunque tu Karmany no sea Salvaje; ese dado no puede repetirse ni modificarse por otro efecto.","../img/r-40.png","Reaccion"]];
+
+        const losetasRaw = [
+    [
+        "I-01",
+        "Refugio del Valle Jade",
+        "Inicio equilibrado",
+        "Material Natural",
+        "No otorga recurso automatico al comenzar. El jugador inicia aqui solo con recursos comunes.",
+        "Recolectar 2 Material Natural.",
+        "Obten 1 MN.",
+        "../img/I-01.png"
+    ],
+    [
+        "I-02",
+        "Campamento del Rio Bruma",
+        "Inicio tactico",
+        "Esencia Karmica",
+        "No otorga recurso automatico al comenzar. La manipulacion de Resonancia se obtiene mediante Uso posterior.",
+        "Recolectar 2 Esencia Karmica.",
+        "Obten 1 EK.",
+        "../img/I-02.png"
+    ],
+    [
+        "I-03",
+        "Puesto Rocoso",
+        "Inicio de crafteo fisico",
+        "Mineral Runico",
+        "No otorga recurso automatico al comenzar. La ventaja de crafteo se aplica mediante Uso posterior.",
+        "Recolectar 2 Mineral Runico.",
+        "Obten 1 MR.",
+        "../img/I-03.png"
+    ],
+    [
+        "I-04",
+        "Sendero del Primer Vinculo",
+        "Inicio flexible",
+        "MN / EK",
+        "No otorga recurso automatico al comenzar. Su flexibilidad se aplica en el uso posterior.",
+        "Recolectar 2 MN o 2 EK.",
+        "Obten 1 MN o 1 EK.",
+        "../img/I-04.png"
+    ],
+    [
+        "N1-01",
+        "Bosque de Raices",
+        "Recoleccion de MN",
+        "Material Natural",
+        "Elige: recolecta 2 MN; o roba 2 Resonancias y descarta 1.",
+        "Recolectar 2 MN.",
+        "Obten 1 MN.",
+        "../img/N1-01.png"
+    ],
+    [
+        "N1-02",
+        "Mina Pequena",
+        "Recoleccion de MR",
+        "Mineral Runico",
+        "Elige: recolecta 2 MR; o mira 2 cartas de Equipo, deja 1 visible y devuelve la otra abajo.",
+        "Recolectar 2 MR.",
+        "Obten 1 MR.",
+        "../img/N1-02.png"
+    ],
+    [
+        "N1-03",
+        "Arroyo Karmico",
+        "Recoleccion de EK",
+        "Esencia Karmica",
+        "Elige: recolecta 2 EK; o roba 2 Resonancias y descarta 1.",
+        "Recolectar 2 EK.",
+        "Obten 1 EK.",
+        "../img/N1-03.png"
+    ],
+    [
+        "N1-04",
+        "Campamento Antiguo",
+        "Interactuar: crafteo basico",
+        "Taller / MN",
+        "Elige: craftea 1 Equipo basico pagando su costo normal; o recolecta 2 MN.",
+        "Craftear 1 Equipo basico o recolectar 2 MN.",
+        "Mira 1 carta de Equipo del mazo; dejala arriba o abajo. · Lím.: Solo Equipo básico.",
+        "../img/N1-04.png"
+    ],
+    [
+        "N1-05",
+        "Sendero Verde",
+        "Bestia Basica / senda",
+        "Bestia / MN / Movimiento",
+        "Elige: revela 1 Bestia Basica y combatela; o recolecta 2 MN.",
+        "Enfrentar 1 Bestia Basica o moverte 1 loseta revelada adyacente.",
+        "+1 Poder contra tu proxima Bestia este turno. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N1-05.png"
+    ],
+    [
+        "N1-06",
+        "Claro de Resonancia",
+        "Cartas de Resonancia",
+        "Resonancia / EK",
+        "Elige: roba 3 Resonancias y descarta 1; o recolecta 2 EK.",
+        "Robar 1 Resonancia y descartar 1.",
+        "Roba 1 Resonancia y descarta 1.",
+        "../img/N1-06.png"
+    ],
+    [
+        "N1-07",
+        "Ruinas del Eco",
+        "Bestia Basica / recurso flexible",
+        "Bestia / MR / EK",
+        "Elige: revela 1 Bestia Basica y combatela; o recolecta 2 MR o 2 EK.",
+        "Enfrentar 1 Bestia Basica o recolectar 2 MR o 2 EK.",
+        "Obten 1 MR o 1 EK. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N1-07.png"
+    ],
+    [
+        "N1-08",
+        "Puente de Musgo",
+        "Vinculo guiado N1 / conexion",
+        "Karmany / Movimiento",
+        "Mira 2 Karmany N1, elige 1 y dejalo visible aqui; el otro va al fondo. Alternativamente, mira una loseta N2 adyacente sin revelarla.",
+        "Vinculo guiado N1: mira 2 Karmany N1, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese en su lugar.",
+        "Mira la primera carta de Karmany N1; dejala arriba o abajo. · Lím.: Vínculo 1/turno.",
+        "../img/N1-08.png"
+    ],
+    [
+        "N1-09",
+        "Pradera de Luma",
+        "Movimiento / informacion",
+        "Movimiento / Ojo",
+        "Elige: muevete 1 loseta revelada adyacente; o mira una loseta Nivel 2 adyacente sin revelarla.",
+        "Moverte 1 loseta revelada o mirar una loseta oculta adyacente.",
+        "Mira 1 loseta oculta adyacente.",
+        "../img/N1-09.png"
+    ],
+    [
+        "N1-10",
+        "Pozo de Bruma",
+        "Resonancia / EK",
+        "EK / Resonancia",
+        "Elige: recolecta 2 EK; o roba 2 Resonancias y descarta 1.",
+        "Recolectar 2 EK o robar 1 Resonancia y descartar 1.",
+        "Roba 1 Resonancia y descarta 1.",
+        "../img/N1-10.png"
+    ],
+    [
+        "N1-11",
+        "Rocas del Alba",
+        "Mineral / conversion",
+        "MR",
+        "Elige: recolecta 2 MR; o cambia 2 MN por 2 MR.",
+        "Recolectar 2 MR.",
+        "Obten 1 MR.",
+        "../img/N1-11.png"
+    ],
+    [
+        "N1-12",
+        "Sendero Partido",
+        "Movimiento / informacion",
+        "Movimiento / Ojo",
+        "Elige: muevete a una loseta revelada adyacente; o mira una loseta Nivel 2 adyacente.",
+        "Moverte 1 loseta revelada o mirar una loseta oculta adyacente.",
+        "Mira 1 loseta oculta adyacente.",
+        "../img/N1-12.png"
+    ],
+    [
+        "N1-13",
+        "Refugio Menor",
+        "Vinculo guiado N1 / refugio",
+        "Karmany / MN",
+        "Elige: mira 2 Karmany N1, deja 1 visible y devuelve el otro al fondo; o recolecta 2 MN.",
+        "Vinculo guiado N1: mira 2 Karmany N1, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese. Tambien puedes recolectar 2 MN.",
+        "Mira la primera carta de Karmany N1; dejala arriba o abajo. · Lím.: Vínculo 1/turno.",
+        "../img/N1-13.png"
+    ],
+    [
+        "N1-14",
+        "Hierbas de Vael",
+        "Bestia Basica / preparacion tactica",
+        "Bestia / MN / Resonancia",
+        "Elige: revela 1 Bestia Basica y combatela; o recolecta 2 MN.",
+        "Enfrentar 1 Bestia Basica o robar 2 Resonancias y descartar 1.",
+        "+1 Poder contra tu proxima Bestia este turno. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N1-14.png"
+    ],
+    [
+        "N1-15",
+        "Taller Improvisado",
+        "Interactuar: crafteo basico",
+        "Taller / MN",
+        "Elige: craftea 1 Equipo basico pagando costo normal; o recolecta 2 MN.",
+        "Craftear 1 Equipo basico o recolectar 2 MN.",
+        "Mira 1 carta de Equipo del mazo; dejala arriba o abajo. · Lím.: Solo Equipo básico.",
+        "../img/N1-15.png"
+    ],
+    [
+        "N1-16",
+        "Fuente Serena",
+        "Resonancia / EK",
+        "EK / Resonancia",
+        "Elige: roba 2 Resonancias y descarta 1; o recolecta 2 EK.",
+        "Recolectar 2 EK o robar 2 Resonancias y descartar 1.",
+        "Roba 1 Resonancia y descarta 1.",
+        "../img/N1-16.png"
+    ],
+    [
+        "N1-17",
+        "Colina de Guardia",
+        "Bestia Basica / informacion",
+        "Bestia / Ojo / MR",
+        "Elige: revela 1 Bestia Basica y combatela; o mira una loseta Nivel 2 adyacente sin revelarla.",
+        "Enfrentar 1 Bestia Basica o recolectar 2 MR.",
+        "Mira 1 loseta oculta adyacente. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N1-17.png"
+    ],
+    [
+        "N1-18",
+        "Cruce de Raices",
+        "Conexion / recurso",
+        "MN",
+        "Elige: recolecta 2 MN, 2 MR o 2 EK.",
+        "Recolectar 2 MN.",
+        "Obten 1 recurso comun a eleccion. · Lím.: Uso: solo MN.",
+        "../img/N1-18.png"
+    ],
+    [
+        "N2-01",
+        "Nido de Bruma",
+        "Bestia Media / EK",
+        "Bestia / EK",
+        "Elige: revela 1 Bestia Media y combatela; o recolecta 2 EK.",
+        "Enfrentar 1 Bestia Media o recolectar 2 EK.",
+        "+1 Poder contra tu proxima Bestia Media o superior este turno. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N2-01.png"
+    ],
+    [
+        "N2-02",
+        "Bosque de Vinculo",
+        "Vinculo guiado N2",
+        "Karmany / EK",
+        "Elige: mira 2 Karmany N2, deja 1 visible y devuelve el otro al fondo; o recolecta 2 EK.",
+        "Vinculo guiado N2: mira 2 Karmany N2, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese. Tambien puedes recolectar 2 EK.",
+        "Mira la primera carta de Karmany N2; dejala arriba o abajo. · Lím.: Vínculo 1/turno.",
+        "../img/N2-02.png"
+    ],
+    [
+        "N2-03",
+        "Ruinas del Eco",
+        "Bestia Media / Resonancia",
+        "Bestia / EK / Resonancia",
+        "Elige: revela 1 Bestia Media y combatela; si la derrotas, roba 2 Resonancias y conserva 1; o recolecta 2 EK.",
+        "Enfrentar 1 Bestia Media o robar 2 Resonancias y conservar 1; descarta la otra.",
+        "Roba 1 Resonancia y descarta 1. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N2-03.png"
+    ],
+    [
+        "N2-04",
+        "Atalaya Exterior",
+        "Posicion estrategica / PvP inicial",
+        "Duelo / Legado",
+        "Elige: roba 1 Resonancia y mira una loseta N3 adyacente; o si hay jugador adyacente, puedes iniciar Duelo.",
+        "Mirar una loseta oculta adyacente o iniciar Duelo contra jugador en la misma loseta o adyacente.",
+        "+1 Poder en tu proximo PvP este turno; si no hay rival legal, roba 1 y descarta 1 Resonancia.",
+        "../img/N2-04.png"
+    ],
+    [
+        "N2-05",
+        "Paso de Cristal",
+        "Crafteo avanzado / mineral",
+        "MR / Taller",
+        "Elige: recolecta 2 MR y mira 1 carta del mercado de Equipo; o craftea 1 Equipo Basico pagando su costo.",
+        "Recolectar 2 MR o craftear 1 Equipo Basico/Avanzado si puedes pagar.",
+        "Mira 1 carta de Equipo del mazo; dejala arriba o abajo. · Lím.: Crafteo 1/turno.",
+        "../img/N2-05.png"
+    ],
+    [
+        "N2-06",
+        "Santuario Quebrado",
+        "Vinculo guiado N2 / EK",
+        "Karmany / EK",
+        "Elige: mira 2 Karmany N2, deja 1 visible y devuelve el otro al fondo; o recolecta 2 EK.",
+        "Vinculo guiado N2: mira 2 Karmany N2, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese. Tambien puedes recolectar 2 EK.",
+        "Mira la primera carta de Karmany N2; dejala arriba o abajo. · Lím.: Vínculo 1/turno.",
+        "../img/N2-06.png"
+    ],
+    [
+        "N2-07",
+        "Garganta del Aullido",
+        "Bestia Media / mano",
+        "Bestia / Resonancia",
+        "Elige: revela 1 Bestia Media y combatela; o roba 2 Resonancias y descarta 1.",
+        "Enfrentar 1 Bestia Media o robar 2 Resonancias y descartar 1.",
+        "+1 Poder contra tu proxima Bestia Media o superior este turno. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N2-07.png"
+    ],
+    [
+        "N2-08",
+        "Refugio de Karmany",
+        "Vinculo guiado N2",
+        "Karmany / EK",
+        "Elige: mira 2 Karmany N2, deja 1 visible y devuelve el otro al fondo; o recolecta 2 EK.",
+        "Vinculo guiado N2: mira 2 Karmany N2, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese. Tambien puedes recolectar 2 EK.",
+        "Mira la primera carta de Karmany N2; dejala arriba o abajo. · Lím.: Vínculo 1/turno; FA sin descuento.",
+        "../img/N2-08.png"
+    ],
+    [
+        "N2-09",
+        "Mercado de Ruinas",
+        "Interactuar: Equipo / mercado",
+        "Equipo / Taller",
+        "Elige: mira 2 cartas de Equipo, deja 1 visible; o craftea 1 Equipo basico.",
+        "Craftear 1 Equipo basico o renovar 1 carta del mercado de Equipo.",
+        "Mira 1 carta de Equipo del mazo; dejala arriba o abajo. · Lím.: Crafteo 1/turno.",
+        "../img/N2-09.png"
+    ],
+    [
+        "N2-10",
+        "Puente de Atalaya",
+        "Posicion / N3",
+        "Movimiento / Ojo",
+        "Elige: muevete 1 loseta revelada; o mira una loseta Nivel 3 adyacente.",
+        "Moverte 1 loseta revelada o mirar una loseta oculta adyacente.",
+        "Mira 1 loseta N3 oculta adyacente.",
+        "../img/N2-10.png"
+    ],
+    [
+        "N2-11",
+        "Nido Salvaje",
+        "Bestia Media / Resonancia",
+        "Bestia / Resonancia",
+        "Elige: revela 1 Bestia Media y combatela; o roba 2 Resonancias y descarta 1.",
+        "Enfrentar 1 Bestia Media o robar 2 Resonancias y descartar 1.",
+        "+1 Poder contra tu proxima Bestia Media o superior este turno. · Lím.: Sin derrotar: bloquea la loseta.",
+        "../img/N2-11.png"
+    ],
+    [
+        "N2-12",
+        "Obelisco Menor",
+        "Interactuar: Libro / EK",
+        "Interactuar: Libro / EK",
+        "Elige: recolecta 2 EK; o mejora tu Libro pagando su costo normal.",
+        "Recolectar 2 EK o mejorar Libro.",
+        "Obten 1 EK.",
+        "../img/N2-12.png"
+    ],
+    [
+        "N3-01",
+        "Arena de Ruinas",
+        "PvP / Resonancia",
+        "Duelo / Legado / Resonancia",
+        "Elige: inicia Duelo contra un jugador en la misma loseta o adyacente; o roba 3 Resonancias, conserva 2 y descarta 1.",
+        "Iniciar Duelo contra jugador en la misma loseta o adyacente; o robar 2 Resonancias, conservar 1 y descartar 1.",
+        "Roba 1 Resonancia y descarta 1. · Lím.: Si pierdes: ganador puede hacerte retroceder 1.",
+        "../img/N3-01.png"
+    ],
+    [
+        "N3-02",
+        "Forja Antigua",
+        "Interactuar: Equipo avanzado / mejora de Libro",
+        "Taller / Mejora / MR",
+        "Elige: craftea 1 Equipo avanzado o ancestral pagando su costo; o roba 3 cartas de Equipo y elige 1 para mercado/crafteo.",
+        "Craftear 1 Equipo avanzado o ancestral; mejorar Libro si tienes recursos; o pagar 2 recursos comunes para obtener 1 FA. USO ÚNICO",
+        "Mira 1 carta de Equipo del mazo; dejala arriba o abajo.",
+        "../img/N3-02.png"
+    ],
+    [
+        "N3-03",
+        "Cueva de Cristal Ancestral",
+        "Bestia Compleja / Fragmento Ancestral",
+        "Bestia / FA / MR",
+        "Elige: revela 1 Bestia Compleja y combatela; si la derrotas obtienes +1 FA; o recolecta 1 FA; o recolecta 2 MR y roba 2 Resonancias y descarta 1.",
+        "Enfrentar 1 Bestia Compleja, recolectar 2 MR o recolectar 1 FA.",
+        "+1 Poder contra tu proxima Bestia Compleja, Jefe o Legendaria este turno. · Lím.: 1 FA/jugador/ronda.",
+        "../img/N3-03.png"
+    ],
+    [
+        "L-01",
+        "Santuario de Aeterna",
+        "Desafio final / Aeterna Draconis",
+        "Legendario / Libro / FA ",
+        "Si no cumples requisitos, roba 2 Resonancias y descarta 1. Si cumples, puedes enfrentar a Aeterna Draconis pagando 1 FA o prepararte robando 3 Resonancias y descartando 1.",
+        "Intentar Legendario si cumples requisitos; Sintonizar con Aeterna una vez por partida; o, si el Legendario ya fue derrotado, recolectar 2 EK una vez por ronda.",
+        "Roba 1 Resonancia y descarta 1. · Lím.: Libro III + 1 FA; Aeterna se derrota 1 vez/partida.",
+        "../img/L-01.png"
+    ],
+    [
+        "N3-04",
+        "Puerta del Santuario",
+        "Resonancia / preparacion final",
+        "Resonancia",
+        "Roba 3 Resonancias, conserva 2 y descarta 1.",
+        "Roba 2 Resonancias, conserva 1 y descarta 1.",
+        "Roba 1 Resonancia y descarta 1.",
+        "../img/N3-04.png"
+    ],
+    [
+        "N3-05",
+        "Santuario del Eco Ancestral",
+        "Vinculo guiado N3",
+        "Karmany / Resonancia",
+        "Mira 2 Karmany N3, elige 1 y dejalo visible aqui; el otro va al fondo.",
+        "Vinculo guiado N3: mira 2 Karmany N3, elige 1 y puedes intentar vincularlo inmediatamente; si ya hay uno visible, puedes intentar vincular ese.",
+        "Mira la primera carta de Karmany N3; dejala arriba o abajo. · Lím.: Vínculo 1/turno.",
+        "../img/N3-05.png"
+    ],
+    [
+        "N3-06",
+        "Fisura Ancestral",
+        "Bestia Compleja / FA",
+        "Bestia / FA",
+        "Elige: revela 1 Bestia Compleja y combatela; o recolecta 1 FA descartando 2 cartas de tu mano.",
+        "Enfrentar 1 Bestia Compleja o recolectar 1 FA descartando 2 cartas.",
+        "+1 Poder contra tu proxima Bestia Compleja, Jefe o Legendaria este turno. · Lím.: 1 FA/jugador/ronda.",
+        "../img/N3-06.png"
+    ]
+];
+
+        const entrenadoresData = [{"id":"E-01","n":"Alderion, Explorador Errante","st":"Exploracion / posicionamiento | Dificultad: media","ps":"La primera vez que explores en cada ronda, mira 1 loseta oculta adyacente adicional del mismo nivel antes de elegir. Si revelas una loseta que miraste, despues de resolverla obten 1 recurso basico a eleccion. La primera vez que reveles una loseta Nivel 2 o superior en cada ronda, elige: obten 1 recurso basico adicional o roba 1 Resonancia.","ac":"Una vez por ronda, despues de explorar una loseta oculta, roba 2 Resonancias y descarta 1.","bo":"Mira 1 loseta Nivel 1 adyacente antes de tu primera exploracion.","bal":"Reduce azar y convierte exploracion en progreso. Mejora su cierre sin dar PL directo.","img":"../img/e-01.png","plan":"Explora y mira losetas. Busca Objetivos de exploración y recursos flexibles."},{"id":"E-02","n":"Lyra, Guardiana de Vinculo","st":"Karmany / vinculo | Dificultad: media-alta","ps":"La primera vez en cada ronda que intentes vincular, mira 1 Karmany adicional o reduce el costo en 1 recurso comun. No reduce FA. Tu primer vinculo de la partida: roba 2 Resonancias y descarta 1.","ac":"Una vez por ronda, cuando uses Llamar Karmany, puedes intentar Vincular inmediatamente al elegido dentro de esa misma accion.","bo":"Mira la primera carta del mazo de Karmany; puedes dejarla arriba o ponerla al fondo.","bal":"Especialista de tempo: ahorra una accion al buscar y vincular. La loseta de Vinculo guiado sigue siendo util, pero Lyra depende menos de ella.","img":"../img/e-02.png","plan":"Usa Llamar y vincula en la misma accion 1/ronda. Busca N2 temprano y convierte tu tempo en Libro III/N3."},{"id":"E-03","n":"Dorian, Duelista de Vael","st":"PvP / presion | Dificultad: media","ps":"Cuando ganas un PvP, roba 2 Resonancias y descarta 1.","ac":"Una vez por ronda desde ronda 2, puedes iniciar PvP contra un rival en tu loseta o adyacente con igual o mas PL, aunque la loseta no lo habilite. En tu primer PvP de la ronda ganas +3 Poder. Tregua se aplica normalmente.","bo":"Roba 1 Resonancia adicional durante la preparacion.","bal":"Duelista de catch-up: encuentra enfrentamientos relevantes sin perseguir al jugador mas debil.","img":"../img/e-03.png","plan":"Desde ronda 2 busca rivales con igual o mas PL. Tu primer PvP de la ronda tiene +3 Poder; usa Tregua para cambiar de objetivo."},{"id":"E-04","n":"Nara, Forjadora Karmica","st":"Crafteo / Equipo | Dificultad: baja-media","ps":"La primera vez que craftees en cada ronda, reduce el costo en 1 recurso comun. Nunca reduce FA.","ac":"Una vez por ronda, puedes crear 1 Equipo Basico visible del mercado desde cualquier loseta revelada. Si estas en N2 o N3, puedes crear 1 Equipo Avanzado visible. Equipo Ancestral requiere Forja o efecto especifico.","bo":"Mira la primera carta del mazo de Equipo; puedes dejarla arriba o ponerla al fondo.","bal":"Especialista de Equipo: 3 Equipos y un Ancestral son metas reales si invierte bien; no ignora la progresion hacia N3.","img":"../img/e-04.png","plan":"Crea Basicos visibles sin Taller; desde N2+ crea Avanzados visibles. Reserva FA y acceso a Forja para tu Ancestral."},{"id":"E-05","n":"Maelis, Tejedora de Resonancia","st":"Resonancia / control de mano | Dificultad: media","ps":"La primera vez en cada ronda que juegues una Resonancia +0, roba 1 Resonancia.","ac":"Una vez por ronda, una Resonancia +0 que juegues en combate obtiene +4 Poder.","bo":"Roba 1 Resonancia adicional y luego descarta 1 Resonancia.","bal":"Convierte cartas +0 en breakpoints reales de combate sin mantener estados permanentes.","img":"../img/e-05.png","plan":"Guarda Resonancias +0: una por ronda puede valer +4 Poder despues de ver Instinto."},{"id":"E-06","n":"Kael, Cazador del Umbral","st":"Bestias / PvE | Dificultad: baja-media","ps":"La primera vez que combatas contra una Bestia media, compleja, jefe o legendaria en cada ronda, gana +2 Poder si no has iniciado PvP esta ronda. Contra Bestias basicas gana +1.","ac":"Una vez por ronda, despues de derrotar una Bestia, elige: obten +2 recursos basicos del tipo de la recompensa, o mira la primera carta de Bestia del mazo correspondiente.","bo":"Mira la primera carta del mazo de Bestias basicas y dejala arriba o ponla al fondo.","bal":"Especialista PvE: conserva control temprano y obtiene ventaja real contra Aeterna sin asegurar la victoria.","img":"../img/e-06.png","plan":"Caza Bestias para financiar tu motor. Tu +2 llega hasta Legendarias: prepara una ruta real a Aeterna."},{"id":"E-07","n":"Saira, Cartografa de Terrenos","st":"Posicionamiento / exploracion | Dificultad: media-alta","ps":"La primera vez que entres en una loseta revelada nueva para ti en cada ronda, elige: obten 1 recurso basico o gana +1 Poder en tu proximo combate esta ronda. La primera vez que entres en una loseta de un nivel que no habias visitado esta partida, roba 1 Resonancia u obten 1 recurso basico.","ac":"Una vez por ronda, despues de moverte, puedes mirar una loseta oculta N2/N3 adyacente o moverte 1 loseta revelada adicional.","bo":"Mira 1 loseta Nivel 1 adyacente antes de tu primera exploracion.","bal":"Gran movilidad y lectura del mapa sin rutas. Convierte visitar niveles nuevos en tempo real.","img":"../img/e-07.png","plan":"Muévete, visita losetas nuevas y niveles distintos para ganar tempo."},{"id":"E-08","n":"Oryn, Apostador del Eco","st":"Riesgo / dado | Dificultad: alta","ps":"La primera vez que lances Dado de Riesgo en cada ronda: con 3-4 roba 1 Resonancia; con 5-6, si ganas, gana +1 PL. Maximo 2 PL por partida por esta pasiva.","ac":"Una vez por ronda, permite que un Karmany no Salvaje lance Dado de Riesgo. Si ese lanzamiento sale 1 o 2, puedes tratarlo como 3.","bo":"Roba 1 Resonancia adicional durante la preparacion.","bal":"Especialista de riesgo: mantiene picos altos, pero puede neutralizar un fallo por ronda.","img":"../img/e-08.png","plan":"Usa Riesgo cuando el beneficio compense. Tu activa puede convertir un 1-2 en 3 una vez por ronda."}];
+        const objetivosData = [{"id":"OP-E01","name":"Cartografo Experto","family":"Exploración","condition":"Ser el primer jugador en visitar 5 losetas distintas.","reward":"3 PL"},{"id":"OP-E02","name":"Explorador de Ruinas","family":"Exploración","condition":"Ser el primer jugador en revelar 4 losetas durante la partida.","reward":"3 PL"},{"id":"OP-E03","name":"Caminante de Vael","family":"Exploración","condition":"Ser el primer jugador en entrar mediante Mover en 3 losetas reveladas distintas.","reward":"3 PL"},{"id":"OP-D01","name":"Primer Vinculo","family":"Desarrollo","condition":"Ser el primer jugador en vincular 1 Karmany no inicial.","reward":"3 PL"},{"id":"OP-D02","name":"Forja Consistente","family":"Desarrollo","condition":"Ser el primer jugador con 3 Equipos equipados.","reward":"4 PL"},{"id":"OP-D03","name":"Libro Despierto","family":"Desarrollo","condition":"Ser el primer jugador en mejorar a Libro II y tener 1 Karmany en reserva.","reward":"4 PL"},{"id":"OP-C01","name":"Cazador de Bruma","family":"Confrontación","condition":"Ser el primer jugador en derrotar 3 Bestias.","reward":"4 PL"},{"id":"OP-C02","name":"Mano Resonante","family":"Confrontación","condition":"Ser el primer jugador en jugar 3 Resonancias en combates distintos.","reward":"4 PL"},{"id":"OP-C03","name":"Duelista del Eco","family":"Confrontación","condition":"Ser el primer jugador en ganar 1 PvP desde ronda 2 o posterior.","reward":"4 PL"},{"id":"OP-A01","name":"Dominio Territorial","family":"Ancestral","condition":"Ser el primer jugador en entrar a 2 losetas Nivel 3 distintas.","reward":"5 PL"},{"id":"OP-A02","name":"Rumbo al Santuario","family":"Ancestral","condition":"Ser el primer jugador en llegar al Santuario con Libro II o superior.","reward":"4 PL"},{"id":"OP-A03","name":"Preparacion Final","family":"Ancestral","condition":"Ser el primer jugador en terminar su turno con Libro II o superior, 2 Equipos y 1 FA.","reward":"5 PL"}];
+        const misionesData = [{"id":"ME-A1*","name":"Alderion - Cartografo del Primer Eco","condition":"Revela 3 losetas y entra al menos una vez en Nivel 2 o superior.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-A2","name":"Alderion - Mapa de Legado","condition":"Revela 2 losetas y mejora tu Libro a Nivel II.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-L1*","name":"Lyra - Vinculos del Camino","condition":"Vincula 2 Karmany no iniciales.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-L2","name":"Lyra - Guardian de Dos Ecos","condition":"Vincula al menos 1 Karmany Nivel 2 y mejora tu Libro a Nivel II.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-D1*","name":"Dorian - Rival de Vael","condition":"Gana 1 PvP y derrota 1 Bestia en rondas distintas.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-D2","name":"Dorian - Duelo Preparado","condition":"Gana 1 PvP y termina un turno con Libro II o superior.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-N1*","name":"Nara - Forja Personal","condition":"Termina tu turno con 2 Equipos equipados y Libro II o superior.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-N2","name":"Nara - Arsenal Escalonado","condition":"Crea al menos 1 Equipo Basico y 1 Equipo Avanzado durante la partida.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-M1*","name":"Maelis - Resonancia Decisiva","condition":"Gana 2 combates en los que hayas jugado una Resonancia.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-M2","name":"Maelis - Eco Transformado","condition":"Gana 1 combate usando una Resonancia +0 modificada por un efecto y mejora tu Libro a Nivel II.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-K1*","name":"Kael - Cazador del Umbral","condition":"Derrota 2 Bestias; al menos una debe ser Media o superior.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-K2","name":"Kael - Camino del Cazador","condition":"Derrota 1 Bestia Media o superior y entra a una loseta Nivel 3.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-S1*","name":"Saira - Cartografia Viva","condition":"Visita 5 losetas distintas e incluye al menos una N2 y una N3.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-S2","name":"Saira - Ruta al Centro","condition":"Explora 2 losetas y entra al Santuario de Aeterna.","reward":"4 PL + 1 FA","recommended":false},{"id":"ME-O1*","name":"Oryn - Apuesta Victoriosa","condition":"Gana 2 combates en los que hayas lanzado el Dado de Riesgo.","reward":"4 PL + 1 FA","recommended":true},{"id":"ME-O2","name":"Oryn - Riesgo Calculado","condition":"Lanza el Dado de Riesgo en 3 combates y mejora tu Libro a Nivel II.","reward":"4 PL + 1 FA","recommended":false}];
+        const hitosData = [{"name":"Primer Karmany N2","reward":"+1 PL"},{"name":"Primer Karmany N3","reward":"+2 PL"},{"name":"Primer Equipo Avanzado","reward":"+1 PL"},{"name":"Primer Equipo Ancestral","reward":"+2 PL"},{"name":"Libro III","reward":"+3 PL"}];
+        const quickActions = [["Explorar","Revela una loseta oculta adyacente, puedes rotarla, entras y resuelves “Al explorar”.","Resuelve solo Al explorar. No se repite en el mismo turno."],["Mover","Ve a una loseta revelada adyacente,activar Bonificacion de entrada. Maximo 2 por turno."],["Interactuar con loseta","Usa el “Uso posterior” de la loseta donde estás.","Aquí se recolecta, se craftea, se renueva mercado o se resuelve el efecto indicado por la loseta."],["Combatir","Declara objetivo. Si usa Instinto, lanza el dado y fija Defensa efectiva; luego arma tu Poder y compara.","PvP no usa Instinto. Ronda 1: PvP prohibido."],["Llamar / Vincular Karmany","Llamar mira 2 Karmany del mismo nivel de la loseta y deja 1 visible; Vincular obtiene uno visible pagando costo o cumpliendo condicion.","Llamar maximo 1 vez por ronda. Las losetas de Vinculo guiado pueden buscar y vincular en la misma accion Interactuar."],["Mejorar Libro","Paga el costo del siguiente nivel.","No puedes saltar de Libro I a III."],["Acciones especiales","Solo cuando una carta, loseta o regla lo indique.","Sintonizar Aeterna u otros efectos especiales no son acciones principales para principiantes."]];
+        const quickResources = [["MN — Material Natural","Vínculos básicos, Equipo físico, efectos de naturaleza.","Bueno para crafteo y algunos vínculos."],["MR — Mineral Rúnico","Equipo, Libro, defensa y construcciones.","Suele ser importante para Equipo y Libro."],["EK — Esencia Kármica","Karmany, Resonancias, Libro y efectos místicos.","Es el recurso más presionado: cuídalo."],["FA — Fragmento Ancestral","Libro III, Karmany Nivel 3, Equipo ancestral, Aeterna.","Raro. Mision da 1 FA; Forja puede convertir 2 recursos comunes en 1 FA una vez por jugador. Libro III sigue pidiendo 2 FA."]];
+        const quickFaq = [["¿Explorar activa Uso posterior?","No. Explorar solo activa “Al explorar”. Uso posterior requiere Interactuar con loseta."],["¿Mover activa Al explorar?","No. Mover no activa Al explorar; puede activar la Bonificacion de entrada de la loseta destino."],["¿Craftear es acción principal?","No. Crear Equipo se hace con Interactuar con loseta si la loseta/carta lo permite."],["¿Qué es Interactuar con loseta?","Usar el Uso posterior de tu loseta: Interactuar con loseta, renovar mercado, mirar cartas u otro efecto indicado."],["¿Puedo tocar una loseta por la punta?","No. Adyacencia requiere compartir un lado completo."],["¿Mover activa algun efecto automatico?","Si, puede activar Bonificacion de entrada. No activa Al explorar ni Uso posterior."],["¿Puedo usar Uso posterior mas de una vez?","Si tienes acciones suficientes, puedes Interactuar de nuevo salvo que la loseta indique un limite especifico."],["¿Puedo combatir dos veces?","Sí, pero no contra la misma Bestia/Karmany/jugador en la misma ronda salvo carta/loseta."],["¿Puedo usar Resonancias fuera de combate?","Solo si la carta lo indica."],["¿Puedo atacar a alguien sin Karmany disponible?","No. Un jugador sin Karmany disponible no puede ser objetivo de PvP."],["¿Qué pasa si se acaba un mazo?","Baraja el descarte y forma nuevo mazo."],["¿Que es el Dado de Instinto?","Un D6 enemigo: ajusta Defensa en -2/-1/0/0/+1/+2 antes de que elijas Resonancia. No se usa en PvP."],["¿Mi Mision da FA?","Si. Al completarla ganas 4 PL + 1 FA. Taladro de Cristal no duplica ese FA."],["¿Puntuo cada Karmany o Equipo?","No. Solo puntuas los Hitos de Progresion la primera vez que alcanzas N2/N3 o creas Avanzado/Ancestral."],["¿Cuantas Bonificaciones de entrada puedo usar?","Maximo 2 por turno. Una loseta solo la otorga en tu primera entrada del turno; volver a la loseta donde empezaste no la activa. Explorar y movimientos forzados no cuentan."]];
+        const beginnerData = [["Primer Equipo creado","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primer Karmany no inicial vinculado","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primera Bestia derrotada","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primer Libro II","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primera Resonancia jugada","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primer FA obtenido","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primera entrada a Nivel 3","Sugerencia de aprendizaje. Sin PL; no se reclama."],["Primer PvP ganado","Sugerencia de aprendizaje. Sin PL; no se reclama."]];
+
+        const buildCard = (item, cls) => {
+            let type, id, title, subtitle, cost, effect, imgUrl, usage='';
+            let power = '-', def = '-', pl = '';
+            let theme = {};
+            if (cls === 'karmany') {
+                theme = { bg:'from-emerald-800 to-emerald-950', pill:'bg-emerald-700 text-white', icon:'🐉' };
+                id=item[0]; title=item[1]; subtitle=item[2]+' · '+item[4]; type=item[3]; power=item[5]||'-'; def=item[6]||'-';
+                pl=(item[7] && !String(item[7]).startsWith('0')) ? item[7] : ''; cost=item[8]; effect=item[9]; imgUrl=item[10];
+            } else if (cls === 'equipo') {
+                theme = { bg:'from-sky-800 to-blue-950', pill:'bg-sky-700 text-white', icon:'🛡️' };
+                id=item[0]; title=item[1]; subtitle=item[2]; type=item[2]; cost=item[3]; effect=item[4]; imgUrl=item[5];
+            } else {
+                theme = { bg:'from-fuchsia-800 to-purple-950', pill:'bg-fuchsia-700 text-white', icon:'🎴' };
+                id=item[0]; title=item[1]; subtitle=item[2]; type=item[2]; power=item[3]; effect=item[4]; imgUrl=item[5]; usage=item[6]||'';
+            }
+
+            let stats='';
+            if (cls==='karmany') {
+                stats=`<div class="absolute top-[1.5mm] left-[1.5mm] ${theme.pill} rounded-full px-[6px] py-[1px] text-[15px] font-black shadow-md border-[1.5px] border-white/50 z-30">⚔️ ${power}</div>
+                <div class="absolute top-[1.5mm] right-[1.5mm] ${theme.pill} rounded-full px-[6px] py-[1px] text-[15px] font-black shadow-md border-[1.5px] border-white/50 z-30">🛡️ ${def}</div>
+                ${pl?`<div class="absolute top-[8.5mm] right-[1.5mm] text-[8px] font-black text-amber-300 bg-black/60 px-1.5 py-1 rounded z-30">${pl}</div>`:''}`;
+            } else if (cls==='resonancia' && power!=='-') {
+                stats=`<div class="absolute top-[8.5mm] left-1/2 -translate-x-1/2 ${theme.pill} rounded-full px-3 py-[1px] text-[14px] font-black shadow-md border-[1.5px] border-white/50 z-30">⚔️ ${power}</div>`;
+            }
+
+            const artLayer = imgUrl
+                ? `<div class="absolute inset-0 card-art-layer" style="background-image:url('${imgUrl}');background-size:cover;background-position:center;"></div>`
+                : `<div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,.18),transparent_28%),linear-gradient(135deg,#334155,#020617)]"></div>`;
+
+            const costHtml=cost?`<div class="absolute bottom-[2mm] left-1/2 -translate-x-1/2 bg-slate-950/95 text-white font-bold rounded-md px-2 py-[2px] text-[8px] border border-white/40 w-[88%] text-center z-30">${f(cost)}</div>`:'';
+
+            return `<div class="card !bg-white">
+              <div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br ${theme.bg} p-[1.5mm] relative shadow-md">
+                <div class="absolute top-[.5mm] left-[3mm] bg-slate-950 text-white text-[6.5px] font-black px-1.5 py-[2px] rounded-b-md z-40 uppercase">${type||''}</div>
+                <div class="absolute top-[.5mm] right-[3mm] bg-white text-slate-900 text-[7px] font-black px-1.5 py-[2px] rounded-b-md z-40">${id}</div>
+                <div class="w-full h-full rounded-[1.5mm] border-[1.5px] border-slate-950 relative overflow-hidden bg-slate-950">
+                  ${artLayer}
+                  <div class="absolute inset-0 card-art-veil"></div>
+                  ${stats}
+                  <div class="relative z-20 pt-[3.5mm] px-2 text-center">
+                    <h1 class="font-cinzel font-black text-[15px] leading-none uppercase text-white drop-shadow-lg truncate">${title}</h1>
+                    <h2 class="text-[7px] font-bold text-slate-300 mt-[2px] uppercase tracking-wider">${subtitle||''}</h2>
+                    ${usage?`<div class="text-[6.5px] font-black text-fuchsia-200 uppercase tracking-widest mt-1">${usage}</div>`:''}
+                  </div>
+                  <div class="absolute bottom-[7mm] left-[2.3mm] right-[2.3mm] z-20">
+                    <div class="readability-panel rounded-[2mm] border border-white/20 backdrop-blur-sm p-[2mm] text-center shadow-lg">
+                      <p class="text-[10.5px] font-semibold leading-[1.12] text-white font-outfit">${f(effect)}</p>
+                    </div>
+                  </div>
+                  ${costHtml}
+                </div>
+              </div>
+            </div>`;
+        };
+
+        const getHexDensity = (parts, kind='tile') => {
+            const clean = parts.map(v => String(v || '').replace(/<[^>]*>/g,'').trim());
+            const total = clean.reduce((n,v)=>n+v.length,0);
+            const longest = Math.max(...clean.map(v=>v.length),0);
+            if (kind === 'tile') {
+                if (total > 500 || longest > 205) return 'hex-density-tight';
+                if (total > 390 || longest > 160) return 'hex-density-compact';
+                if (total > 285 || longest > 120) return 'hex-density-dense';
+            } else {
+                if (total > 410 || longest > 170) return 'hex-density-compact';
+                if (total > 285 || longest > 120) return 'hex-density-dense';
+            }
+            return '';
+        };
+
+        const buildHex = (h) => {
+            const imgUrl = h[7];
+            const bgLayer = imgUrl
+                ? `<div class="absolute inset-0 tile-art-layer" style="background-image:url('${imgUrl}');background-size:cover;background-position:center;"></div>`
+                : `<div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-200 via-white to-slate-300"></div>`;
+            const density = getHexDensity([h[1],h[2],h[4],h[5],h[6]], 'tile');
+
+            return `
+                <div class="hex-wrapper drop-shadow-lg tile-front ${density}">
+                    <div class="hex-cut">
+                        ${bgLayer}
+                        <div class="absolute inset-0 bg-gradient-to-t from-white/45 via-white/10 to-white/15"></div>
+                        <div class="hex-safe-zone hex-fit-zone" data-fit="tile">
+                            <div class="hex-header w-full flex justify-between items-start relative z-10">
+                                <div class="text-[7px] font-black text-white bg-slate-800 px-6 py-[1px] rounded-full shadow-md border border-slate-600">${h[0]}</div>
+                                <div class="text-[9.5px] font-outfit drop-shadow-md leading-none rounded-full px-6 py-[2px] border border-slate-200 shadow-sm">${f(h[3])}</div>
+                            </div>
+                            <div class="hex-title-wrap tile-title-panel text-center w-full relative z-10">
+                                <div class="hex-title font-cinzel font-black uppercase text-slate-950 drop-shadow-sm">${h[1]}</div>
+                                <div class="hex-subtitle font-outfit font-bold italic uppercase tracking-wider text-slate-700">${h[2]}</div>
+                            </div>
+                            <div class="tile-panels">
+                                <div class="tile-panel border border-slate-300 rounded-[2mm] font-semibold text-slate-800 flex gap-1 items-start text-left relative z-10">
+                                    <span class="text-emerald-700 font-black">👁️</span><span><span class="font-black text-emerald-900">Explorar:</span> ${f(h[4])}</span>
+                                </div>
+                                <div class="tile-panel border border-slate-300 rounded-[2mm] font-semibold text-slate-800 flex gap-1 items-start text-left relative z-10">
+                                    <span class="text-sky-700 font-black">🛠️</span><span><span class="font-black text-sky-900">Uso:</span> ${f(h[5])}</span>
+                                </div>
+                                <div class="tile-panel border border-slate-300 rounded-[2mm] font-semibold text-slate-800 flex gap-1 items-start text-left relative z-10">
+                                    <span class="text-rose-700 font-black">👣</span><span><span class="font-black text-rose-900">Entrada:</span> ${f(h[6])}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        };
+
+        const buildBestiaHex = (b) => {
+            const id=b[0], name=b[1], type=b[2], def=b[3], rew=b[4], fail=b[5], eff=b[6], imgUrl=b[7];
+            const imgStyle = imgUrl ? `background-image:url('${imgUrl}');` : `background:linear-gradient(135deg,rgba(255,228,230,.5),rgba(225,29,72,.1));`;
+            const density = getHexDensity([name,rew,fail,eff], 'beast');
+            return `
+                <div class="hex-wrapper drop-shadow-lg beast-front ${density}">
+                    <div class="hex-cut border-rose-400" style="background-color:#4c0519;">
+                        <div class="absolute inset-0 beast-art-layer" style="${imgStyle} background-size:cover;background-position:center;"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-rose-900/30 to-transparent"></div>
+                        <div class="hex-safe-zone hex-fit-zone" data-fit="beast">
+                            <div class="hex-header w-full flex justify-between items-start relative z-10">
+                                <div class="text-[7px] font-black text-white bg-rose-800 px-2 py-[1px] rounded-full border border-rose-500">${id}</div>
+                                <div class="text-[8.7px] font-black leading-none bg-rose-100 text-rose-900 rounded-full px-2 py-[2px] border border-rose-400 uppercase tracking-wider">${type}</div>
+                            </div>
+                            <div class="hex-title-wrap text-center w-full relative z-10">
+                                <div class="hex-title font-cinzel font-black uppercase text-white drop-shadow-lg" style="font-size:var(--hex-title-size,16.5px);line-height:.96;text-shadow:0 2px 4px rgba(0,0,0,.9);">${name}</div>
+                                <div class="inline-flex items-center gap-1 bg-rose-700/90 border border-rose-300 text-white rounded-full px-2 py-[1px] mt-[1px]"><span>🛡️</span><span class="font-black text-[11px]">${def}</span></div>
+                            </div>
+                            <div class="tile-panels  ">
+                                <div class="tile-panel bg-white/92 border border-rose-300 rounded-[2mm] font-semibold text-slate-800 shadow-sm flex gap-1 items-start text-left"><span>🎁</span><span><b class="text-emerald-800">Da:</b> ${f(rew)}</span></div>
+                                <div class="tile-panel bg-white/92 border border-rose-300 rounded-[2mm] font-semibold text-slate-800 shadow-sm flex gap-1 items-start text-left"><span>💀</span><span><b class="text-rose-900">Falla:</b> ${f(fail)}</span></div>
+                                <div class="tile-panel bg-white/92 border border-rose-300 rounded-[2mm] font-semibold text-slate-800 shadow-sm flex gap-1 items-start text-left"><span>⚡</span><span><b class="text-sky-900">Efecto:</b> ${f(eff)}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        };
+
+        const buildTrainerFull = (tr) => `
+            <div class="trainer-wrapper">
+                <div class="bg-gradient-to-br from-slate-100 to-slate-200 relative  shadow-md flex p-3 box-border rounded-[4mm] border-2 border-slate-400 border-dashed" style="width:282mm; height:196mm; transform: rotate(90deg); transform-origin: center;">
+                    <!-- Fondo textura -->
+                    <div class="absolute inset-0 opacity-5 bg-[url('data:image/svg+xml,%3Csvg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 20 20\\' xmlns=\\'http://www.w3.org/2000/svg\\'%3E%3Cg fill=\\'%23000000\\' fill-opacity=\\'1\\' fill-rule=\\'evenodd\\'%3E%3Ccircle cx=\\'3\\' cy=\\'3\\' r=\\'3\\'/%3E%3Ccircle cx=\\'13\\' cy=\\'13\\' r=\\'3\\'/%3E%3C/g%3E%3C/svg%3E')]"></div>
+
+                    <!-- COLLUMNA IZQUIERDA: Info, Skills & Libro (Ancho: 78mm) -->
+                    <div class="w-[78mm] h-full flex flex-col border-r-2 border-slate-300 pr-3 relative z-10">
+                        
+                        <!-- Cabecera con Imagen del Entrenador -->
+                        <div class="relative w-full h-[56mm] mb-2 rounded-[2.5mm] border-[1.5px] border-slate-800 overflow-hidden shadow-sm flex flex-col justify-end p-2 bg-slate-300 bg-cover bg-center" style="background-image: url('${tr.img || ''}');">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent"></div>
+                            <div class="relative z-10 w-full">
+                                <div class="font-cinzel font-black text-[18px] text-white uppercase tracking-tight leading-none drop-shadow-md">${tr.n}</div>
+                                <div class="font-outfit text-[9px] font-black text-amber-400 uppercase tracking-widest mt-1 drop-shadow-md">ESTILO: ${tr.st}</div>
+                            </div>
+                        </div>
+
+                        <!-- Skills -->
+                        <div class="flex flex-col gap-2 mb-2">
+                            <div class="bg-white/90 border border-slate-300 rounded-md p-2 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                                <h3 class="font-cinzel text-emerald-700 font-black text-[15px] mb-1 uppercase tracking-wider leading-none">Pasiva</h3>
+                                <p class="font-outfit text-[10.5px] font-semibold text-slate-700 leading-[1.12]">${tr.ps}</p>
+                            </div>
+                            <div class="bg-white/90 border border-slate-300 rounded-md p-2 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-1 h-full bg-sky-500"></div>
+                                <h3 class="font-cinzel text-sky-700 font-black text-[15px] mb-1 uppercase tracking-wider leading-none">Activa (1/ronda)</h3>
+                                <p class="font-outfit text-[10.5px] font-semibold text-slate-700 leading-[1.12]">${tr.ac}</p>
+                            </div>
+                        </div>
+
+                        <!-- Requisitos del Libro -->
+                        <div class="flex-0.1 bg-slate-800 rounded-md p-2 shadow-inner flex flex-col justify-between text-slate-200 mb-2 border-2 border-slate-600">
+                            <h3 class="font-cinzel font-black text-[11px] text-amber-400 text-center border-b border-slate-600 pb-1 uppercase tracking-widest drop-shadow-md">Libro de Legado</h3>
+                            
+                            <div class="mt-1">
+                                <div class="font-bold text-[9px] text-white flex justify-between tracking-wide"><span>📖 NIVEL I</span> <span class="text-emerald-300">INICIAL</span></div>
+                                <div class="text-[8px] leading-tight text-slate-400 font-semibold">1 Karmany Activo + 1 en Reserva.</div>
+                            </div>
+                            
+                            <div class="mt-1 border-t border-slate-700 pt-1">
+                                <div class="font-bold text-[9px] text-white flex justify-between tracking-wide"><span>📖 NIVEL II</span> <span class="text-emerald-300">2💎 3✨</span></div>
+                                <div class="text-[8px] leading-tight text-slate-400 font-semibold">+1 Reserva (Total 2). 1/ronda: Al inicio de combate roba 2 y elige 1.</div>
+                            </div>
+                            
+                            <div class="mt-1 border-t border-slate-700 pt-1">
+                                <div class="font-bold text-[9px] text-white flex justify-between tracking-wide"><span>📖 NIVEL III</span> <span class="text-emerald-300">3💎 3✨ 2🧬</span></div>
+                                <div class="text-[8px] leading-tight text-slate-400 font-semibold">Conserva Libro II. Legendarios; +2 Poder vs Bestias complejas o legendarias; al alcanzarlo +3 PL.</div>
+                            </div>
+                        </div>
+
+                        <!-- Resources Pool -->
+                        <div class="bg-white/90 rounded-md border border-slate-300 p-2 flex justify-between items-center shadow-sm">
+                            <span class="flex items-center gap-1"><span class="text-[12px] drop-shadow-sm">🍃</span> <span class="text-[8px] font-black text-slate-500 uppercase tracking-tighter">MN</span></span>
+                            <span class="flex items-center gap-1"><span class="text-[12px] drop-shadow-sm">💎</span> <span class="text-[8px] font-black text-slate-500 uppercase tracking-tighter">MR</span></span>
+                            <span class="flex items-center gap-1"><span class="text-[12px] drop-shadow-sm">✨</span> <span class="text-[8px] font-black text-slate-500 uppercase tracking-tighter">EK</span></span>
+                            <span class="flex items-center gap-1"><span class="text-[12px] drop-shadow-sm">🧬</span> <span class="text-[8px] font-black text-slate-500 uppercase tracking-tighter">FA</span></span>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA DERECHA: PL Tracker + Play Area (Ancho: flex-1 ~190mm) -->
+                    <div class="flex-1 h-full flex flex-col pl-3 relative z-10">
+                        
+                        <!-- PL Tracker -->
+                        <div class="w-full flex items-center justify-between mb-[3mm] bg-white/80 p-[1.5mm] rounded-md border border-slate-300 shadow-sm">
+                            <span class="font-cinzel font-black text-[11px] text-slate-700 uppercase tracking-widest mr-2 flex items-center gap-1"><span class="text-[14px]">🏆</span> PL</span>
+                            <div class="flex gap-[0.8mm]">
+                                ${Array.from({length: 25}, (_, i) => i + 1).map(n => `
+                                    <div class="w-[5.5mm] h-[5.5mm] rounded-sm flex items-center justify-center text-[8.5px] font-black ${n % 5 === 0 ? 'bg-amber-100 border-amber-500 text-amber-900 border-[1.5px]' : 'bg-slate-100 border-slate-300 text-slate-500 border'} shadow-sm">
+                                        ${n}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="w-full grid grid-cols-5 gap-[1mm] mb-[2mm]">
+                            ${hitosData.map(h=>`<div class="border border-amber-300 bg-amber-50 rounded px-1 py-[1px] text-center"><div class="text-[6.5px] font-black text-slate-700 uppercase leading-tight">${h.name}</div><div class="text-[8px] font-black text-amber-700">${h.reward}</div></div>`).join('')}
+                        </div>
+
+                        <!-- Contenedor Principal de Cartas -->
+                        <div class="flex-grow flex flex-col justify-between">
+                            <!-- Top Row: Karmany (3 slots de 63x88mm) -->
+                            <div class="flex justify-between items-center w-full">
+                                <div class="flex gap-[4mm]">
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-emerald-400/60 border-dashed bg-emerald-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <div class="absolute top-2 left-2 text-[9px] font-black text-emerald-700 uppercase tracking-widest bg-emerald-100/80 px-2 py-0.5 rounded-sm">Vínculo</div>
+                                        <span class="absolute text-5xl opacity-[0.07]">🐉</span>
+                                        <span class="z-10 font-cinzel font-black text-emerald-800 text-[16px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Karmany<br>Activo</span>
+                                    </div>
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-slate-400/60 border-dashed bg-slate-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <span class="absolute text-5xl opacity-[0.07]">🎴</span>
+                                        <span class="z-10 font-cinzel font-black text-slate-400 text-[14px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Reserva 1</span>
+                                    </div>
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-slate-400/60 border-dashed bg-slate-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <span class="absolute text-5xl opacity-[0.07]">🎴</span>
+                                        <span class="z-10 font-cinzel font-black text-slate-400 text-[14px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Reserva 2</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Row: Equipo (3 slots de 63x88mm) -->
+                            <div class="flex justify-between items-center w-full">
+                                <div class="flex gap-[4mm]">
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-sky-400/60 border-dashed bg-sky-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <div class="absolute top-2 left-2 text-[9px] font-black text-sky-700 uppercase tracking-widest bg-sky-100/80 px-2 py-0.5 rounded-sm">Equipo</div>
+                                        <span class="absolute text-5xl opacity-[0.07]">🛡️</span>
+                                        <span class="z-10 font-cinzel font-black text-sky-800 text-[14px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Equipo 1</span>
+                                    </div>
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-sky-400/60 border-dashed bg-sky-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <span class="absolute text-5xl opacity-[0.07]">🛡️</span>
+                                        <span class="z-10 font-cinzel font-black text-sky-800 text-[14px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Equipo 2</span>
+                                    </div>
+                                    <div style="width: 63mm; height: 88mm;" class="relative border-[2.5px] border-sky-400/60 border-dashed bg-sky-50/50 rounded-[4mm] flex flex-col items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.06)] overflow-hidden">
+                                        <span class="absolute text-5xl opacity-[0.07]">🛡️</span>
+                                        <span class="z-10 font-cinzel font-black text-sky-800 text-[14px] text-center uppercase tracking-widest drop-shadow-sm leading-tight">Equipo 3</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+
+        const familyTheme = (family) => ({
+            'Exploración': ['from-emerald-700 to-slate-950','🧭'],
+            'Desarrollo': ['from-sky-700 to-slate-950','⚙️'],
+            'Confrontación': ['from-rose-700 to-slate-950','⚔️'],
+            'Ancestral': ['from-amber-700 to-slate-950','🐉'],
+            'Misión': ['from-violet-700 to-slate-950','✦'],
+            'Entrenador': ['from-slate-700 to-slate-950','🧑‍🚀'],
+            'Ayuda': ['from-cyan-700 to-slate-950','📘']
+        }[family] || ['from-slate-700 to-slate-950','◆']);
+
+        const buildInfoCard = (o, kind='Objetivo') => {
+            const family = kind==='Misión' ? 'Misión' : (o.family || kind);
+            const [grad,icon]=familyTheme(family);
+            return `<div class="info-card">
+                <div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br ${grad} p-[1.5mm] relative text-white overflow-hidden">
+                    <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(white 1px,transparent 1px);background-size:10px 10px"></div>
+                    <div class="relative z-10 h-full border border-white/25 rounded-[1.5mm] p-[3mm] flex flex-col">
+                        <div class="flex justify-between items-center text-[7px] font-black uppercase tracking-wider"><span>${family}</span><span>${o.id||''}</span></div>
+                        <div class="text-center text-[26px] my-[2mm]">${icon}</div>
+                        <h2 class="font-cinzel font-black uppercase text-[14px] leading-tight text-center">${o.name}</h2>
+                        ${o.recommended?'<div class="text-center text-[7px] text-amber-300 font-black mt-1">★ RECOMENDADA</div>':''}
+                        <div class="flex-grow flex items-center"><p class="w-full bg-black/35 border border-white/15 rounded-[2mm] p-[2.5mm] text-[10px] leading-[1.15] font-semibold text-center">${o.condition}</p></div>
+                        <div class="bg-white text-slate-900 rounded-full px-3 py-1 text-[11px] font-black text-center">${o.reward}</div>
+                    </div>
+                </div></div>`;
+        };
+
+
+
+        // ================================================================
+        // REVERSOS MÍNIMOS — SIN INFORMACIÓN DE LA CARA FRONTAL
+        // ================================================================
+        const minimalBackShell = (label, palette='slate', shape='card') => {
+            const palettes = {
+                emerald: ['#064e3b','#022c22','#6ee7b7'],
+                sky: ['#0c4a6e','#082f49','#7dd3fc'],
+                fuchsia: ['#701a75','#3b0764','#f0abfc'],
+                rose: ['#881337','#4c0519','#fda4af'],
+                amber: ['#78350f','#451a03','#fcd34d'],
+                slate: ['#334155','#020617','#cbd5e1'],
+                violet: ['#5b21b6','#2e1065','#c4b5fd']
+            };
+            const [a,b,c] = palettes[palette] || palettes.slate;
+            return `
+                <div class="absolute inset-0" style="background:
+                    radial-gradient(circle at 50% 38%, ${c}22 0%, transparent 30%),
+                    linear-gradient(145deg, ${a}, ${b});"></div>
+                <div class="absolute inset-[4mm] border border-white/20 ${shape==='hex'?'':'rounded-[2mm]'}"></div>
+                <div class="absolute inset-0 opacity-[0.16]" style="background-image:radial-gradient(white 1px,transparent 1px);background-size:12px 12px"></div>
+                <div class="relative z-10 h-full w-full flex flex-col items-center justify-center px-[5mm] text-center text-white">
+                    <div class="font-cinzel font-black text-[9px] tracking-[.28em] opacity-55 mb-[4mm]">KARMANY MONSTA</div>
+                    <div class="font-cinzel font-black uppercase leading-[1.05] tracking-[.08em] ${shape==='hex'?'text-[24px]':'text-[18px]'}">${label}</div>
+                </div>`;
+        };
+
+        const karmanyBackLabel = (item) => {
+            const lvl = String(item?.[3] || '').toLowerCase();
+            if (lvl.includes('legend')) return 'KARMANY LEGENDARIO';
+            if (lvl.includes('inicial')) return 'KARMANY INICIAL';
+            if (lvl.includes('nivel 3')) return 'KARMANY N3';
+            if (lvl.includes('nivel 2')) return 'KARMANY N2';
+            return 'KARMANY N1';
+        };
+
+        const tileBackLevel = (item) => {
+            const id = String(item?.[0] || '').toUpperCase();
+            if (id.startsWith('N2-')) return 'N2';
+            if (id.startsWith('N3-') || id.startsWith('L-')) return 'N3';
+            return 'N1';
+        };
+
+        const buildMinimalCardBack = (item, cls) => {
+            if (!item) return `<div class="card" style="border:none;background:transparent;box-shadow:none;"></div>`;
+            let label='CARTA', palette='slate';
+            if (cls === 'karmany') {
+                label = karmanyBackLabel(item);
+                palette = 'emerald';
+            } else if (cls === 'equipo') {
+                label = `EQUIPO ${String(item[2] || '').toUpperCase()}`;
+                palette = item[2]==='Ancestral' ? 'amber' : (item[2]==='Avanzado' ? 'sky' : 'slate');
+            } else if (cls === 'resonancia') {
+                label = 'RESONANCIA';
+                palette = 'fuchsia';
+            }
+            return `<div class="card !bg-white"><div class="w-full h-full rounded-[2.5mm] p-[1.5mm] bg-slate-950"><div class="w-full h-full rounded-[1.5mm] relative overflow-hidden">${minimalBackShell(label,palette,'card')}</div></div></div>`;
+        };
+
+        const buildMinimalHexBack = (item, isBestia) => {
+            if (!item) return `<div class="hex-wrapper" style="visibility:hidden;"></div>`;
+            let label, palette;
+            if (isBestia) {
+                label = `BESTIA ${String(item[2] || '').toUpperCase()}`;
+                palette = 'rose';
+            } else {
+                label = tileBackLevel(item);
+                palette = label==='N3' ? 'violet' : (label==='N2' ? 'sky' : 'emerald');
+            }
+            return `<div class="hex-wrapper drop-shadow-xl"><div class="hex-cut bg-slate-950 border-2 border-slate-700 relative overflow-hidden">${minimalBackShell(label,palette,'hex')}</div></div>`;
+        };
+
+        const buildInfoBack = (item=null, kind='Objetivo') => {
+            let label='CARTA', palette='slate';
+            if (kind === 'Objetivo') {
+                const fam = String(item?.family || 'Objetivo').toUpperCase();
+                label = `OBJETIVO ${fam}`;
+                palette = fam.includes('EXPLOR') ? 'emerald' : fam.includes('DESAR') ? 'sky' : fam.includes('CONFR') ? 'rose' : 'violet';
+            } else if (kind === 'Misión') {
+                const trainer = String(item?.name || 'Misión').split(' - ')[0].trim().toUpperCase();
+                label = `MISIÓN ${trainer}`;
+                palette = 'amber';
+            } else if (kind === 'Entrenador') {
+                label = 'ENTRENADOR';
+                palette = 'slate';
+            } else {
+                label = String(kind).toUpperCase();
+            }
+            return `<div class="info-card"><div class="w-full h-full rounded-[2.5mm] p-[1.5mm] bg-slate-950"><div class="w-full h-full rounded-[1.5mm] relative overflow-hidden">${minimalBackShell(label,palette,'card')}</div></div></div>`;
+        };
+
+        const buildTrainerCard = (tr) => {
+            const art=`background-image:url('${tr.img}');background-size:cover;background-position:center;`;
+            return `<div class="card !bg-white">
+                <div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br from-amber-700 to-slate-950 p-[1.5mm]">
+                    <div class="w-full h-full rounded-[1.5mm] border border-slate-950 relative overflow-hidden bg-slate-950">
+                        <div class="absolute inset-0 card-art-layer" style="${art}"></div>
+                        <div class="absolute inset-0 card-art-veil"></div>
+                        <div class="absolute top-[2mm] left-[2mm] right-[2mm] text-center z-10">
+                            <div class="font-cinzel text-white font-black text-[14px] uppercase leading-none">${tr.n}</div>
+                            <div class="text-amber-300 text-[6.5px] font-black uppercase tracking-wider mt-1">${tr.st}</div>
+                        </div>
+                        <div class="absolute bottom-[2mm] left-[2mm] right-[2mm] space-y-1 z-10">
+                            <div class="readability-panel border border-white/20 rounded p-1.5">
+                                <div class="text-emerald-300 text-[7px] font-black uppercase">Pasiva</div>
+                                <div class="text-white text-[8.5px] leading-[1.1]">${tr.ps}</div>
+                            </div>
+                            <div class="readability-panel border border-white/20 rounded p-1.5">
+                                <div class="text-sky-300 text-[7px] font-black uppercase">Activa</div>
+                                <div class="text-white text-[8.5px] leading-[1.1]">${tr.ac}</div>
+                            </div>
+                            <div class="bg-amber-50/95 text-slate-900 rounded p-1 text-[7px] leading-tight"><b>Inicio:</b> ${tr.bo}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        };
+
+        const buildGuideCard = (tr) => `<div class="info-card"><div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br from-slate-700 to-slate-950 p-[2mm] text-white"><div class="h-full border border-white/20 rounded-[2mm] p-[3mm] flex flex-col"><div class="text-[7px] font-black text-amber-300 uppercase">Guía de Entrenador</div><div class="font-cinzel font-black text-[15px] mt-1">${tr.n}</div><div class="text-[8px] text-slate-300 uppercase mt-1">${tr.st}</div><div class="flex-grow flex items-center"><div class="bg-white/10 rounded p-2 text-[10px] leading-[1.18]"><b>Plan recomendado:</b><br>${tr.plan}</div></div><div class="text-[7.5px] text-slate-300">Tu Misión personal orienta tu ruta; los Objetivos Públicos son oportunidades compartidas.</div></div></div></div>`;
+
+        const buildQuickAidCard = () => `<div class="info-card"><div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br from-cyan-700 to-slate-950 p-[1.5mm] text-white"><div class="h-full border border-white/20 rounded-[1.5mm] p-[2mm]"><div class="font-cinzel font-black text-[13px] text-center mb-1">AYUDA RÁPIDA v0.74</div>${quickActions.slice(0,6).map(r=>`<div class="mb-[-1px] bg-black/25 rounded px-1 py-[-2px]"><b class="text-[7px] text-cyan-200">${r[0]}</b><div class="text-[7.2px] leading-tight">${r[1]}</div></div>`).join('')}<div class="mt-1 border-t border-white/20 pt-1 text-[7px]"><b>Instinto:</b> -2/-1/0/0/+1/+2 Defensa · <b>Riesgo:</b> -3 / descarta 1 / 0 / filtra / +7 / +10.</div></div></div></div>`;
+
+        const buildProgressCard = () => `<div class="info-card"><div class="w-full h-full rounded-[2.5mm] bg-gradient-to-br from-amber-700 to-slate-950 p-[2mm] text-white"><div class="h-full border border-white/20 rounded p-[3mm] flex flex-col"><div class="font-cinzel font-black text-[14px] text-center">HITOS DE PROGRESIÓN</div><div class="text-[7px] text-center text-amber-200 mt-1">Puntúa solo la primera vez por jugador</div><div class="flex-grow flex flex-col justify-center gap-2">${hitosData.map(h=>`<div class="flex justify-between bg-black/30 rounded p-2 text-[10px]"><span>${h.name}</span><b class="text-amber-300">${h.reward}</b></div>`).join('')}</div><div class="text-[7px] text-slate-300 text-center">No puntúas cada Karmany o Equipo individualmente.</div></div></div></div>`;
+
+        const buildStandee = (tr) => `<div class="standee"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(to top,rgba(2,6,23,.9),transparent 60%),url('${tr.img}')"></div><div class="absolute bottom-0 inset-x-0 p-2 text-center text-white"><div class="font-cinzel font-black text-[11px] leading-tight">${tr.n.split(',')[0]}</div><div class="text-[6px] uppercase tracking-wider text-amber-300">${tr.st.split('|')[0]}</div></div><div class="absolute top-0 inset-x-0 border-t-2 border-dashed border-slate-400"></div><div class="absolute bottom-[8mm] inset-x-0 border-t border-dashed border-white/40"></div></div>`;
+
+        const buildDiceNet = (title, faces, theme='slate') => {
+            const cls=theme==='rose'?'bg-rose-100 text-rose-950':'bg-sky-100 text-sky-950';
+            const positions=[[1,2],[2,1],[2,2],[2,3],[2,4],[3,2]];
+            return `<div class="mb-8"><div class="font-cinzel font-black text-xl text-center mb-3">${title}</div><div class="dice-net mx-auto">${faces.map((f,i)=>{const [r,c]=positions[i]; return `<div class="dice-face ${cls}" style="grid-row:${r};grid-column:${c}"><div class="text-lg">${i+1}</div><div class="text-[9px] leading-tight">${f}</div></div>`}).join('')}</div></div>`;
+        };
+
+        const buildCentralBoard = () => `<div class="w-full h-full p-[5mm] box-border"><div class="font-cinzel font-black text-2xl text-center text-slate-900 mb-3">TABLERO CENTRAL v0.74</div><div class="grid grid-cols-4 gap-[3mm] h-[245mm]"><div class="central-zone">🐉<b>Karmany N1</b><small>Mazo / descarte</small></div><div class="central-zone">🐉<b>Karmany N2</b><small>Mazo / descarte</small></div><div class="central-zone">🐉<b>Karmany N3</b><small>Mazo / descarte</small></div><div class="central-zone">🎴<b>Resonancias</b><small>Mazo / descarte</small></div><div class="central-zone">🐾<b>Bestias Básicas</b></div><div class="central-zone">🐾<b>Bestias Medias</b></div><div class="central-zone">🐾<b>Complejas / Jefes</b></div><div class="central-zone">🛡️<b>Equipo</b><small>Mazo / descarte</small></div><div class="central-zone col-span-4"><b>🛡️ MERCADO DE EQUIPO — 4 CARTAS VISIBLES</b><div class="grid grid-cols-4 gap-2 w-full mt-2">${[1,2,3,4].map(n=>`<div class="border border-dashed border-slate-400 rounded h-[42mm] flex items-center justify-center text-slate-400">Equipo ${n}</div>`).join('')}</div></div><div class="central-zone">🧭<b>Objetivo Exploración</b></div><div class="central-zone">⚙️<b>Objetivo Desarrollo</b></div><div class="central-zone">⚔️<b>Objetivo Confrontación</b></div><div class="central-zone">🐉<b>Objetivo Ancestral</b><small>Mapa 41</small></div><div class="central-zone col-span-2">✦<b>Misiones de Entrenador</b><small>Cada jugador elige 1 de 2</small></div><div class="central-zone">🎲<b>Dado de Riesgo</b></div><div class="central-zone">🎲<b>Dado de Instinto</b></div><div class="central-zone col-span-4">🍃 MN &nbsp;&nbsp; 💎 MR &nbsp;&nbsp; ✨ EK &nbsp;&nbsp; 🧬 FA &nbsp;&nbsp; <b>Reserva general de recursos</b></div></div></div>`;
+
+        const buildBeginnerSheet = () => `<div class="w-full h-full p-[8mm] box-border text-slate-800"><div class="font-cinzel font-black text-3xl text-center">PRIMERA PARTIDA — SUGERENCIAS</div><div class="text-center text-sm mt-1 mb-6">Guía no puntuable · v0.74</div><div class="grid grid-cols-2 gap-4">${beginnerData.map((r,i)=>`<div class="border-2 border-slate-300 rounded-xl p-4 bg-slate-50"><div class="font-cinzel font-black text-lg">${i+1}. ${r[0]}</div><div class="mt-2">${r[1]}</div></div>`).join('')}</div><div class="mt-6 bg-amber-50 border-2 border-amber-300 rounded-xl p-5"><b>Regla de oro:</b> Explorar activa <b>Al explorar</b>; Mover puede activar <b>Bonificación de entrada</b>; Interactuar usa <b>Uso posterior</b>. Máximo 2 Bonificaciones de entrada por turno.</div></div>`;
+
+        const getTokens = (cls, icon, name, count) => {
+            let tokens = [];
+            for(let i=0; i<count; i++) {
+                let bgClass = "";
+                let shapeClass = "rounded-full";
+                
+                // Efecto "Acrílico 3D" con Tailwind
+                if(cls === 'tk-mn') bgClass = "bg-gradient-to-br from-emerald-300 to-emerald-500 border-emerald-700 text-emerald-950";
+                else if(cls === 'tk-mr') bgClass = "bg-gradient-to-br from-sky-300 to-sky-500 border-sky-700 text-sky-950";
+                else if(cls === 'tk-ek') bgClass = "bg-gradient-to-br from-fuchsia-300 to-fuchsia-500 border-fuchsia-700 text-fuchsia-950";
+                else if(cls === 'tk-fa') bgClass = "bg-gradient-to-br from-amber-300 to-amber-500 border-amber-700 text-amber-950";
+                else if(cls === 'tk-estado') { bgClass = "bg-gradient-to-br from-rose-300 to-rose-500 border-rose-700 text-rose-950"; shapeClass = "rounded-[4mm]"; }
+                else if(cls === 'tk-libro') { bgClass = "bg-gradient-to-br from-slate-300 to-slate-500 border-slate-700 text-slate-950"; shapeClass = "rounded-[4mm]"; }
+
+                // Sombra exterior de caída, reflejo interior blanco arriba, y sombra interior oscura abajo
+                const shadowClass = "shadow-[0_3px_4px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-3px_5px_rgba(0,0,0,0.3)]";
+
+                tokens.push(`
+                <div style="width: 20mm; height: 20mm; box-sizing: border-box;" class="flex flex-col items-center justify-center border border-b-[3px] relative overflow-hidden ${shapeClass} ${bgClass} ${shadowClass}">
+                    <!-- Brillo de luz superior (Efecto cristal) -->
+                    <div class="absolute inset-0 bg-white opacity-30 ${shapeClass}" style="clip-path: ellipse(70% 40% at 50% 10%);"></div>
+                    
+                    <div class="text-[30px] leading-none drop-shadow-md relative z-10">${icon}</div>
+                    <div class="text-[12.5px] font-outfit uppercase font-black tracking-tighter leading-none mt-[2px] opacity-90 relative z-10" style="text-shadow: 0 1px 0 rgba(255,255,255,0.3);">${name}</div>
+                </div>`);
+            }
+            return tokens;
+        };
+
+        // ================================================================
+        // SECCIONES MODULARES
+        // Cada sección crea sus propias páginas y puede ocultarse sin afectar las demás.
+        // ================================================================
+        const COMPONENT_SECTIONS = [
+            {id:'karmany', label:'Karmany'},
+            {id:'equipos', label:'Equipos'},
+            {id:'resonancias', label:'Resonancias'},
+            {id:'losetas', label:'Losetas de mapa'},
+            {id:'bestias', label:'Bestias'},
+            {id:'objetivos', label:'Objetivos Públicos'},
+            {id:'misiones', label:'Misiones'},
+            {id:'entrenadores-cartas', label:'Cartas Entrenador'},
+            {id:'ayudas-rapidas', label:'Ayudas rápidas'},
+            {id:'hitos', label:'Hitos'},
+            {id:'guias', label:'Guías Entrenador'},
+            {id:'tablero-central', label:'Tablero central'},
+            {id:'dados', label:'Dados'},
+            {id:'standees', label:'Standees'},
+            {id:'principiantes', label:'Hoja principiantes'},
+            {id:'tableros-jugador', label:'Tableros jugador'},
+            {id:'recursos', label:'Tokens recursos'},
+            {id:'marcadores', label:'Marcadores / Libro'}
+        ];
+
+        const sectionVisibility = Object.fromEntries(COMPONENT_SECTIONS.map(s => [s.id,true]));
+
+        function reverseChunkForDuplex(chunk, padSize, cols) {
+            const padded=[...chunk];
+            while(padded.length < padSize) padded.push(null);
+            const reversed=[];
+            if(cols===3){
+                for(let row=0;row<padSize/3;row++) reversed.push(padded[row*3+2],padded[row*3+1],padded[row*3]);
+            }else if(cols===2){
+                for(let row=0;row<padSize/2;row++) reversed.push(padded[row*2+1],padded[row*2]);
+            }
+            return reversed;
+        }
+
+        function appendPage(page){
+            document.getElementById('pnp-container').appendChild(page);
+            return page;
+        }
+
+        function renderCardDeck(sectionId, items, frontBuilder, backBuilder, cls='') {
+            for(let i=0;i<items.length;i+=9){
+                const chunk=items.slice(i,i+9);
+                const front=createPage('card-page',sectionId);
+                chunk.forEach(item=>front.innerHTML+=frontBuilder(item,cls));
+                appendPage(front);
+                const back=createPage('card-page',sectionId);
+                reverseChunkForDuplex(chunk,9,3).forEach(item=>back.innerHTML+=item?backBuilder(item,cls):`<div class="card" style="visibility:hidden"></div>`);
+                appendPage(back);
+            }
+        }
+
+        function renderHexDeck(sectionId, items, frontBuilder, backBuilder){
+            for(let i=0;i<items.length;i+=6){
+                const chunk=items.slice(i,i+6);
+                const front=createPage('hex-page',sectionId);
+                chunk.forEach(item=>front.innerHTML+=frontBuilder(item));
+                appendPage(front);
+                const back=createPage('hex-page',sectionId);
+                reverseChunkForDuplex(chunk,6,2).forEach(item=>back.innerHTML+=item?backBuilder(item):`<div class="hex-wrapper" style="visibility:hidden"></div>`);
+                appendPage(back);
+            }
+        }
+
+        function renderKarmany(){ renderCardDeck('karmany',karmanyRaw,buildCard,(item)=>buildMinimalCardBack(item,'karmany'),'karmany'); }
+        function renderEquipos(){ renderCardDeck('equipos',equipoRaw,buildCard,(item)=>buildMinimalCardBack(item,'equipo'),'equipo'); }
+        function renderResonancias(){ renderCardDeck('resonancias',resoRaw,buildCard,(item)=>buildMinimalCardBack(item,'resonancia'),'resonancia'); }
+        function renderLosetas(){ renderHexDeck('losetas',losetasRaw,buildHex,(item)=>buildMinimalHexBack(item,false)); }
+        function renderBestias(){ renderHexDeck('bestias',bestiasRaw,buildBestiaHex,(item)=>buildMinimalHexBack(item,true)); }
+
+        function renderObjetivos(){
+            for(let i=0;i<objetivosData.length;i+=9){
+                const chunk=objetivosData.slice(i,i+9);
+                const p=createPage('card-page','objetivos'); chunk.forEach(o=>p.innerHTML+=buildInfoCard(o,'Objetivo')); appendPage(p);
+                const b=createPage('card-page','objetivos'); reverseChunkForDuplex(chunk,9,3).forEach(o=>b.innerHTML+=o?buildInfoBack(o,'Objetivo'):`<div class="info-card" style="visibility:hidden"></div>`); appendPage(b);
+            }
+        }
+        function renderMisiones(){
+            for(let i=0;i<misionesData.length;i+=9){
+                const chunk=misionesData.slice(i,i+9);
+                const p=createPage('card-page','misiones'); chunk.forEach(o=>p.innerHTML+=buildInfoCard(o,'Misión')); appendPage(p);
+                const b=createPage('card-page','misiones'); reverseChunkForDuplex(chunk,9,3).forEach(o=>b.innerHTML+=o?buildInfoBack(o,'Misión'):`<div class="info-card" style="visibility:hidden"></div>`); appendPage(b);
+            }
+        }
+        function renderTrainerCards(){
+            for(let i=0;i<entrenadoresData.length;i+=9){
+                const chunk=entrenadoresData.slice(i,i+9);
+                const p=createPage('card-page','entrenadores-cartas'); chunk.forEach(o=>p.innerHTML+=buildTrainerCard(o)); appendPage(p);
+                const b=createPage('card-page','entrenadores-cartas'); reverseChunkForDuplex(chunk,9,3).forEach(o=>b.innerHTML+=o?buildInfoBack(o,'Entrenador'):`<div class="card" style="visibility:hidden"></div>`); appendPage(b);
+            }
+        }
+        function renderQuickAids(){
+            const p=createPage('card-page','ayudas-rapidas'); for(let i=0;i<4;i++) p.innerHTML+=buildQuickAidCard(); appendPage(p);
+        }
+        function renderProgress(){
+            const p=createPage('card-page','hitos'); for(let i=0;i<4;i++) p.innerHTML+=buildProgressCard(); appendPage(p);
+        }
+        function renderGuides(){
+            for(let i=0;i<entrenadoresData.length;i+=9){ const p=createPage('card-page','guias'); entrenadoresData.slice(i,i+9).forEach(tr=>p.innerHTML+=buildGuideCard(tr)); appendPage(p); }
+        }
+        function renderCentral(){ const p=createPage('central-page','tablero-central'); p.innerHTML=buildCentralBoard(); appendPage(p); }
+        function renderDice(){
+            const p=createPage('dice-page','dados');
+            p.innerHTML=`<div class="w-full p-[8mm]"><div class="font-cinzel font-black text-2xl text-center mb-6">DADOS v0.74</div>${buildDiceNet('Dado de Riesgo',['-3 Poder','Descarta 1 carta','0 Poder','0 Poder · roba 1 y descarta 1','+7 Poder','+10 Poder; si ganas +1 PL o +2 recursos'],'rose')}${buildDiceNet('Dado de Instinto',['-2 Defensa','-1 Defensa','0 Defensa','0 Defensa','+1 Defensa','+2 Defensa'],'slate')}<p class="text-center text-sm mt-5"><b>Instinto</b> se lanza antes de elegir Resonancia y nunca en PvP.</p></div>`;
+            appendPage(p);
+        }
+        function renderStandees(){ const p=createPage('standee-page','standees'); p.innerHTML=`<div class="w-full flex flex-wrap justify-center gap-[5mm] p-[5mm]">${entrenadoresData.map(buildStandee).join('')}</div>`; appendPage(p); }
+        function renderBeginner(){ const p=createPage('beginner-page','principiantes'); p.innerHTML=buildBeginnerSheet(); appendPage(p); }
+        function renderPlayerBoards(){ entrenadoresData.forEach(tr=>{ const p=createPage('trainer-page','tableros-jugador'); p.innerHTML=buildTrainerFull(tr); appendPage(p); }); }
+
+        function appendTokenPages(sectionId, tokenHtmlArray, perPage=70){
+            let p=null, wrap=null;
+            tokenHtmlArray.forEach((tk,idx)=>{
+                if(idx%perPage===0){
+                    p=createPage('token-page',sectionId);
+                    wrap=document.createElement('div'); wrap.className='token-container'; p.appendChild(wrap); appendPage(p);
+                }
+                wrap.innerHTML+=tk;
+            });
+        }
+        function renderResources(){
+            appendTokenPages('recursos',[
+                ...getTokens('tk-mn','🍃','MN',40),
+                ...getTokens('tk-mr','💎','MR',30),
+                ...getTokens('tk-ek','✨','EK',30),
+                ...getTokens('tk-fa','🧬','FA',15)
+            ]);
+        }
+        function renderMarkers(){
+            appendTokenPages('marcadores',[
+                ...getTokens('tk-estado','💤','Agotado',8),
+                ...getTokens('tk-estado','🐾','Bestia',8),
+                ...getTokens('tk-estado','✨','Karmany',8),
+                ...getTokens('tk-estado','🤝','Tregua',4),
+                ...getTokens('tk-estado','🏆','PL',4),
+                ...getTokens('tk-libro','📖','Libro I',4),
+                ...getTokens('tk-libro','📖','Libro II',4),
+                ...getTokens('tk-libro','📖','Libro III',4)
+            ]);
+        }
+
+        const SECTION_RENDERERS = [
+            renderKarmany, renderEquipos, renderResonancias, renderLosetas, renderBestias,
+            renderObjetivos, renderMisiones, renderTrainerCards, renderQuickAids, renderProgress,
+            renderGuides, renderCentral, renderDice, renderStandees, renderBeginner,
+            renderPlayerBoards, renderResources, renderMarkers
+        ];
+
+        function applySectionVisibility(sectionId){
+            const visible=sectionVisibility[sectionId] !== false;
+            document.querySelectorAll(`[data-section="${sectionId}"]`).forEach(page=>page.classList.toggle('section-hidden',!visible));
+            const btn=document.querySelector(`[data-section-toggle="${sectionId}"]`);
+            if(btn){ btn.setAttribute('aria-pressed',String(visible)); btn.querySelector('.section-state').textContent=visible?'✓':'○'; }
+        }
+
+        function setupSectionControls(){
+            const host=document.getElementById('sectionControls');
+            host.innerHTML='';
+            COMPONENT_SECTIONS.forEach(sec=>{
+                const count=document.querySelectorAll(`[data-section="${sec.id}"]`).length;
+                const btn=document.createElement('button');
+                btn.type='button'; btn.className='section-toggle-btn'; btn.dataset.sectionToggle=sec.id; btn.setAttribute('aria-pressed','true');
+                btn.innerHTML=`<span class="section-state">✓</span> ${sec.label}<span class="section-count">${count}</span>`;
+                btn.addEventListener('click',()=>{ sectionVisibility[sec.id]=!sectionVisibility[sec.id]; applySectionVisibility(sec.id); });
+                host.appendChild(btn);
+            });
+            document.getElementById('showAllSections').addEventListener('click',()=>{ COMPONENT_SECTIONS.forEach(s=>{sectionVisibility[s.id]=true;applySectionVisibility(s.id);}); });
+            document.getElementById('hideAllSections').addEventListener('click',()=>{ COMPONENT_SECTIONS.forEach(s=>{sectionVisibility[s.id]=false;applySectionVisibility(s.id);}); });
+        }
+
+        function fitHexText(){
+            document.querySelectorAll('.hex-fit-zone').forEach(zone=>{
+                const isTile = zone.dataset.fit === 'tile';
+                let body=parseFloat(getComputedStyle(zone).getPropertyValue('--hex-body-size')) || (isTile ? 10.8 : 9.2);
+                let title=parseFloat(getComputedStyle(zone).getPropertyValue('--hex-title-size')) || 17;
+                const minBody = isTile ? 9.2 : 6.6;
+                const step = isTile ? 0.15 : 0.25;
+                let attempts=0;
+
+                while(zone.scrollHeight > zone.clientHeight + 1 && body > minBody && attempts < 16){
+                    body=Math.max(minBody, body-step);
+                    title=Math.max(isTile ? 13.8 : 13.2, title-(isTile ? 0.10 : 0.18));
+                    zone.style.setProperty('--hex-body-size',`${body}px`);
+                    zone.style.setProperty('--hex-title-size',`${title}px`);
+                    zone.style.setProperty('--hex-gap',`${Math.max(.35,1.05-attempts*.05)}px`);
+                    attempts++;
+                }
+            });
+        }
+
+        function renderPnP(){
+            const container=document.getElementById('pnp-container');
+            container.innerHTML='';
+            SECTION_RENDERERS.forEach(fn=>fn());
+            setupSectionControls();
+            COMPONENT_SECTIONS.forEach(s=>applySectionVisibility(s.id));
+            requestAnimationFrame(fitHexText);
+            if(document.fonts?.ready) document.fonts.ready.then(()=>requestAnimationFrame(fitHexText));
+        }
+
+        // Inicializar renderizado
+        renderPnP();
+
+    </script>
+</body>
+</html>
