@@ -45,6 +45,8 @@ Hoy existe el molde de **Bestia hexagonal** (`moldes/bestia-hex.webp`). Las dem�
 
 ### Prompts para Gemini
 
+La guía completa del sistema está en [`SISTEMA_MAQUETACION.md`](SISTEMA_MAQUETACION.md).
+
 [`prompts/prompts-gemini.md`](prompts/prompts-gemini.md) tiene prompts listos para pegar en Gemini (Nano Banana): los moldes que faltan y cada ilustración, marcada ✅ (existe) o ⬜ (pendiente), con el archivo de destino. Se regenera con `python3 tools/generar_prompts.py`.
 
 ### Dónde buscar cada imagen
