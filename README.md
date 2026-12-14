@@ -23,6 +23,8 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `scripts/build-previews.mjs` | Crea las vistas previas WebP ligeras de las ilustraciones (necesita `sharp`). |
 | `tools/build-canonical.py` | Regenera `data/v075-canonical.json` desde las reglas de `Karmany-monsta`. |
 | `docs/compendio_ilustracion.md` | Compendio de ilustración: datos de juego y descripción visual de cada pieza, más la plantilla de encargo para rediseñar el arte con IA. |
+| `docs/compendio_iconos.md` | Compendio de iconos: lore, motivo, silueta y formato de entrega de los 31 iconos del juego (Capa 4). |
+| `docs/prompts_iconos_gemini.md` | Prompts para producir el paquete de iconos con Gemini y entregarlo listo para Forja Studio. |
 | `.github/workflows/deploy-forja-studio.yml` | Valida, escanea, genera las vistas previas y publica el sitio en GitHub Pages. |
 
 ## Publicación automática
@@ -114,7 +116,7 @@ El escáner reconoce la imagen por el **código de pieza al inicio del nombre**,
 
 Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa en su registro. También avisa de los archivos sin código reconocible, que se ignoran.
 
-Para redibujar o encargar ilustraciones, usa `docs/compendio_ilustracion.md`: describe la esencia de cada pieza que hay que conservar y señala las incidencias del arte actual.
+Para redibujar o encargar ilustraciones, usa `docs/compendio_ilustracion.md`: describe la esencia de cada pieza que hay que conservar y señala las incidencias del arte actual. Para los iconos, usa `docs/compendio_iconos.md` y los prompts de `docs/prompts_iconos_gemini.md`.
 
 ## Trabajar en local
 
