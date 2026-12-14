@@ -1,0 +1,14 @@
+{
+  "paquete": "iconos-karmany",
+  "version": 1,
+  "fecha": "2026-12-14",
+  "direccion_de_arte": "Sellos planos de un solo color generados con Gemini y vectorizados. Forja Studio los pinta con el color de cada elemento, de modo que sirven igual para composición, foil, barniz UV y exportación.",
+  "iconos": [
+    { "archivo": "elemento-raiz", "ranura": "elemento", "clave": "Raiz", "emblema": null, "sello": "sello/elemento-raiz.svg", "descripcion": "Brote de dos hojas sobre raíces entrelazadas que se abren en abanico.", "colores": ["#3F8F63"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-raiz.png." },
+    { "archivo": "elemento-marea", "ranura": "elemento", "clave": "Marea", "emblema": null, "sello": "sello/elemento-marea.svg", "descripcion": "Ola doble que rompe con cresta de espuma sobre un mar curvo.", "colores": ["#2B8EAD"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-marea.png." },
+    { "archivo": "elemento-ascua", "ranura": "elemento", "clave": "Ascua", "emblema": null, "sello": "sello/elemento-ascua.svg", "descripcion": "Llama de tres lenguas con una llama menor calada en el centro.", "colores": ["#D45B37"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-ascua.png." },
+    { "archivo": "elemento-mineral", "ranura": "elemento", "clave": "Mineral", "emblema": null, "sello": "sello/elemento-mineral.svg", "descripcion": "Cristal facetado vertical con cristales pequeños a los lados.", "colores": ["#A6824B"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-mineral.png." },
+    { "archivo": "elemento-vendaval", "ranura": "elemento", "clave": "Vendaval", "emblema": null, "sello": "sello/elemento-vendaval.svg", "descripcion": "Corrientes de viento horizontales que terminan en remolinos.", "colores": ["#57B3A0"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-vendaval.png." },
+    { "archivo": "elemento-eco", "ranura": "elemento", "clave": "Eco", "emblema": null, "sello": "sello/elemento-eco.svg", "descripcion": "Anillos concéntricos atravesados por una línea horizontal, con puntas de rosa de los vientos.", "colores": ["#8C7AE6"], "estado": "aprobado", "notas": "PNG de referencia en sello/elemento-eco.png." }
+  ]
+}

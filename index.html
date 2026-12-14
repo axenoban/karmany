@@ -390,6 +390,15 @@
               </div>
             </details>
           </div>
+
+          <!-- CAPA 4: PAQUETE DE ICONOS (img-karmany/iconos/) -->
+          <div class="rounded-lg bg-[#0e1015]/85 border bronze-border p-2.5 flex flex-col gap-1.5">
+            <label class="flex items-center gap-2 text-xs font-bold text-[#F0E6D2] cursor-pointer">
+              <input id="layer-icon-pack" type="checkbox" checked class="w-4 h-4 accent-[#C6A25A]" />
+              <span>Capa 4 — Paquete de iconos</span>
+            </label>
+            <p id="icon-pack-status" class="text-[10px] leading-snug text-[#F0E6D2]/60">Cargando el paquete de iconos…</p>
+          </div>
         </div>
 
         <!-- EXPORTACIÓN -->
@@ -840,6 +849,7 @@
       foil3d: false,
       podProfile: 'MPC',
       layerVis: { art: true, frame: true, text: true },
+      iconPack: true,        // Capa 4: usar los iconos de img-karmany/iconos/ en lugar de los nativos
       textScale: 1.0,
       textGrow: true,        // el texto corto crece hasta llenar su caja (máx. +30 %)
       artOverrides: {},      // { [id]: { url, widthPx, heightPx, scale, offsetX, offsetY, flipX, mistOpacity, vignette } }
@@ -1422,8 +1432,55 @@
       return pts.join(' ');
     }
 
+    // Capa 4 · Paquete de iconos (img-karmany/iconos/iconos.json). Cada sello es un SVG
+    // monocromo: se pinta con el color de su elemento, o con el de la máscara de acabado,
+    // así que vale igual para composición, foil, UV y exportación. Sin paquete, o con el
+    // interruptor de la Capa 4 apagado, se dibujan los iconos nativos.
+    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {} };
+    const SAFE_PATH = /^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/;
+    async function loadIconPack() {
+      try {
+        const res = await fetch(`${ICON_PACK.base}iconos.json`, { cache: 'no-cache' });
+        if (!res.ok) return;
+        const pack = await res.json();
+        await Promise.all((pack.iconos || [])
+          .filter((i) => i.ranura === 'elemento' && ELEMENTS[i.clave] && /\.svg$/i.test(i.sello || ''))
+          .map(async (i) => {
+            const r = await fetch(ICON_PACK.base + i.sello);
+            if (!r.ok) return;
+            const svg = new DOMParser().parseFromString(await r.text(), 'image/svg+xml').documentElement;
+            const [vx, vy, vw, vh] = (svg.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
+            const paths = [...svg.querySelectorAll('path')]
+              .map((el) => ({ d: (el.getAttribute('d') || '').trim(), rule: el.getAttribute('fill-rule') === 'evenodd' ? 'evenodd' : 'nonzero' }))
+              .filter((q) => q.d && SAFE_PATH.test(q.d));
+            if (!paths.length || !(vw > 0 && vh > 0)) return;
+            // Caja del archivo → caja de 24 × 24 del glifo, centrada y sin deformar.
+            const k = 24 / Math.max(vw, vh);
+            const fit = `translate(${f2((24 - vw * k) / 2 - vx * k)},${f2((24 - vh * k) / 2 - vy * k)}) scale(${k.toFixed(5)})`;
+            ICON_PACK.elemento[i.clave] = { fit, paths, desc: i.descripcion || '' };
+          }));
+      } catch (e) {
+        console.warn('Paquete de iconos no disponible', e);
+      }
+    }
+    function packIcon(slot, key) {
+      return state.iconPack ? ICON_PACK[slot]?.[key] || null : null;
+    }
+    function updateIconPackUi() {
+      const n = Object.keys(ICON_PACK.elemento).length;
+      const el = document.getElementById('icon-pack-status');
+      if (!el) return;
+      el.textContent = n
+        ? `${n} de 6 iconos de elemento cargados desde img-karmany/iconos/. Se aplican a todas las piezas de su elemento; desmarca para ver los nativos.`
+        : 'Sin paquete de iconos: se dibujan los iconos nativos.';
+    }
+
     function renderElementGlyph(elKey, x, y, sizeMm, colorOverride) {
       const fill = colorOverride || ELEMENTS[elKey].hex;
+      const icon = packIcon('elemento', elKey);
+      if (icon) {
+        return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sizeMm / 24).toFixed(4)})"><g transform="${icon.fit}">${icon.paths.map((q) => `<path d="${q.d}" fill="${fill}" fill-rule="${q.rule}"/>`).join('')}</g></g>`;
+      }
       const paths = {
         Raiz:     `<path d="M12 2 C7.5 7 7.5 12 12 15.2 C16.5 12 16.5 7 12 2 Z M12 14.5 L12 22 M12 17.2 L7 21.2 M12 17.2 L17 21.2" stroke="${fill}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
         Marea:    `<path d="M3 15.2 C7 7 15 6 19.2 10 C15.2 10.2 13 13 15.2 16 C17 18.2 20 17.2 21 15.2 C19 20.2 12 22.2 6 19.2 Z" fill="${fill}"/>`,
@@ -3493,6 +3550,7 @@ if (failed.length) {
 
     // Capa 3 listeners & fine anchor calibration
     document.getElementById('layer-vis-text').addEventListener('change', (e) => { state.layerVis.text = e.target.checked; renderInspector(); });
+    document.getElementById('layer-icon-pack').addEventListener('change', (e) => { state.iconPack = e.target.checked; rerenderActiveView(); });
     document.getElementById('ctrl-text-scale').addEventListener('input', (e) => { state.textScale = parseFloat(e.target.value); document.getElementById('val-text-scale').textContent = `${Math.round(state.textScale * 100)}%`; renderInspector(); });
     document.getElementById('ctrl-text-grow').addEventListener('change', (e) => { state.textGrow = e.target.checked; renderInspector(); });
     document.getElementById('btn-cal-scope-template').addEventListener('click', () => { state.calScope = 'template'; renderCalibrationPanel(true); });
@@ -4266,6 +4324,7 @@ if (failed.length) {
     }
 
     async function bootRepoSync() {
+      const iconPackReady = loadIconPack();
       await loadCanonicalCatalog();
       updateFamilyCounts();
       renderPieceList();
@@ -4296,6 +4355,8 @@ if (failed.length) {
         updateCloudUi();
         console.error(e);
       }
+      await iconPackReady;
+      updateIconPackUi();
       syncLayerControls();
       renderInspector();
     }

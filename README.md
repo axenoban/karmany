@@ -13,6 +13,7 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `index.html` | Forja Studio v2 (Códice de Vael). Un solo archivo, sin compilación. |
 | `index-legacy.html` | Versión anterior del Print & Play (v0.74), conservada como respaldo. |
 | `img-karmany/` | Ilustraciones de Karmany, Bestias y Jefes, Entrenadores, losetas iniciales y Santuario. |
+| `img-karmany/iconos/` | Paquete de iconos (Capa 4): `iconos.json` y los sellos SVG/PNG que Forja Studio aplica en lugar de los iconos nativos. |
 | `img-losetas/` | Ilustraciones de losetas de terreno N1, N2 y N3. |
 | `data/v075-canonical.json` | Catálogo de cartas y losetas v0.75: 208 piezas en 9 familias. |
 | `data/v075-table-components.json` | Los 7 componentes de mesa: 28 piezas (tableros, standees, fichas, marcadores, dados y ayuda rápida). |
@@ -117,6 +118,20 @@ El escáner reconoce la imagen por el **código de pieza al inicio del nombre**,
 Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa en su registro. También avisa de los archivos sin código reconocible, que se ignoran.
 
 Para redibujar o encargar ilustraciones, usa `docs/compendio_ilustracion.md`: describe la esencia de cada pieza que hay que conservar y señala las incidencias del arte actual. Para los iconos, usa `docs/compendio_iconos.md` y los prompts de `docs/prompts_iconos_gemini.md`.
+
+## Paquete de iconos (Capa 4)
+
+Forja Studio lee `img-karmany/iconos/iconos.json` al abrir y sustituye cada icono nativo por el sello de su ranura en **todas** las piezas que lo usan. Ahora mismo hay 6 iconos, los de los elementos: Raíz, Marea, Ascua, Mineral, Vendaval y Eco. Cada uno aparece en:
+
+- el círculo elemental y la franja de nivel de los Karmany;
+- la cabecera de Bestias, Jefes y Aeterna;
+- el reverso de la Ayuda rápida.
+
+El interruptor **Capa 4 — Paquete de iconos** del panel lateral muestra cuántos iconos se han cargado y permite comparar con los nativos.
+
+- Cada sello es un SVG de un solo color (`viewBox` 0 0 24 24, un trazado `evenodd`). Forja Studio lo pinta con el color del elemento, o en negro y blanco en las máscaras de foil y Spot UV, así que la exportación no depende de archivos externos.
+- Si falta `iconos.json`, si un SVG no se puede leer o si su trazado contiene algo que no sea geometría, se usa el icono nativo.
+- Para añadir un icono: deja su SVG en `img-karmany/iconos/sello/` y su entrada en `iconos.json`, con el esquema de `docs/compendio_iconos.md`. Los PNG de 1024 px que lo acompañan son solo de referencia.
 
 ## Trabajar en local
 
