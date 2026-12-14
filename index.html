@@ -1436,7 +1436,9 @@
     // monocromo: se pinta con el color de su elemento, o con el de la máscara de acabado,
     // así que vale igual para composición, foil, UV y exportación. Sin paquete, o con el
     // interruptor de la Capa 4 apagado, se dibujan los iconos nativos.
-    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, ventana: {}, recurso: {} };
+    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, ventana: {}, recurso: {}, marcador: {} };
+    // Claves de los marcadores de mesa con emblema ilustrado (el campo `emblem` de cada cara).
+    const MARKER_EMBLEMS = { star: 'primer jugador', hex: 'ronda', sanctuary: 'Santuario', broken: 'Santuario desactivado', shield: 'protección PvP' };
     const SAFE_RASTER = /^(?!.*\.\.)[\w\-/.]+\.(png|webp|jpe?g)$/i;
     const SAFE_PATH = /^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/;
     async function loadIconPack() {
@@ -1444,16 +1446,17 @@
         const res = await fetch(`${ICON_PACK.base}iconos.json`, { cache: 'no-cache' });
         if (!res.ok) return;
         const pack = await res.json();
-        // Recursos: emblemas ilustrados a color (PNG con alfa). Se comprueba que el archivo
-        // existe y se usa su ruta, que la exportación incrusta como el resto del arte.
+        // Recursos y marcadores: emblemas ilustrados a color (PNG con alfa). Se comprueba que
+        // el archivo existe y se usa su ruta, que la exportación incrusta como el resto del arte.
+        const RASTER_SLOTS = { recurso: RESOURCE_META, marcador: MARKER_EMBLEMS };
         const recursos = (pack.iconos || [])
-          .filter((i) => i.ranura === 'recurso' && RESOURCE_META[i.clave] && SAFE_RASTER.test(i.emblema || ''))
+          .filter((i) => RASTER_SLOTS[i.ranura]?.[i.clave] && SAFE_RASTER.test(i.emblema || ''))
           .map(async (i) => {
             const url = ICON_PACK.base + i.emblema;
             const r = await fetch(url);
             if (!r.ok) return;
             const bmp = await createImageBitmap(await r.blob());
-            ICON_PACK.recurso[i.clave] = { url, w: bmp.width, h: bmp.height, desc: i.descripcion || '' };
+            ICON_PACK[i.ranura][i.clave] = { url, w: bmp.width, h: bmp.height, desc: i.descripcion || '' };
             bmp.close();
           });
         // Sellos monocromos (SVG): elementos y ventanas de Resonancia.
@@ -1489,11 +1492,11 @@
     }
     function updateIconPackUi() {
       const n = (slot) => Object.keys(ICON_PACK[slot]).length;
-      const ne = n('elemento'), nv = n('ventana'), nr = n('recurso');
+      const ne = n('elemento'), nv = n('ventana'), nr = n('recurso'), nm = n('marcador');
       const el = document.getElementById('icon-pack-status');
       if (!el) return;
-      el.textContent = ne || nv || nr
-        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos, ${nv} de 3 ventanas de Resonancia y ${nr} de 4 recursos. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
+      el.textContent = ne || nv || nr || nm
+        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos, ${nv} de 3 ventanas de Resonancia, ${nr} de 4 recursos y ${nm} de 5 marcadores. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
         : 'Sin paquete de iconos: se dibujan los iconos nativos.';
     }
 
@@ -2516,6 +2519,28 @@
       if (kind === 'rhombus') return `<polygon points="${f2(cx)},${f2(cy - s)} ${f2(cx + s)},${f2(cy)} ${f2(cx)},${f2(cy + s)} ${f2(cx - s)},${f2(cy)}" fill="${col}"/>`;
       return '';
     }
+    // Marcador con emblema ilustrado: el emblema ocupa la mitad superior (o casi toda la cara
+    // si solo hay título) y el título y el texto se recolocan debajo, algo más contenidos.
+    // Medidas en fracciones del radio R, medidas sobre el centro c.
+    function markerWithEmblem(piece, face, side, g) {
+      const { P, lv, K, D, c, R, em } = g;
+      const kI = K('icon'), kT = K('title'), kX = K('text');
+      // ey: centro del emblema · s: lado · ty: base del título · tb: cuerpo del título (× D)
+      // xy / yb: arriba y abajo de la caja de texto. Por debajo de 24 mm, emblema más contenido.
+      const L = !face.text ? { ey: -0.2, s: 1.12, ty: 0.64, tb: 0.14 }
+        : D >= 24 ? { ey: -0.44, s: 0.76, ty: 0.15, tb: 0.085, xy: 0.24, yb: 0.8 }
+          : { ey: -0.5, s: 0.62, ty: 0.03, tb: 0.08, xy: 0.11, yb: 0.8 };
+      const ey = c + L.ey * R;
+      let out = lv.art ? blkAt(kI, c, ey, emblemImage(em, c, ey, L.s * R, P)) : '';
+      if (lv.text && face.title) {
+        out += blk(kT, textLine(c, c + L.ty * R, face.title, D >= 30 ? TS.title : TS.condBold, { base: D * L.tb, scale: kT.s, wscale: kT.w, hscale: kT.h, ls: 0.12, maxW: D * 0.74, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }));
+      }
+      if (lv.text && face.text) {
+        const f = fitBlock(face.text, { cx: c, y: c + L.xy * R, h: R * (L.yb - L.xy), poly: circlePoly(c, c, R - 1.6), pad: 0.5 }, { ts: TS.condSemi, base: D * 0.066, min: 1.4, lh: 1.06, scale: kX.s, wscale: kX.w, hscale: kX.h, tag: `${piece.id}:${side}` });
+        out += blk(kX, drawStack(f, c, { anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }));
+      }
+      return out;
+    }
     function circlePoly(cx, cy, r, n = 32) { return [...Array(n)].map((_, i) => { const a = (i / n) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }); }
     function renderMarker(piece, opts) {
       const P = painter(opts.mode);
@@ -2528,8 +2553,11 @@
       const W = D + 6, c = W / 2, R = D / 2;
       const ring = face.color || piece.color || PALETTE.satinBronze;
       const small = D < 14;
+      // Capa 4: emblema ilustrado del paquete (no en los marcadores de PL, que van con sello).
+      const em = small ? null : packIcon('marcador', face.emblem);
       let content = '';
-      if (lv.text || lv.frame) {
+      if (em) content = markerWithEmblem(piece, face, side, { P, lv, K, D, c, R, em });
+      else if (lv.text || lv.frame) {
         const emblemY = face.text ? c - R * 0.42 : (face.title ? c - R * 0.22 : c);
         const emblemS = small ? R * 0.5 : R * (face.text ? 0.2 : 0.3);
         if (lv.frame && face.emblem) content += markerEmblem(face.emblem, P, c, emblemY, emblemS, small ? PALETTE.goldenIvory : ring);
@@ -2763,8 +2791,8 @@
       'table:standee': [['name', 'Nombre', 'line']],
       'table:standee:back': [['name', 'Nombre', 'line']],
       'table:token-resource': [['icon', 'Emblema (Capa 4)', 'group'], ['value', 'Valor', 'line'], ['code', 'Código', 'line']],
-      'table:marker': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
-      'table:marker:back': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
+      'table:marker': [['icon', 'Emblema (Capa 4)', 'group'], ['title', 'Título', 'line'], ['text', 'Texto', 'box']],
+      'table:marker:back': [['icon', 'Emblema (Capa 4)', 'group'], ['title', 'Título', 'line'], ['text', 'Texto', 'box']],
       'table:dice-sheet': [['value', 'Resultado', 'line'], ['number', 'Número de cara', 'line']],
       'table:reference': [['titles', 'Títulos', 'line'], ['body', 'Texto y tablas', 'box']],
       'table:reference:back': [['titles', 'Títulos', 'line'], ['body', 'Texto y tablas', 'box']],

@@ -13,7 +13,7 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `index.html` | Forja Studio v2 (Códice de Vael). Un solo archivo, sin compilación. |
 | `index-legacy.html` | Versión anterior del Print & Play (v0.74), conservada como respaldo. |
 | `img-karmany/` | Ilustraciones de Karmany, Bestias y Jefes, Entrenadores, losetas iniciales y Santuario. |
-| `img-karmany/iconos/` | Paquete de iconos (Capa 4): `iconos.json`, los sellos SVG de elemento y de ventana y los emblemas PNG de recurso que Forja Studio aplica en lugar de los iconos nativos. |
+| `img-karmany/iconos/` | Paquete de iconos (Capa 4): `iconos.json`, los sellos SVG de elemento y de ventana y los emblemas PNG de recurso y de marcador que Forja Studio aplica en lugar de los iconos nativos. |
 | `img-losetas/` | Ilustraciones de losetas de terreno N1, N2 y N3. |
 | `data/v075-canonical.json` | Catálogo de cartas y losetas v0.75: 208 piezas en 9 familias. |
 | `data/v075-table-components.json` | Los 7 componentes de mesa: 28 piezas (tableros, standees, fichas, marcadores, dados y ayuda rápida). |
@@ -128,9 +128,10 @@ Forja Studio lee `img-karmany/iconos/iconos.json` al abrir y sustituye cada icon
 | Elemento | Raíz, Marea, Ascua, Mineral, Vendaval y Eco | Sello SVG (`sello/`) | Círculo elemental y franja de nivel de los Karmany, cabecera de Bestias, Jefes y Aeterna y reverso de la Ayuda rápida |
 | Ventana de Resonancia | Ordinaria, Reacción y Utilidad | Sello SVG (`sello/`) | Las dos esquinas de Poder de las 41 Resonancias, a 4,8 mm |
 | Recurso | MN, MR, EK y FA | Emblema PNG (`emblema/`) | Fichas de recurso, recursos del tablero personal y reserva del tablero central |
+| Marcador | Primer jugador, Ronda, Santuario (Sintonía y Desactivado) y Protección PvP | Emblema PNG (`emblema/`) | Cara de los marcadores de 18 a 35 mm; los cuatro marcadores de PL de 10 mm siguen con su forma nativa |
 
 - **Sellos:** un solo color (`viewBox` 0 0 24 24, un trazado `evenodd`). Forja Studio los pinta con el color de su elemento o ventana, o en negro y blanco en las máscaras de foil y Spot UV (las ventanas llevan Spot UV, como el icono nativo). Los PNG de 1024 px que los acompañan son solo de referencia.
-- **Emblemas:** ilustraciones a color sin fondo (PNG 768 × 768 con alfa). La exportación los incrusta como el resto del arte. En las máscaras de foil y Spot UV no se imprimen. En las fichas, el emblema ocupa el centro y la cifra va en un medallón que lo solapa por abajo. El bloque de calibración **Emblema (Capa 4)** de las fichas ajusta su posición y tamaño.
+- **Emblemas:** ilustraciones a color sin fondo (PNG 768 × 768 con alfa). La exportación los incrusta como el resto del arte. En las máscaras de foil y Spot UV no se imprimen. En las fichas, el emblema ocupa el centro y la cifra va en un medallón que lo solapa por abajo. En los marcadores, el emblema ocupa la mitad superior y el título y el texto bajan a la inferior (en el de Ronda, que solo lleva título, el emblema ocupa casi toda la cara). El bloque de calibración **Emblema (Capa 4)** de fichas y marcadores ajusta su posición y tamaño. Su resplandor turquesa queda traslúcido para que luzca sobre el fondo oscuro.
 - Los costes de los Equipos siguen con el icono nativo hasta que haya sellos de recurso.
 - Si falta `iconos.json`, si un archivo no se puede leer o si un trazado contiene algo que no sea geometría, ese icono vuelve al nativo.
 - Para añadir un icono: deja su archivo en `img-karmany/iconos/sello/` o `emblema/` y su entrada en `iconos.json`, con el esquema de `docs/compendio_iconos.md`.
