@@ -67,6 +67,18 @@ Cada tipo de componente (familia de cartas, cara y componente de mesa) tiene sus
 - **Solo esta pieza**: un ajuste propio que se suma al del tipo.
 - **↺** junto a cada bloque lo devuelve a cero en el ámbito activo.
 
+### Pasar la configuración a toda la familia
+
+Arriba del gestor de capas, **Pasar esta configuración a toda la familia** copia lo que marques de la pieza abierta a las demás de su familia. En la mesa se copia a las del mismo componente: marcadores con marcadores, fichas con fichas.
+
+| Casilla | Qué copia |
+|---|---|
+| Capa 1 · encuadre | Escala, posición X/Y, bruma, volteo y fusión de bordes. Cada pieza conserva su propia ilustración. |
+| Capa 2 · marco | El marco, con su encaje, escala y posición. Si la pieza usa el marco nativo, las demás vuelven al nativo. |
+| Capa 3 · ajustes propios | Los ajustes «Solo esta pieza» de anverso y reverso. Los de «Todo el tipo» ya son comunes. |
+
+**Deshacer** devuelve las piezas afectadas a como estaban antes de la última aplicación. Lo aplicado se autoguarda como cualquier otro cambio y sube a la nube con **Guardar en la nube**.
+
 En Karmany, **Poder** y **Elemento** son bloques separados para encajarlos en el hexágono y el círculo de cada marco. Un `art-overrides.json` antiguo con el bloque conjunto «Poder y elemento» se reparte solo entre los dos al importarlo.
 
 Las piezas no imprimen pie («KARMANY MONSTA: …»). Para recuperarlo, `SHOW_FOOTER = true` en `index.html`; vuelve también su bloque de calibración.
@@ -127,12 +139,12 @@ Forja Studio lee `img-karmany/iconos/iconos.json` al abrir y sustituye cada icon
 |---|---|---|---|
 | Elemento | Raíz, Marea, Ascua, Mineral, Vendaval y Eco | Sello SVG (`sello/`) | Círculo elemental y franja de nivel de los Karmany, cabecera de Bestias, Jefes y Aeterna y reverso de la Ayuda rápida |
 | Ventana de Resonancia | Ordinaria, Reacción y Utilidad | Sello SVG (`sello/`) | Las dos esquinas de Poder de las 41 Resonancias, a 4,8 mm |
-| Recurso | MN, MR, EK y FA | Emblema PNG (`emblema/`) | Fichas de recurso, recursos del tablero personal y reserva del tablero central |
+| Recurso | MN, MR, EK y FA | Emblema PNG (`emblema/`) | Fichas de recurso, recursos del tablero personal y reserva del tablero central, costes de los Equipos y, dentro del texto de cartas y componentes, cada código MN, MR, EK o FA |
 | Marcador | Primer jugador, Ronda, Santuario (Sintonía y Desactivado) y Protección PvP | Emblema PNG (`emblema/`) | Cara de los marcadores de 18 a 35 mm; los cuatro marcadores de PL de 10 mm siguen con su forma nativa |
 
 - **Sellos:** un solo color (`viewBox` 0 0 24 24, un trazado `evenodd`). Forja Studio los pinta con el color de su elemento o ventana, o en negro y blanco en las máscaras de foil y Spot UV (las ventanas llevan Spot UV, como el icono nativo). Los PNG de 1024 px que los acompañan son solo de referencia.
 - **Emblemas:** ilustraciones a color sin fondo (PNG 768 × 768 con alfa). La exportación los incrusta como el resto del arte. En las máscaras de foil y Spot UV no se imprimen. En las fichas, el emblema ocupa el centro y la cifra va en un medallón que lo solapa por abajo. En los marcadores, el emblema ocupa la mitad superior y el título y el texto bajan a la inferior (en el de Ronda, que solo lleva título, el emblema ocupa casi toda la cara). El bloque de calibración **Emblema (Capa 4)** de fichas y marcadores ajusta su posición y tamaño. Su resplandor turquesa queda traslúcido para que luzca sobre el fondo oscuro.
-- Los costes de los Equipos siguen con el icono nativo hasta que haya sellos de recurso.
+- **Recursos en las cartas:** los costes de los Equipos muestran el emblema con la cantidad en un medallón. En reglas, recompensas, efectos de loseta y Victoria/Derrota, cada código MN, MR, EK o FA se sustituye por su emblema, de 1,2 em de alto y con el ancho visible de cada uno. El texto se ajusta contando ese ancho, y en las máscaras el hueco se conserva sin imprimir el emblema. La casilla **Recursos como emblema dentro del texto** de la Capa 4 vuelve a las letras. PL sigue en texto hasta que haya cifra.
 - Si falta `iconos.json`, si un archivo no se puede leer o si un trazado contiene algo que no sea geometría, ese icono vuelve al nativo.
 - Para añadir un icono: deja su archivo en `img-karmany/iconos/sello/` o `emblema/` y su entrada en `iconos.json`, con el esquema de `docs/compendio_iconos.md`.
 
