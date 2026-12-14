@@ -1436,14 +1436,27 @@
     // monocromo: se pinta con el color de su elemento, o con el de la máscara de acabado,
     // así que vale igual para composición, foil, UV y exportación. Sin paquete, o con el
     // interruptor de la Capa 4 apagado, se dibujan los iconos nativos.
-    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {} };
+    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, recurso: {} };
+    const SAFE_RASTER = /^(?!.*\.\.)[\w\-/.]+\.(png|webp|jpe?g)$/i;
     const SAFE_PATH = /^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/;
     async function loadIconPack() {
       try {
         const res = await fetch(`${ICON_PACK.base}iconos.json`, { cache: 'no-cache' });
         if (!res.ok) return;
         const pack = await res.json();
-        await Promise.all((pack.iconos || [])
+        // Recursos: emblemas ilustrados a color (PNG con alfa). Se comprueba que el archivo
+        // existe y se usa su ruta, que la exportación incrusta como el resto del arte.
+        const recursos = (pack.iconos || [])
+          .filter((i) => i.ranura === 'recurso' && RESOURCE_META[i.clave] && SAFE_RASTER.test(i.emblema || ''))
+          .map(async (i) => {
+            const url = ICON_PACK.base + i.emblema;
+            const r = await fetch(url);
+            if (!r.ok) return;
+            const bmp = await createImageBitmap(await r.blob());
+            ICON_PACK.recurso[i.clave] = { url, w: bmp.width, h: bmp.height, desc: i.descripcion || '' };
+            bmp.close();
+          });
+        await Promise.all([...recursos, ...(pack.iconos || [])
           .filter((i) => i.ranura === 'elemento' && ELEMENTS[i.clave] && /\.svg$/i.test(i.sello || ''))
           .map(async (i) => {
             const r = await fetch(ICON_PACK.base + i.sello);
@@ -1458,7 +1471,7 @@
             const k = 24 / Math.max(vw, vh);
             const fit = `translate(${f2((24 - vw * k) / 2 - vx * k)},${f2((24 - vh * k) / 2 - vy * k)}) scale(${k.toFixed(5)})`;
             ICON_PACK.elemento[i.clave] = { fit, paths, desc: i.descripcion || '' };
-          }));
+          })]);
       } catch (e) {
         console.warn('Paquete de iconos no disponible', e);
       }
@@ -1466,12 +1479,18 @@
     function packIcon(slot, key) {
       return state.iconPack ? ICON_PACK[slot]?.[key] || null : null;
     }
+    // Emblema ilustrado (raster) centrado en (cx, cy) dentro de un cuadro de `size` mm.
+    // En las máscaras de acabado no se imprime: el papel queda en blanco.
+    function emblemImage(em, cx, cy, size, P) {
+      if (!em || P.mask) return '';
+      return `<image href="${em.url}" x="${f2(cx - size / 2)}" y="${f2(cy - size / 2)}" width="${f2(size)}" height="${f2(size)}" preserveAspectRatio="xMidYMid meet"/>`;
+    }
     function updateIconPackUi() {
-      const n = Object.keys(ICON_PACK.elemento).length;
+      const ne = Object.keys(ICON_PACK.elemento).length, nr = Object.keys(ICON_PACK.recurso).length;
       const el = document.getElementById('icon-pack-status');
       if (!el) return;
-      el.textContent = n
-        ? `${n} de 6 iconos de elemento cargados desde img-karmany/iconos/. Se aplican a todas las piezas de su elemento; desmarca para ver los nativos.`
+      el.textContent = ne || nr
+        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos y ${nr} de 4 recursos. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
         : 'Sin paquete de iconos: se dibujan los iconos nativos.';
     }
 
@@ -2265,10 +2284,11 @@
       piece.resources.forEach((r, i) => {
         const x = O + 240 + (i % 2) * 57, y = O + 138 + Math.floor(i / 2) * 50;
         const meta = RESOURCE_META[r];
+        const em = packIcon('recurso', r);
         if (lv.frame) parts.push(`<rect x="${x}" y="${y}" width="53" height="46" rx="2.4" fill="${P.c('#20262E')}" stroke="${P.c(meta.color, r === 'FA' ? 'bronze' : null)}" stroke-width="0.7"/>
-          <g transform="translate(${x + 15.5},${y + 5}) scale(${(22 / 24).toFixed(4)})">${resourceShape24(r, P.c(PALETTE.obsidianMatte), P.c(meta.color, r === 'FA' ? 'bronze' : null), 1.6)}</g>`);
+          ${em ? emblemImage(em, x + 26.5, y + 15.6, 24, P) : `<g transform="translate(${x + 15.5},${y + 5}) scale(${(22 / 24).toFixed(4)})">${resourceShape24(r, P.c(PALETTE.obsidianMatte), P.c(meta.color, r === 'FA' ? 'bronze' : null), 1.6)}</g>`}`);
         if (lv.text) {
-          parts.push(blk(kL, textLine(x + 26.5, y + 19.4, r, TS.condBold, { base: 6.2, scale: kL.s, wscale: kL.w, hscale: kL.h, maxW: 18, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })));
+          if (!em) parts.push(blk(kL, textLine(x + 26.5, y + 19.4, r, TS.condBold, { base: 6.2, scale: kL.s, wscale: kL.w, hscale: kL.h, maxW: 18, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })));
           parts.push(blk(kB, textLine(x + 26.5, y + 35.5, meta.name, TS.bodySemi, { base: 3.0, scale: kB.s, wscale: kB.w, hscale: kB.h, maxW: 48, anchor: 'middle', fill: P.c(meta.color) })));
         }
       });
@@ -2370,10 +2390,11 @@
       piece.supply.resources.forEach((r, i) => {
         const x = O + 432, y = O + 41 + i * 35;
         const meta = RESOURCE_META[r];
+        const em = packIcon('recurso', r);
         if (lv.frame) parts.push(`<rect x="${x}" y="${y}" width="40" height="32" rx="2.2" fill="${P.c('#20262E')}" stroke="${P.c(meta.color, r === 'FA' ? 'bronze' : null)}" stroke-width="0.6"/>
-          <g transform="translate(${x + 13},${y + 3}) scale(${(14 / 24).toFixed(4)})">${resourceShape24(r, P.c(PALETTE.obsidianMatte), P.c(meta.color, r === 'FA' ? 'bronze' : null), 1.8)}</g>`);
+          ${em ? emblemImage(em, x + 20, y + 10.6, 16, P) : `<g transform="translate(${x + 13},${y + 3}) scale(${(14 / 24).toFixed(4)})">${resourceShape24(r, P.c(PALETTE.obsidianMatte), P.c(meta.color, r === 'FA' ? 'bronze' : null), 1.8)}</g>`}`);
         if (lv.text) {
-          parts.push(blk(kL, textLine(x + 20, y + 12.3, r, TS.condBold, { base: 3.8, scale: kL.s, wscale: kL.w, hscale: kL.h, maxW: 12, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })));
+          if (!em) parts.push(blk(kL, textLine(x + 20, y + 12.3, r, TS.condBold, { base: 3.8, scale: kL.s, wscale: kL.w, hscale: kL.h, maxW: 12, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })));
           parts.push(blk(kB, textLine(x + 20, y + 25.5, meta.name, TS.condSemi, { base: 2.6, scale: kB.s, wscale: kB.w, hscale: kB.h, maxW: 36, anchor: 'middle', fill: P.c(meta.color) })));
         }
       });
@@ -2438,6 +2459,8 @@
       const ek = piece.resource === 'EK'; // el rombo deja poco ancho: cifra y código más contenidos
       const bleedHalf = half + ({ MR: 3.47, EK: 4.25, FA: 3.25 }[piece.resource] || 3);
       const innerHalf = half - (piece.resource === 'EK' ? 2.4 : 1.6);
+      const em = packIcon('recurso', piece.resource);
+      if (em) return renderResourceTokenEmblem(piece, opts, { P, lv, K, kV, D, W, c, meta, eff, bleedHalf, innerHalf, em });
       return `${svgOpen(W, W)}
         ${P.mask ? `<rect width="${W}" height="${W}" fill="#FFF"/>` : ''}
         ${lv.frame ? `${tokenShape(piece.resource, c, bleedHalf, `fill="${P.c(meta.color, eff)}"`)}
@@ -2445,6 +2468,29 @@
         ${lv.text ? `${blk(kV, textLine(c, c + D * (ek ? 0.075 : 0.1), String(piece.value), TS.condBold, { base: D * (ek ? 0.34 : 0.44), scale: kV.s, wscale: kV.w, hscale: kV.h, maxW: D * (ek ? 0.4 : 0.6), anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }))}
           ${blk(kC, textLine(c, c + D * (ek ? 0.215 : 0.31), piece.resource, TS.condBold, { base: D * (ek ? 0.13 : 0.16), scale: kC.s, wscale: kC.w, hscale: kC.h, ls: 0.15, maxW: D * (ek ? 0.32 : 0.5), anchor: 'middle', fill: P.c(meta.color, eff) }))}` : ''}
         ${opts.showGuides ? tokenShape(piece.resource, c, half, 'fill="none" stroke="#00D4FF" stroke-width="0.2" stroke-dasharray="1,0.7"') : ''}
+      </svg>`;
+    }
+
+    // Ficha con el emblema del paquete de iconos: el emblema llena la ficha y la cifra va
+    // en un medallón que lo solapa por abajo. El medallón se coloca lo más bajo que permite
+    // la forma interior (círculo, hexágono, rombo u octógono) sin tocar su borde.
+    function renderResourceTokenEmblem(piece, opts, g) {
+      const { P, lv, K, kV, D, W, c, meta, eff, bleedHalf, innerHalf: h, em } = g;
+      const kI = K('icon');
+      const r = piece.resource, m = 0.35;
+      const rm = 0.14 * D;                                   // radio del medallón
+      const dy = { MN: h - rm - m, MR: 0.866 * h - rm - m, EK: h - Math.SQRT2 * (rm + m), FA: h - rm - m }[r];
+      const lay = { MN: [1.62, 0.12], MR: [1.46, 0.08], EK: [1.56, 0.14], FA: [1.5, 0.08] }[r]; // tamaño y subida del emblema, en unidades de h
+      const S = lay[0] * h, ey = c - lay[1] * h, my = c + dy;
+      const medal = `${lv.frame ? `<circle cx="${f2(c)}" cy="${f2(my)}" r="${f2(rm)}" fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(meta.color, eff)}" stroke-width="0.35"/>` : ''}
+        ${lv.text ? textLine(c, my + rm * 0.37, String(piece.value), TS.condBold, { base: rm * 1.12, maxW: rm * 1.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory), noGlobalScale: true }) : ''}`;
+      return `${svgOpen(W, W)}
+        ${P.mask ? `<rect width="${W}" height="${W}" fill="#FFF"/>` : ''}
+        ${lv.frame ? `${tokenShape(r, c, bleedHalf, `fill="${P.c(meta.color, eff)}"`)}
+          ${tokenShape(r, c, h, `fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(PALETTE.goldenIvory)}" stroke-width="0.3"`)}` : ''}
+        ${lv.art ? blkAt(kI, c, ey, emblemImage(em, c, ey, S, P)) : ''}
+        ${blkAt(kV, c, my, medal)}
+        ${opts.showGuides ? tokenShape(r, c, D / 2, 'fill="none" stroke="#00D4FF" stroke-width="0.2" stroke-dasharray="1,0.7"') : ''}
       </svg>`;
     }
 
@@ -2708,7 +2754,7 @@
       'table:board-central': [['titles', 'Títulos', 'line'], ['labels', 'Rótulos y cifras', 'line'], ['body', 'Textos pequeños', 'box']],
       'table:standee': [['name', 'Nombre', 'line']],
       'table:standee:back': [['name', 'Nombre', 'line']],
-      'table:token-resource': [['value', 'Valor', 'line'], ['code', 'Código', 'line']],
+      'table:token-resource': [['icon', 'Emblema (Capa 4)', 'group'], ['value', 'Valor', 'line'], ['code', 'Código', 'line']],
       'table:marker': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
       'table:marker:back': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
       'table:dice-sheet': [['value', 'Resultado', 'line'], ['number', 'Número de cara', 'line']],
