@@ -1,14 +1,14 @@
 // Genera assets-manifest.json para Forja Studio (Códice de Vael).
 // Recorre las carpetas de ilustraciones y vincula cada imagen a su código de pieza
 // (K-01, B-15, E-04, EQ-07, R-31, I-01, N1-03, L-01, OP-E03, ME-A1...).
-// Basado en la plantilla SCAN_MJS incluida en forja-studio.html, con estos ajustes:
-//  - Solo escanea las carpetas de arte (no el código C# ni docs).
-//  - Acepta números de un dígito (k-1.png -> K-01) y extensiones en mayúsculas.
+// Solo escanea las carpetas de arte; acepta números de un dígito (k-1.png -> K-01) y
+// extensiones en mayúsculas. Las imágenes con «marco» o «frame» en la ruta se listan
+// aparte, en manifest.frames. Después, scripts/build-previews.mjs añade manifest.previews.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SCAN_DIRS = ['img-karmany', 'img-losetas', 'assets'];
+const SCAN_DIRS = ['img-karmany', 'img-losetas'];
 const IMAGE_EXT = /\.(png|jpe?g|webp)$/i;
 const CODE_REGEX = /^((?:K|B|E|R)-\d{1,2}|EQ-\d{1,2}|I-0?[1-4]|N[1-3]-\d{1,2}|L-0?1|OP-[EDCA]\d{2}|ME-[A-Z]\d)(?=[\s._-]|$)/i;
 

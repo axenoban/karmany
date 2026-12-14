@@ -14,3 +14,7 @@ desktop.ini
 # Forja Studio: generado en CI
 assets-manifest.json
 _site/
+
+# Dependencias y vistas previas (se generan en CI)
+node_modules/
+previews/
