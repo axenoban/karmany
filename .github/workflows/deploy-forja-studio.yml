@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Validar catálogo v0.75
+        run: node scripts/validate-canonical.mjs
+
       - name: Escanear ilustraciones y marcos por código
         run: node scripts/scan-assets.mjs
 
@@ -38,7 +41,7 @@ jobs:
           cp index.html _site/index.html
           cp index-legacy.html _site/index-legacy.html
           cp assets-manifest.json _site/assets-manifest.json
-          if [ -f data/art-overrides.json ]; then cp data/art-overrides.json _site/data/art-overrides.json; fi
+          cp -r data/. _site/data/
           cp -r img-karmany _site/img-karmany
           cp -r img-losetas _site/img-losetas
           if [ -d assets ]; then cp -r assets _site/assets; fi
