@@ -239,6 +239,21 @@
             <span class="text-[10px] text-[#F0E6D2]/60">3 Capas Modulares</span>
           </div>
 
+          <!-- PASAR LA CONFIGURACIÓN A TODA LA FAMILIA -->
+          <div class="rounded-lg bg-[#C6A25A]/10 border border-[#C6A25A]/50 p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#F0E6D2]">Pasar esta configuración a toda la familia</span>
+              <button id="btn-family-undo" class="hidden text-[10px] text-[#C6A25A] hover:text-[#F0E6D2] underline">Deshacer</button>
+            </div>
+            <div class="flex flex-col gap-1 text-[11px] text-[#F0E6D2]/85">
+              <label class="flex items-start gap-2 cursor-pointer"><input id="fam-art" type="checkbox" checked class="mt-0.5 w-3.5 h-3.5 accent-[#C6A25A]" /><span>Capa 1 · encuadre: escala, posición, bruma, volteo y fusión (cada pieza conserva su ilustración)</span></label>
+              <label class="flex items-start gap-2 cursor-pointer"><input id="fam-frame" type="checkbox" checked class="mt-0.5 w-3.5 h-3.5 accent-[#C6A25A]" /><span>Capa 2 · marco: plantilla, encaje, escala y posición</span></label>
+              <label class="flex items-start gap-2 cursor-pointer"><input id="fam-cal" type="checkbox" checked class="mt-0.5 w-3.5 h-3.5 accent-[#C6A25A]" /><span>Capa 3 · ajustes propios de calibración (anverso y reverso)</span></label>
+            </div>
+            <button id="btn-apply-family" class="w-full py-1.5 rounded-lg bg-[#C6A25A] text-[#0e1015] text-[11px] font-bold hover:bg-[#D9B875] transition-colors">Aplicar a toda la familia</button>
+            <p class="text-[10px] leading-snug text-[#F0E6D2]/60">Copia lo marcado de esta pieza a todas las de su familia (en la mesa, a las de su componente). La calibración «Todo el tipo» ya es común a todas.</p>
+          </div>
+
           <!-- CAPA 1: ILUSTRACIÓN LIMPIA -->
           <div class="rounded-lg bg-[#0e1015]/85 border bronze-border p-2.5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
@@ -396,6 +411,10 @@
             <label class="flex items-center gap-2 text-xs font-bold text-[#F0E6D2] cursor-pointer">
               <input id="layer-icon-pack" type="checkbox" checked class="w-4 h-4 accent-[#C6A25A]" />
               <span>Capa 4 — Paquete de iconos</span>
+            </label>
+            <label class="flex items-center gap-2 text-[11px] text-[#F0E6D2]/85 cursor-pointer pl-6">
+              <input id="layer-inline-icons" type="checkbox" checked class="w-3.5 h-3.5 accent-[#C6A25A]" />
+              <span>Recursos como emblema dentro del texto (MN, MR, EK, FA)</span>
             </label>
             <p id="icon-pack-status" class="text-[10px] leading-snug text-[#F0E6D2]/60">Cargando el paquete de iconos…</p>
           </div>
@@ -850,6 +869,7 @@
       podProfile: 'MPC',
       layerVis: { art: true, frame: true, text: true },
       iconPack: true,        // Capa 4: usar los iconos de img-karmany/iconos/ en lugar de los nativos
+      inlineIcons: true,     // Capa 4: MN, MR, EK y FA del texto se dibujan con su emblema
       textScale: 1.0,
       textGrow: true,        // el texto corto crece hasta llenar su caja (máx. +30 %)
       artOverrides: {},      // { [id]: { url, widthPx, heightPx, scale, offsetX, offsetY, flipX, mistOpacity, vignette } }
@@ -1185,6 +1205,66 @@
     const fitOverflows = new Map();
     window.__forjaFitOverflows = fitOverflows;
 
+    // Capa 4 · Recursos dentro del texto: los códigos MN, MR, EK y FA de reglas, recompensas y
+    // efectos se dibujan con su emblema (1,2 em) en lugar de las letras. El hueco se mide igual
+    // en la composición y en las máscaras, así que todo coincide; en las máscaras de acabado el
+    // emblema no se imprime.
+    const INLINE_RES_RE = /(?<![\p{L}\p{N}])(MN|MR|EK|FA)(?![\p{L}\p{N}])/gu;
+    const INLINE_ICON_EM = 1.2, INLINE_ICON_GAP = 0.06; // lado del emblema y aire a cada lado (em)
+    let inlineMaskPass = false; // lo fija renderPieceSvg en las máscaras de acabado
+    function inlineIconsOn() {
+      return Boolean(state.iconPack && state.inlineIcons && Object.keys(ICON_PACK.recurso).length);
+    }
+    // Trozos de texto y de emblema de una cadena: [{ t }, { r }, …]. Sin emblemas, un solo trozo.
+    function inlineSplit(str) {
+      if (!str || !inlineIconsOn() || !/MN|MR|EK|FA/.test(str)) return [{ t: str }];
+      const out = [];
+      let last = 0;
+      for (const m of str.matchAll(INLINE_RES_RE)) {
+        if (!ICON_PACK.recurso[m[1]]) continue;
+        if (m.index > last) out.push({ t: str.slice(last, m.index) });
+        out.push({ r: m[1] });
+        last = m.index + m[1].length;
+      }
+      if (!out.length) return [{ t: str }];
+      if (last < str.length) out.push({ t: str.slice(last) });
+      return out;
+    }
+    // El emblema mide 1,2 em de alto visible; su ancho sale de su caja visible.
+    function inlineIconGeom(r, size) {
+      const b = ICON_PACK.recurso[r]?.box || { x0: 0, y0: 0, x1: 1, y1: 1 };
+      const T = (size * INLINE_ICON_EM) / Math.max(0.05, b.y1 - b.y0); // lado del lienzo del PNG
+      return { T, b, w: T * (b.x1 - b.x0), adv: T * (b.x1 - b.x0) + 2 * size * INLINE_ICON_GAP };
+    }
+    function inlineWidthMm(str, size, ts, ls = 0) {
+      const parts = inlineSplit(str);
+      if (parts.length === 1 && parts[0].t != null) return textWidthMm(str, size, ts, ls);
+      return parts.reduce((a, q) => a + (q.r ? inlineIconGeom(q.r, size).adv : textWidthMm(q.t, size, ts, ls)), 0);
+    }
+    // Escribe una línea con emblemas. runs: [{ str, ts }] (p. ej. prefijo en negrita y resto).
+    // Devuelve null si la línea no lleva ninguno, para escribirla como siempre.
+    function inlineLine(runs, x, y, size, anchor, fill) {
+      const parts = runs.flatMap((run) => inlineSplit(run.str).map((q) => ({ ...q, ts: run.ts })));
+      if (!parts.some((q) => q.r)) return null;
+      const widths = parts.map((q) => (q.r ? inlineIconGeom(q.r, size).adv : textWidthMm(q.t, size, q.ts)));
+      const total = widths.reduce((a, b) => a + b, 0);
+      let cx = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
+      let spans = '', icons = '';
+      parts.forEach((q, i) => {
+        if (q.r) {
+          // Centro visible del emblema a media altura de la minúscula (0,36 em sobre la base).
+          const { T, b } = inlineIconGeom(q.r, size);
+          const ix = cx + size * INLINE_ICON_GAP - T * b.x0;
+          const iy = y - size * 0.36 - T * (b.y0 + b.y1) / 2;
+          if (!inlineMaskPass) icons += `<image href="${ICON_PACK.recurso[q.r].url}" x="${f2(ix)}" y="${f2(iy)}" width="${f2(T)}" height="${f2(T)}" preserveAspectRatio="xMidYMid meet"/>`;
+        } else if (q.t) {
+          spans += `<tspan x="${f2(cx)}" font-family="${q.ts.family}" font-weight="${q.ts.weight}"${q.ts.italic ? ' font-style="italic"' : ''}>${esc(q.t)}</tspan>`;
+        }
+        cx += widths[i];
+      });
+      return `<text y="${f2(y)}" font-size="${f2(size)}" fill="${fill}" xml:space="preserve">${spans}</text>${icons}`;
+    }
+
     // Ancho disponible de una caja: rectángulo { x, y, w, h } o polígono convexo { cx, y, h, poly, pad }.
     function polyHalfWidthAt(pts, cx, y) {
       let left = -Infinity, right = Infinity;
@@ -1219,9 +1299,9 @@
       const lineWidth = (str) => {
         if (!colonDone) {
           const ci = str.indexOf(':');
-          if (ci >= 0) return textWidthMm(str.slice(0, ci + 1), sizeMm, bold) + textWidthMm(str.slice(ci + 1), sizeMm, ts);
+          if (ci >= 0) return inlineWidthMm(str.slice(0, ci + 1), sizeMm, bold) + inlineWidthMm(str.slice(ci + 1), sizeMm, ts);
         }
-        return textWidthMm(str, sizeMm, ts);
+        return inlineWidthMm(str, sizeMm, ts);
       };
       for (const w of words) {
         const cand = cur ? `${cur} ${w}` : w;
@@ -1326,9 +1406,11 @@
           if (s.boldPrefix && !colonDone && line.includes(':')) {
             colonDone = true;
             const ci = line.indexOf(':');
+            const withIcons = inlineLine([{ str: line.slice(0, ci + 1), ts: bold }, { str: line.slice(ci + 1), ts: sts }], x, y, fit.size, anchor, color);
+            if (withIcons) return withIcons;
             return `<text ${attrs}><tspan font-weight="${bold.weight}">${esc(line.slice(0, ci + 1))}</tspan><tspan font-weight="${sts.weight}">${esc(line.slice(ci + 1))}</tspan></text>`;
           }
-          return `<text ${attrs} font-weight="${sts.weight}">${esc(line)}</text>`;
+          return inlineLine([{ str: line, ts: sts }], x, y, fit.size, anchor, color) || `<text ${attrs} font-weight="${sts.weight}">${esc(line)}</text>`;
         }).join('');
       }).join('');
     }
@@ -1338,6 +1420,13 @@
     function textLine(x, y, str, ts, o = {}) {
       const scale = (o.scale ?? 1) * (o.noGlobalScale ? 1 : state.textScale);
       let size = (o.base ?? 2) * scale;
+      // Recompensas y rótulos con recursos (o.icons): los códigos se dibujan con su emblema.
+      if (o.icons && inlineSplit(String(str)).some((q) => q.r)) {
+        const maxW = o.maxW ? o.maxW * (o.wscale ?? 1) : 0;
+        const w = inlineWidthMm(String(str), size, ts);
+        if (maxW && w > maxW) size = Math.max(o.min ?? size * 0.7, (size * maxW) / w);
+        return inlineLine([{ str: String(str), ts }], x, y, size, o.anchor || 'start', o.fill);
+      }
       const ls = o.ls ?? 0;
       let squeeze = null;
       const maxW = o.maxW ? o.maxW * (o.wscale ?? 1) : 0;
@@ -1456,7 +1545,7 @@
             const r = await fetch(url);
             if (!r.ok) return;
             const bmp = await createImageBitmap(await r.blob());
-            ICON_PACK[i.ranura][i.clave] = { url, w: bmp.width, h: bmp.height, desc: i.descripcion || '' };
+            ICON_PACK[i.ranura][i.clave] = { url, w: bmp.width, h: bmp.height, box: alphaBox(bmp), desc: i.descripcion || '' };
             bmp.close();
           });
         // Sellos monocromos (SVG): elementos y ventanas de Resonancia.
@@ -1480,6 +1569,24 @@
       } catch (e) {
         console.warn('Paquete de iconos no disponible', e);
       }
+    }
+    // Caja visible (alfa > 8 %) de un emblema, en fracciones de su lienzo: sirve para que los
+    // emblemas dentro del texto ocupen solo su ancho real.
+    function alphaBox(bmp) {
+      try {
+        const k = Math.min(1, 192 / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const g = cv.getContext('2d', { willReadFrequently: true });
+        g.drawImage(bmp, 0, 0, w, h);
+        const a = g.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          if (a[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) return { x0: 0, y0: 0, x1: 1, y1: 1 };
+        return { x0: x0 / w, y0: y0 / h, x1: (x1 + 1) / w, y1: (y1 + 1) / h };
+      } catch { return { x0: 0, y0: 0, x1: 1, y1: 1 }; }
     }
     function packIcon(slot, key) {
       return state.iconPack ? ICON_PACK[slot]?.[key] || null : null;
@@ -1543,6 +1650,16 @@
       </g>`;
     }
 
+    // Coste de Equipo: con el paquete, el emblema del recurso y la cantidad en un medallón que lo
+    // solapa abajo a la derecha (como en las fichas); sin él, la insignia nativa.
+    function renderResourceCost(r, n, x, y, sizeMm, P) {
+      const em = packIcon('recurso', r);
+      if (!em) return renderResourceBadge(r, n, x, y, sizeMm, P);
+      const rm = sizeMm * 0.25, mx = x + sizeMm * 0.8, my = y + sizeMm * 0.8;
+      return `${emblemImage(em, x + sizeMm / 2, y + sizeMm / 2, sizeMm * 1.08, P)}
+        <circle cx="${f2(mx)}" cy="${f2(my)}" r="${f2(rm)}" fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(RESOURCE_META[r].color)}" stroke-width="0.22"/>
+        ${textLine(mx, my + rm * 0.4, String(n), TS.condBold, { base: rm * 1.25, maxW: rm * 1.6, anchor: 'middle', fill: P.c(PALETTE.goldenIvory), noGlobalScale: true })}`;
+    }
     function shieldIcon(x, y, size, fill, stroke = 'none', sw = 0) {
       return `<path transform="translate(${f2(x)},${f2(y)}) scale(${(size / 24).toFixed(4)})" d="M12 2 L20.5 5 L19.8 13 C19.3 17.4 15.9 20.4 12 22 C8.1 20.4 4.7 17.4 4.2 13 L3.5 5 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
     }
@@ -1902,7 +2019,7 @@
           <polygon points="8.2,59.5 60.8,59.5 62.6,61.3 62.6,85.4 6.4,85.4 6.4,61.3" fill="${P.c(PALETTE.warmMineralPaper)}"/>
         ` : ''}
         ${lv.text ? `
-          ${blkAt(kC, 9.6, 8.6, piece.costs.map((c, idx) => renderResourceBadge(c.r, c.n, 6.8, 8.6 + idx * 6.4, 5.6, P)).join(''))}
+          ${blkAt(kC, 9.6, 8.6, piece.costs.map((c, idx) => renderResourceCost(c.r, c.n, 6.8, 8.6 + idx * 6.4, 5.6, P)).join(''))}
           ${blk(kH, `${textLine(36.75, 12.55, piece.name.toUpperCase(), TS.title, { base: 2.9, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.1, maxW: 44, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
             ${textLine(36.75, 14.95, `EQUIPO · ${tier.label}`, TS.condBold, { base: 1.65, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.15, maxW: 44, anchor: 'middle', fill: P.c(tier.metal) })}`)}
           ${blk(kR, drawStack(efFit, 34.5, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }))}
@@ -1982,7 +2099,7 @@
             ${textLine(34.5 - (piece.recommended ? 1.4 : 0), 18.2, sub, TS.condBold, { base: 1.85, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.12, maxW: 44, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}
             ${piece.recommended ? starIcon(34.5 - 1.4 + Math.min(subW, 44) / 2 + 1.8, 17.55, 1.05 * kH.s, P.c(PALETTE.satinBronze, 'bronze')) : ''}`)}
           ${blk(kR, drawStack(cFit, 34.5, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }))}
-          ${blkAt(kW, 34.5, 70.5, textLine(34.5, 71.5, piece.rewardText, TS.condBold, { base: 2.9, maxW: 14.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }))}
+          ${blkAt(kW, 34.5, 70.5, textLine(34.5, 71.5, piece.rewardText, TS.condBold, { base: 2.9, maxW: 14.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory), icons: true }))}
           ${cardFooter(P, kF, 34.5, 86.0, 52)}
         ` : ''}
         ${opts.showGuides ? renderRectGuides(63, 88) : ''}
@@ -2039,7 +2156,7 @@
             ${textLine(glyphC + 2.25 * kI.s, SY(61.35), `${piece.level} · ${el.label}`, TS.condSemi, { base: 2.3, scale: kI.s, wscale: kI.w, maxW: notInitial ? 20.8 : 50, fill: ivory })}
             ${notInitial ? `${shieldIcon(shieldC - 1.4 * kI.s, 60.55 - 1.4 * kI.s, 2.8 * kI.s, P.c(PALETTE.satinBronze, 'bronze'))}
               ${textLine(SX(38.9), SY(61.4), String(piece.linkDefense), TS.condBold, { base: 2.45, scale: kI.s, wscale: kI.w, maxW: 5, anchor: 'middle', fill: ivory })}
-              ${textLine(SX(52.5), SY(61.3), piece.acquisitionText || '', TS.condSemi, { base: 1.9, scale: kI.s, wscale: kI.w, maxW: 18.8, anchor: 'middle', fill: ivory })}` : ''}`)}
+              ${textLine(SX(52.5), SY(61.3), piece.acquisitionText || '', TS.condSemi, { base: 1.9, scale: kI.s, wscale: kI.w, maxW: 18.8, anchor: 'middle', fill: ivory, icons: true })}` : ''}`)}
           ${blk(kR, drawStack(fit, 8.0, { anchor: 'start', fill: P.c(PALETTE.charcoalInk) }) + fitDividers(fit, 34.5, 26.5, P.c(PALETTE.satinBronze)))}
           ${cardFooter(P, kF, 34.5, 87.55)}
         ` : ''}
@@ -2200,7 +2317,7 @@
             ${renderElementGlyph(piece.element || 'Eco', 21.0, 16.4 - 2.1 * kH.s, 2.5 * kH.s, P.mask ? P.c('#000', 'uv') : null)}
             ${textLine(21.0 + 3.2 * kH.s, 16.4, `Legendario · ${ELEMENTS[piece.element || 'Eco'].label}`, TS.condSemi, { base: 2.05, scale: kH.s, wscale: kH.w, hscale: kH.h, maxW: 38, fill: P.c(PALETTE.liquidSilver, 'silver') })}`)}
           ${blkAt(kS, 12.5, 13.2, textLine(12.5, 15.3, String(piece.defenseBase), TS.condBold, { base: 6.0, maxW: 8.5, anchor: 'middle', fill: P.c(PALETTE.liquidSilver, 'silver') }))}
-          ${blk(kQ, textLine(38, 64.05, piece.requirementsText, TS.condSemi, { base: 2.15, scale: kQ.s, wscale: kQ.w, hscale: kQ.h, maxW: 57, anchor: 'middle', fill: P.c(PALETTE.liquidSilver) }))}
+          ${blk(kQ, textLine(38, 64.05, piece.requirementsText, TS.condSemi, { base: 2.15, scale: kQ.s, wscale: kQ.w, hscale: kQ.h, maxW: 57, anchor: 'middle', fill: P.c(PALETTE.liquidSilver), icons: true }))}
           ${blk(kR, drawStack(abFit, 38, { anchor: 'middle', fill: ink }))}
           ${blk(kX, `${textLine(23.1, 81.1, 'VICTORIA', TS.condBold, { base: 2.0, scale: kX.s, wscale: kX.w, hscale: kX.h, ls: 0.16, maxW: 26, anchor: 'middle', fill: P.c('#FFFFFF') })}
             ${textLine(52.9, 81.1, 'DERROTA', TS.condBold, { base: 2.0, scale: kX.s, wscale: kX.w, hscale: kX.h, ls: 0.16, maxW: 26, anchor: 'middle', fill: P.c('#FFFFFF') })}
@@ -2748,6 +2865,7 @@
           : only ? { art: base.art && only.art, frame: base.frame && only.frame, text: base.text && only.text } : { ...base },
         hires: Boolean(overrides.hires),
       };
+      inlineMaskPass = Boolean(MASK_EFFECT[mode]);
       if (!hasSide(piece, opts.side)) return renderNoBack(piece);
       if (mode === 'DIELINE') {
         const g = pieceGeom(piece);
@@ -3060,6 +3178,7 @@
       document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
       document.getElementById('repo-art-count').textContent = `${PIECES.filter((p) => artFor(p)?.url).length} / ${PIECES.length}`;
       renderCalibrationPanel();
+      updateFamilyUi();
       scheduleAutosave();
     }
 
@@ -3633,6 +3752,82 @@ if (failed.length) {
     // Capa 3 listeners & fine anchor calibration
     document.getElementById('layer-vis-text').addEventListener('change', (e) => { state.layerVis.text = e.target.checked; renderInspector(); });
     document.getElementById('layer-icon-pack').addEventListener('change', (e) => { state.iconPack = e.target.checked; rerenderActiveView(); });
+    document.getElementById('layer-inline-icons').addEventListener('change', (e) => { state.inlineIcons = e.target.checked; rerenderActiveView(); });
+
+    // Pasar la configuración de la pieza a toda su familia (en la mesa, a su componente).
+    // Se copia lo marcado; la ilustración de cada pieza no se toca. Guarda una copia para Deshacer.
+    const ART_FRAMING = ['scale', 'offsetX', 'offsetY', 'flipX', 'mistOpacity', 'vignette'];
+    function familyMembers(p) {
+      const key = templateKey(p, 'front');
+      return PIECES.filter((q) => templateKey(q, 'front') === key);
+    }
+    function familyLabel(p) {
+      return p.family === 'table' ? (COMPONENT_LABELS[p.component] || p.component) : FAMILY_LABELS[p.family];
+    }
+    var familyUndo = null; // var: renderInspector puede pedir el botón antes de llegar aquí
+    function updateFamilyUi() {
+      const p = getSelectedPiece();
+      const n = familyMembers(p).length - 1;
+      const btn = document.getElementById('btn-apply-family');
+      btn.textContent = n > 0 ? `Aplicar a las otras ${n} piezas de ${familyLabel(p)}` : `${familyLabel(p)}: no hay otras piezas`;
+      btn.disabled = n <= 0;
+      btn.classList.toggle('opacity-50', n <= 0);
+      document.getElementById('btn-family-undo').classList.toggle('hidden', !familyUndo);
+    }
+    function applyToFamily(cur, { art, frame, cal }) {
+      const targets = familyMembers(cur).filter((q) => q.id !== cur.id);
+      if (!targets.length || !(art || frame || cal)) return 0;
+      const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+      const artId = (q) => (q.artRef && !state.artOverrides[q.id]?.url ? q.artRef : q.id);
+      // Copia para deshacer: solo las entradas que se van a tocar.
+      const undo = { label: familyLabel(cur), art: {}, frame: {}, cal: {} };
+      for (const q of targets) {
+        if (art) undo.art[artId(q)] = state.artOverrides[artId(q)] ? { ...state.artOverrides[artId(q)] } : undefined;
+        if (frame) undo.frame[q.id] = state.frameOverrides[q.id] ? { ...state.frameOverrides[q.id] } : undefined;
+        if (cal) undo.cal[q.id] = clone(state.anchorCalibrations[q.id]);
+      }
+      const srcArt = artFor(cur) || {};
+      const srcFrame = state.frameOverrides[cur.id];
+      const srcCal = migrateCalibration(state.anchorCalibrations[cur.id]);
+      for (const q of targets) {
+        if (art) {
+          const ov = ensureArt(artId(q));
+          for (const k of ART_FRAMING) ov[k] = srcArt[k] ?? { scale: 1, offsetX: 0, offsetY: 0, flipX: false, mistOpacity: 1, vignette: true }[k];
+        }
+        if (frame) {
+          if (srcFrame) state.frameOverrides[q.id] = { ...srcFrame };
+          else delete state.frameOverrides[q.id];
+        }
+        if (cal) {
+          if (srcCal && Object.keys(srcCal).length) state.anchorCalibrations[q.id] = clone(srcCal);
+          else delete state.anchorCalibrations[q.id];
+        }
+      }
+      familyUndo = undo;
+      return targets.length;
+    }
+    function undoFamily() {
+      const u = familyUndo;
+      if (!u) return;
+      const put = (map, id, v) => { if (v === undefined) delete map[id]; else map[id] = v; };
+      for (const [id, v] of Object.entries(u.art)) put(state.artOverrides, id, v);
+      for (const [id, v] of Object.entries(u.frame)) put(state.frameOverrides, id, v);
+      for (const [id, v] of Object.entries(u.cal)) put(state.anchorCalibrations, id, v);
+      familyUndo = null;
+      syncLayerControls(); renderCalibrationPanel(true); renderInspector(); updateFamilyUi();
+      showToast(`Deshecho: ${u.label} vuelve a como estaba`);
+    }
+    document.getElementById('btn-apply-family').addEventListener('click', () => {
+      const cur = getSelectedPiece();
+      const pick = { art: document.getElementById('fam-art').checked, frame: document.getElementById('fam-frame').checked, cal: document.getElementById('fam-cal').checked };
+      if (!pick.art && !pick.frame && !pick.cal) { showToast('Marca al menos una capa para copiar'); return; }
+      const n = applyToFamily(cur, pick);
+      const parts = [pick.art && 'encuadre', pick.frame && 'marco', pick.cal && 'calibración propia'].filter(Boolean);
+      const what = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0];
+      syncLayerControls(); renderCalibrationPanel(true); renderInspector(); updateFamilyUi();
+      showToast(`${what[0].toUpperCase()}${what.slice(1)} de ${cur.name} aplicados a ${n} piezas de ${familyLabel(cur)}`);
+    });
+    document.getElementById('btn-family-undo').addEventListener('click', undoFamily);
     document.getElementById('ctrl-text-scale').addEventListener('input', (e) => { state.textScale = parseFloat(e.target.value); document.getElementById('val-text-scale').textContent = `${Math.round(state.textScale * 100)}%`; renderInspector(); });
     document.getElementById('ctrl-text-grow').addEventListener('change', (e) => { state.textGrow = e.target.checked; renderInspector(); });
     document.getElementById('btn-cal-scope-template').addEventListener('click', () => { state.calScope = 'template'; renderCalibrationPanel(true); });
