@@ -1,0 +1,16 @@
+{
+  "name": "forja-studio",
+  "private": true,
+  "description": "Forja Studio (Códice de Vael): preprensa de Karmany Monsta v0.75",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-canonical.mjs",
+    "scan": "node scripts/scan-assets.mjs",
+    "previews": "node scripts/build-previews.mjs",
+    "check-templates": "node scripts/check-embedded-templates.mjs",
+    "build": "npm run validate && npm run check-templates && npm run scan && npm run previews"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  }
+}

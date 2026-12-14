@@ -1,87 +1,1084 @@
 {
   "version": "0.75",
-  "source": "Documento de traspaso técnico (HANDOFF Forja Studio), Prioridad 4. Pendiente: plantillas SVG y exportación 300 DPI en Forja Studio.",
+  "title": "Componentes de mesa v0.75 para Forja Studio",
+  "sources": [
+    "Karmany-monsta/docs/rules_v075/libro_de_reglas_v075.md (§2, §4, §5, §7, §8, §9)",
+    "Karmany-monsta/docs/physical_design/manual_integral_diseno_fisico_v1_0 (tablero personal, fase 09, decisión 12)",
+    "Documento de traspaso técnico de Forja Studio (prioridad 4)"
+  ],
+  "notes": "Medidas en mm de corte; las plantillas añaden 3 mm de sangrado y se exportan a 300 DPI. Los avisos de cada pieza (review) señalan decisiones a confirmar.",
   "components": [
     {
-      "id": "board-trainer",
-      "name": "Tablero Personal de Entrenador",
-      "quantity": 4,
-      "sizeMm": [240, 170],
-      "zones": [
-        "Hueco de Entrenador",
-        "Hueco de Misión secreta",
-        "Libro de Legado I / II / III con costes: Libro II 2 MR + 3 EK; Libro III 2 MR + 2 EK + 2 FA",
-        "Karmany: 1 Activo + 2 Reservas",
-        "3 espacios de Equipo",
-        "Zona de recursos MN / MR / EK / FA",
-        "Track de 5 Hitos (9 PL) + Corona (+3 PL)",
-        "Casillas de usos por ronda/partida: Exploración, Llamado, Guiado, PvP, Activa, FA de Santuario Quebrado, FA de Forja Antigua, Sintonizar",
-        "Contador privado mínimo de misión (Cartografía Viva, hasta 7)"
-      ],
-      "forbidden": ["Casillas de agotamiento (eliminado en AG-01)", "Historial de las 41 losetas"]
+      "component": "board-personal",
+      "label": "Tablero personal"
     },
     {
-      "id": "board-central",
-      "name": "Tablero Central",
+      "component": "board-central",
+      "label": "Tablero central"
+    },
+    {
+      "component": "standee",
+      "label": "Standees de Entrenador"
+    },
+    {
+      "component": "token-resource",
+      "label": "Fichas de recurso"
+    },
+    {
+      "component": "marker",
+      "label": "Marcadores de mesa"
+    },
+    {
+      "component": "dice-sheet",
+      "label": "Dados personalizados (hojas de caras)"
+    },
+    {
+      "component": "reference",
+      "label": "Ayuda rápida"
+    }
+  ],
+  "pieces": [
+    {
+      "id": "TB-PERSONAL",
+      "component": "board-personal",
+      "name": "Tablero personal de Entrenador",
+      "trimMm": [
+        360,
+        270
+      ],
+      "quantity": 4,
+      "sides": [
+        "front"
+      ],
+      "hitosNote": "9 PL + Corona",
+      "hitos": [
+        {
+          "label": "Primer vínculo N2",
+          "pl": 1
+        },
+        {
+          "label": "Primer vínculo N3",
+          "pl": 2
+        },
+        {
+          "label": "Primer Equipo avanzado creado",
+          "pl": 1
+        },
+        {
+          "label": "Primer Equipo ancestral creado",
+          "pl": 2
+        },
+        {
+          "label": "Primer Libro III",
+          "pl": 3
+        },
+        {
+          "label": "Corona de Resonancia equipada con Libro III",
+          "pl": 3
+        }
+      ],
+      "karmanySlots": [
+        {
+          "label": "Karmany activo",
+          "note": "Solo el activo aporta habilidades"
+        },
+        {
+          "label": "Reserva 1",
+          "note": "Libro I, II o III"
+        },
+        {
+          "label": "Reserva 2",
+          "note": "Libro II o III"
+        }
+      ],
+      "equipmentSlots": 3,
+      "equipmentNote": "Máximo 3 equipados, sin duplicados",
+      "trainerSlot": {
+        "label": "Entrenador",
+        "note": "Carta de Entrenador"
+      },
+      "libro": [
+        {
+          "level": "I",
+          "cost": "Inicial",
+          "capacity": "Activo + 1 reserva"
+        },
+        {
+          "level": "II",
+          "cost": "2 MR + 3 EK",
+          "capacity": "Activo + 2 reservas"
+        },
+        {
+          "level": "III",
+          "cost": "2 MR + 2 EK + 2 FA",
+          "capacity": "Activo + 2 reservas"
+        }
+      ],
+      "resources": [
+        "MN",
+        "MR",
+        "EK",
+        "FA"
+      ],
+      "usage": [
+        {
+          "label": "Exploración",
+          "freq": "1 por turno"
+        },
+        {
+          "label": "Vínculo guiado",
+          "freq": "1 por turno"
+        },
+        {
+          "label": "Llamar",
+          "freq": "1 por ronda"
+        },
+        {
+          "label": "PvP iniciado",
+          "freq": "1 por ronda"
+        },
+        {
+          "label": "Activa del Entrenador",
+          "freq": "Según su carta"
+        },
+        {
+          "label": "Sintonía",
+          "freq": "Primera llegada"
+        },
+        {
+          "label": "Sintonizar",
+          "freq": "1 por partida"
+        },
+        {
+          "label": "FA de Santuario Quebrado",
+          "freq": "1 por partida"
+        },
+        {
+          "label": "FA de Forja Antigua",
+          "freq": "1 por partida"
+        },
+        {
+          "label": "Primer acceso",
+          "freq": "N1 · N2 · N3",
+          "boxes": 3
+        },
+        {
+          "label": "Vuelta de PL",
+          "freq": "+40 PL"
+        }
+      ],
+      "footer": "KARMANY MONSTA · TABLERO DE ENTRENADOR",
+      "review": [
+        "Medida 360 × 270 mm del manual físico aprobado (el traspaso proponía 240 × 170 mm, que no admite seis cartas en huecos de 70 × 96 mm).",
+        "Mano y misión secreta quedan fuera del tablero (manual físico, campos funcionales); el traspaso pedía un hueco de misión y un contador: confirmar.",
+        "Sin casillas de agotamiento ni historial de 41 losetas (AG-01, R-23-R)."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "TB-CENTRAL",
+      "component": "board-central",
+      "name": "Tablero central",
+      "trimMm": [
+        480,
+        320
+      ],
       "quantity": 1,
-      "sizeMm": [420, 297],
-      "sizeAltMm": [480, 320],
-      "zones": [
-        "Mercado de Equipos: 3 pilas (Básico, Avanzado, Ancestral) + 3 espacios visibles + descartes",
-        "Mazos",
-        "4 espacios de Objetivos públicos (E / D / C / A)",
-        "Track de PL 0–30, marcando las metas 22 y 25",
-        "Track de Ronda 1–9, marcando R1 Sin PvP y R6 Destello Final",
-        "Altar de Aeterna (70 × 100 mm)"
-      ]
-    },
-    {
-      "id": "standee-trainer",
-      "name": "Personajes / Standees de Entrenador",
-      "quantity": 8,
-      "sizeMm": [32, 50],
-      "items": ["Alderion", "Lyra", "Dorian", "Nara", "Maelis", "Kael", "Saira", "Oryn"],
-      "notes": "1 standee por Entrenador con arte 2D anime. Falta el arte de los standees."
-    },
-    {
-      "id": "tokens-resources",
-      "name": "Tokens de Recursos",
-      "sizeMm": [18, 22],
-      "items": [
-        { "code": "MN", "shape": "círculo", "color": "verde" },
-        { "code": "MR", "shape": "hexágono", "color": "ámbar" },
-        { "code": "EK", "shape": "rombo", "color": "amatista" },
-        { "code": "FA", "shape": "octágono", "color": "bronce / oro" }
+      "sides": [
+        "front"
       ],
-      "notes": "Doble codificación color + forma. Cantidad por recurso pendiente: no figura en el traspaso."
+      "plTrack": {
+        "max": 39,
+        "goals": [
+          {
+            "value": 22,
+            "label": "Carrera 22"
+          },
+          {
+            "value": 25,
+            "label": "Carrera 25"
+          }
+        ]
+      },
+      "market": {
+        "tiers": [
+          {
+            "key": "Basico",
+            "label": "Básico"
+          },
+          {
+            "key": "Avanzado",
+            "label": "Avanzado"
+          },
+          {
+            "key": "Ancestral",
+            "label": "Ancestral"
+          }
+        ],
+        "rows": [
+          "Mazo",
+          "Visible"
+        ],
+        "deckNote": "Retirados: al fondo del mazo",
+        "visibleNote": "Renovar al cierre de ronda"
+      },
+      "objectives": {
+        "title": "Objetivos públicos",
+        "slots": [
+          {
+            "family": "E",
+            "label": "Exploración"
+          },
+          {
+            "family": "D",
+            "label": "Desarrollo"
+          },
+          {
+            "family": "C",
+            "label": "Confrontación"
+          },
+          {
+            "family": "A",
+            "label": "Ancestral",
+            "note": "Solo mapa principal"
+          }
+        ]
+      },
+      "supply": {
+        "title": "Reserva",
+        "resources": [
+          "MN",
+          "MR",
+          "EK",
+          "FA"
+        ]
+      },
+      "aeterna": {
+        "title": "Altar de Aeterna",
+        "note": "Libro III · 1 FA por intento"
+      },
+      "resonances": [
+        {
+          "label": "Resonancias",
+          "sub": "Mazo"
+        },
+        {
+          "label": "Resonancias",
+          "sub": "Descarte"
+        }
+      ],
+      "rounds": {
+        "max": 9,
+        "marks": {
+          "1": "Sin PvP",
+          "6": "Destello Final"
+        },
+        "note": "Fin: principal 8 o 9 rondas · compacta 7 u 8 · Carrera al cierre de ronda · Más de 39 PL: marca +40 en tu tablero"
+      },
+      "review": [
+        "Formato 480 × 320 mm (alternativa del traspaso) que agrupa mercado, objetivos, altar, Resonancias, PL y ronda; el manual físico aprueba una base modular de 740 × 680 mm.",
+        "Camino del Legado 0–39 en dos filas (0–19 arriba, 20–39 abajo en sentido inverso) con metas 22 y 25, según la fase 09 del manual; el traspaso pedía 0–30.",
+        "Mercado sin descarte de Equipos (corrección del propietario en la fase 09); el libro v0.75 aún menciona descartes por nivel: actualizar reglamento.",
+        "Mazos de Karmany (4) y pilas de Bestias (4) se colocan junto al tablero: no caben en 480 × 320 mm."
+      ],
+      "family": "table"
     },
     {
-      "id": "markers-table",
-      "name": "Marcadores de Control de Mesa",
-      "items": [
-        { "name": "Primer Jugador", "sizeMm": 35, "quantity": 1 },
-        { "name": "Marcador de Ronda", "quantity": 1 },
-        { "name": "Ficha reversible de Santuario", "faces": ["Sintonía +1 FA", "Desactivado"], "quantity": 1 },
-        { "name": "Ficha de protección PvP tras derrota", "quantity": 4 }
-      ]
+      "id": "ST-E01",
+      "component": "standee",
+      "name": "Standee · Alderion",
+      "trainerName": "Alderion",
+      "epithet": "Explorador Errante",
+      "artRef": "E-01",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [
+        "Usa la ilustración de su carta de Entrenador hasta que exista arte propio de standee (cuerpo entero)."
+      ],
+      "family": "table"
     },
     {
-      "id": "dice-custom",
-      "name": "Dados D6 Personalizados",
-      "quantity": 2,
-      "sizeMm": [16, 18],
-      "items": [
-        { "name": "Dado de Instinto", "faces": ["-2", "-1", "0", "0", "+1", "+2"] },
-        { "name": "Dado de Riesgo 2.0", "faces": ["1", "2", "3", "4", "5", "6"], "notes": "Conservar obligatoriamente los números 1–6 visibles." }
-      ]
+      "id": "ST-E02",
+      "component": "standee",
+      "name": "Standee · Lyra",
+      "trainerName": "Lyra",
+      "epithet": "Guardiana de Vínculo",
+      "artRef": "E-02",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
     },
     {
-      "id": "reference-card",
-      "name": "Cartillas de Ayuda Rápida",
+      "id": "ST-E03",
+      "component": "standee",
+      "name": "Standee · Dorian",
+      "trainerName": "Dorian",
+      "epithet": "Duelista de Vael",
+      "artRef": "E-03",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "ST-E04",
+      "component": "standee",
+      "name": "Standee · Nara",
+      "trainerName": "Nara",
+      "epithet": "Forjadora Kármica",
+      "artRef": "E-04",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "ST-E05",
+      "component": "standee",
+      "name": "Standee · Maelis",
+      "trainerName": "Maelis",
+      "epithet": "Tejedora de Resonancia",
+      "artRef": "E-05",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "ST-E06",
+      "component": "standee",
+      "name": "Standee · Kael",
+      "trainerName": "Kael",
+      "epithet": "Cazador del Umbral",
+      "artRef": "E-06",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "ST-E07",
+      "component": "standee",
+      "name": "Standee · Saira",
+      "trainerName": "Saira",
+      "epithet": "Cartógrafa de Terrenos",
+      "artRef": "E-07",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "ST-E08",
+      "component": "standee",
+      "name": "Standee · Oryn",
+      "trainerName": "Oryn",
+      "epithet": "Apostador del Eco",
+      "artRef": "E-08",
+      "trimMm": [
+        32,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "TK-MN-1",
+      "component": "token-resource",
+      "name": "Ficha Material Natural · 1",
+      "resource": "MN",
+      "value": 1,
+      "diameterMm": 18,
+      "trimMm": [
+        18,
+        18
+      ],
+      "quantity": 30,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "review": [
+        "Reparto propuesto 30 × 1 + 10 × 5 = 80 unidades por recurso común y 24 FA (manual físico: 80/80/80/24); cantidades finales pendientes de prueba (SYS-40)."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "TK-MN-5",
+      "component": "token-resource",
+      "name": "Ficha Material Natural · 5",
+      "resource": "MN",
+      "value": 5,
+      "diameterMm": 22,
+      "trimMm": [
+        22,
+        22
+      ],
+      "quantity": 10,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "family": "table"
+    },
+    {
+      "id": "TK-MR-1",
+      "component": "token-resource",
+      "name": "Ficha Mineral Rúnico · 1",
+      "resource": "MR",
+      "value": 1,
+      "diameterMm": 18,
+      "trimMm": [
+        18,
+        18
+      ],
+      "quantity": 30,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "TK-MR-5",
+      "component": "token-resource",
+      "name": "Ficha Mineral Rúnico · 5",
+      "resource": "MR",
+      "value": 5,
+      "diameterMm": 22,
+      "trimMm": [
+        22,
+        22
+      ],
+      "quantity": 10,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "family": "table"
+    },
+    {
+      "id": "TK-EK-1",
+      "component": "token-resource",
+      "name": "Ficha Esencia Kármica · 1",
+      "resource": "EK",
+      "value": 1,
+      "diameterMm": 18,
+      "trimMm": [
+        18,
+        18
+      ],
+      "quantity": 30,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "TK-EK-5",
+      "component": "token-resource",
+      "name": "Ficha Esencia Kármica · 5",
+      "resource": "EK",
+      "value": 5,
+      "diameterMm": 22,
+      "trimMm": [
+        22,
+        22
+      ],
+      "quantity": 10,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "family": "table"
+    },
+    {
+      "id": "TK-FA-1",
+      "component": "token-resource",
+      "name": "Ficha Fragmento Ancestral · 1",
+      "resource": "FA",
+      "value": 1,
+      "diameterMm": 20,
+      "trimMm": [
+        20,
+        20
+      ],
+      "quantity": 24,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "backSameAsFront": true,
+      "family": "table"
+    },
+    {
+      "id": "MK-PRIMER",
+      "component": "marker",
+      "name": "Marcador de primer jugador",
+      "diameterMm": 35,
+      "trimMm": [
+        35,
+        35
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "title": "PRIMER JUGADOR",
+          "text": "Pasa al jugador de la izquierda al cerrar la ronda",
+          "emblem": "star"
+        }
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "MK-RONDA",
+      "component": "marker",
+      "name": "Marcador de ronda",
+      "diameterMm": 18,
+      "trimMm": [
+        18,
+        18
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "title": "RONDA",
+          "emblem": "hex"
+        }
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "MK-SANTUARIO",
+      "component": "marker",
+      "name": "Ficha reversible de Santuario",
+      "diameterMm": 25,
+      "trimMm": [
+        25,
+        25
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "title": "SINTONÍA",
+          "text": "Primer visitante: 1 FA o 3 Resonancias (conserva 2)",
+          "emblem": "sanctuary",
+          "color": "#DDE4EE"
+        },
+        {
+          "title": "DESACTIVADO",
+          "text": "Aeterna derrotada: sin Sintonía ni Sintonizar",
+          "emblem": "broken",
+          "color": "#9E362E"
+        }
+      ],
+      "review": [
+        "Caras según el traspaso («Sintonía +1 FA» / «Desactivado»), con el texto vigente de §8.2; el uso exacto de la ficha queda pendiente de prueba de mesa."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "MK-PVP",
+      "component": "marker",
+      "name": "Ficha de protección PvP",
+      "diameterMm": 20,
+      "trimMm": [
+        20,
+        20
+      ],
       "quantity": 4,
-      "sizeMm": [100, 140],
-      "doubleSided": true,
-      "sections": ["Estructura de turno", "Secuencia de combate §7.1", "Matriz elemental EL-02", "Tabla de Riesgo 2.0", "Reglas de PvP y huida"]
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "title": "PROTEGIDO",
+          "text": "Perdió un PvP: no puede ser desafiado esta ronda",
+          "emblem": "shield"
+        }
+      ],
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "MK-PL1",
+      "component": "marker",
+      "name": "Marcador de PL · rojo",
+      "diameterMm": 10,
+      "trimMm": [
+        10,
+        10
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "emblem": "circle"
+        }
+      ],
+      "color": "#D45B37",
+      "review": [
+        "Marcadores de PL de 10 mm con color y símbolo (manual físico, fase 09): no figuraban en el traspaso; colores propuestos."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "MK-PL2",
+      "component": "marker",
+      "name": "Marcador de PL · azul",
+      "diameterMm": 10,
+      "trimMm": [
+        10,
+        10
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "emblem": "triangle"
+        }
+      ],
+      "color": "#2B8EAD",
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "MK-PL3",
+      "component": "marker",
+      "name": "Marcador de PL · verde",
+      "diameterMm": 10,
+      "trimMm": [
+        10,
+        10
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "emblem": "square"
+        }
+      ],
+      "color": "#3F8F63",
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "MK-PL4",
+      "component": "marker",
+      "name": "Marcador de PL · violeta",
+      "diameterMm": 10,
+      "trimMm": [
+        10,
+        10
+      ],
+      "quantity": 1,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "faces": [
+        {
+          "emblem": "rhombus"
+        }
+      ],
+      "color": "#8C7AE6",
+      "review": [],
+      "family": "table"
+    },
+    {
+      "id": "DD-INSTINTO",
+      "component": "dice-sheet",
+      "name": "Dado de Instinto · hoja de caras",
+      "faceMm": 22,
+      "trimMm": [
+        78,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front"
+      ],
+      "color": "#4F5F73",
+      "mark": "shield",
+      "numberStyle": "corner",
+      "faces": [
+        {
+          "n": 1,
+          "value": "−2"
+        },
+        {
+          "n": 2,
+          "value": "−1"
+        },
+        {
+          "n": 3,
+          "value": "0"
+        },
+        {
+          "n": 4,
+          "value": "0"
+        },
+        {
+          "n": 5,
+          "value": "+1"
+        },
+        {
+          "n": 6,
+          "value": "+2"
+        }
+      ],
+      "review": [
+        "Caras de 22 mm (manual físico aprobado); el traspaso indicaba 16–18 mm. En el dado, caras opuestas 1/6, 2/5 y 3/4."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "DD-RIESGO",
+      "component": "dice-sheet",
+      "name": "Dado de Riesgo 2.0 · hoja de caras",
+      "faceMm": 22,
+      "trimMm": [
+        78,
+        50
+      ],
+      "quantity": 1,
+      "sides": [
+        "front"
+      ],
+      "color": "#8A5A1C",
+      "mark": "bolt",
+      "faces": [
+        {
+          "n": 1,
+          "value": "−3"
+        },
+        {
+          "n": 2,
+          "value": "0",
+          "icon": "discard"
+        },
+        {
+          "n": 3,
+          "value": "0"
+        },
+        {
+          "n": 4,
+          "value": "0",
+          "icon": "swap"
+        },
+        {
+          "n": 5,
+          "value": "+7"
+        },
+        {
+          "n": 6,
+          "value": "+10",
+          "icon": "star"
+        }
+      ],
+      "review": [
+        "Número de cara 1–6 siempre visible (obligatorio); marcas del manual: carta abajo en la 2, cartas intercambiadas en la 4 y estrella en la 6."
+      ],
+      "family": "table"
+    },
+    {
+      "id": "AY-RAPIDA",
+      "component": "reference",
+      "name": "Ayuda rápida (A5 plegada a A6)",
+      "trimMm": [
+        210,
+        148
+      ],
+      "quantity": 4,
+      "sides": [
+        "front",
+        "back"
+      ],
+      "footer": "KARMANY MONSTA · AYUDA RÁPIDA v0.75",
+      "panels": {
+        "front": [
+          {
+            "title": "Turno y acciones",
+            "sections": [
+              {
+                "head": "Inicio de ronda",
+                "text": "se reactivan los usos por ronda."
+              },
+              {
+                "head": "Dos acciones",
+                "text": "repetibles, salvo Explorar (1 por turno) y Llamar (1 por ronda)."
+              },
+              {
+                "head": "Explorar",
+                "text": "revela y entra en una loseta oculta adyacente; resuelve Al explorar. No activa entrada."
+              },
+              {
+                "head": "Mover",
+                "text": "entra en una revelada adyacente; puede activar entrada. Si está bloqueada, combate."
+              },
+              {
+                "head": "Interactuar",
+                "text": "una opción de Uso posterior de tu loseta (recolectar, fabricar, renovar…)."
+              },
+              {
+                "head": "Combatir",
+                "text": "declara un combate legal."
+              },
+              {
+                "head": "Llamar y vincular",
+                "text": "necesitas dos acciones al declarar: consulta hasta 2 del nivel e intenta el vínculo. Lyra y el vínculo guiado: una acción en total."
+              },
+              {
+                "head": "Mejorar Libro",
+                "text": "paga el siguiente nivel, sin saltar niveles."
+              },
+              {
+                "head": "Entrada",
+                "text": "máximo dos bonificaciones por turno, solo la primera entrada a cada loseta; nunca por huida ni retroceso."
+              },
+              {
+                "head": "Fin de turno",
+                "text": "efectos, objetivos y mano base 5 (modificable por Equipo). La misión se revela durante el turno al cumplirse."
+              }
+            ]
+          },
+          {
+            "title": "Combate y PvP",
+            "sections": [
+              {
+                "head": "Secuencia",
+                "text": "1 declarar · 2 preparar · 3 comprometer Resonancia o pasar · 4 revelar e Instinto (solo PvE y vínculo) · 5 Riesgo autorizado · 6 reacciones de cierre · 7 comparar Poder · 8 consecuencias."
+              },
+              {
+                "head": "Cartas",
+                "text": "una ordinaria y una reacción por combate. Contra Jefes y Legendarios, un Equipo puede permitir dos ordinarias en lugar de ordinaria y reacción; nunca una tercera."
+              },
+              {
+                "head": "Riesgo",
+                "text": "solo con permiso; máximo una repetición o una conversión."
+              },
+              {
+                "head": "Empate",
+                "text": "igualar la Defensa es victoria en PvE y vínculo; en PvP gana quien no inició."
+              },
+              {
+                "head": "PvP",
+                "text": "desde la ronda 2. Una iniciativa por jugador y ronda; una vez por pareja y ronda; quien pierde queda protegido de desafíos esa ronda. Recompensa base 2 PL y ambos roban 1 Resonancia."
+              },
+              {
+                "head": "Huida",
+                "text": "si pierdes al entrar, vuelve a tu origen; si pierdes sin moverte, pasa a una revelada adyacente libre."
+              }
+            ]
+          }
+        ],
+        "back": [
+          {
+            "title": "Afinidades y dados",
+            "table": {
+              "head": [
+                "Elemento",
+                "Ventaja sobre",
+                "Desventaja ante"
+              ],
+              "rows": [
+                [
+                  {
+                    "key": "Ascua",
+                    "label": "Ascua"
+                  },
+                  "Raíz, Eco",
+                  "Mineral, Marea"
+                ],
+                [
+                  {
+                    "key": "Raiz",
+                    "label": "Raíz"
+                  },
+                  "Marea, Mineral",
+                  "Ascua, Vendaval"
+                ],
+                [
+                  {
+                    "key": "Mineral",
+                    "label": "Mineral"
+                  },
+                  "Ascua, Vendaval",
+                  "Raíz, Eco"
+                ],
+                [
+                  {
+                    "key": "Vendaval",
+                    "label": "Vendaval"
+                  },
+                  "Raíz, Marea",
+                  "Mineral, Eco"
+                ],
+                [
+                  {
+                    "key": "Marea",
+                    "label": "Marea"
+                  },
+                  "Ascua, Eco",
+                  "Raíz, Vendaval"
+                ],
+                [
+                  {
+                    "key": "Eco",
+                    "label": "Eco"
+                  },
+                  "Mineral, Vendaval",
+                  "Ascua, Marea"
+                ]
+              ]
+            },
+            "sections": [
+              {
+                "head": "Neutros",
+                "text": "los demás cruces, también el mismo elemento. +1 Poder o +1 Defensa al lado favorecido, sin doble modificador."
+              },
+              {
+                "head": "Instinto (1–6)",
+                "text": "−2, −1, 0, 0, +1, +2 a la Defensa enemiga. Se lanza tras elegir Resonancia; no en PvP."
+              },
+              {
+                "head": "Riesgo 2.0",
+                "text": "1: −3 Poder · 2: descarta 1 Resonancia después del combate · 3: +0 · 4: +0, roba 1 y descarta 1 después · 5: +7 Poder · 6: +10 Poder y, si ganas, +1 PL o +2 comunes."
+              }
+            ]
+          },
+          {
+            "title": "Progresión y cierre",
+            "sections": [
+              {
+                "head": "Libro",
+                "text": "I: activo + 1 reserva. II: activo + 2 reservas (2 MR + 3 EK). III: igual capacidad (2 MR + 2 EK + 2 FA), +2 Poder contra complejas, Jefes y Legendarios, y acceso a Aeterna."
+              },
+              {
+                "head": "Hitos (una vez)",
+                "text": "primer vínculo N2 +1 / N3 +2 PL; primer Equipo avanzado +1 / ancestral +2 PL creado; primer Libro III +3 PL; Corona de Resonancia equipada con Libro III +3 PL."
+              },
+              {
+                "head": "Equipo",
+                "text": "máximo 3 equipados, sin duplicados. Recibir un Equipo no cuenta como crearlo."
+              },
+              {
+                "head": "Aeterna",
+                "text": "Libro III, estar en el Santuario y 1 FA por intento. Victoria: 8 PL."
+              },
+              {
+                "head": "Misión secreta",
+                "text": "al cumplirla, revélala y gana 4 PL + 1 FA."
+              },
+              {
+                "head": "Final",
+                "text": "Carrera 22 PL (compacta) o 25 PL (principal) al cierre de ronda; si no, mayor PL al terminar la última ronda."
+              },
+              {
+                "head": "Desempate",
+                "text": "objetivos públicos, misión, Libro, Karmany vinculados, recursos."
+              },
+              {
+                "head": "Retirados",
+                "text": "Bestias y Equipos vuelven al fondo de su mazo; las Resonancias van al descarte."
+              }
+            ]
+          }
+        ]
+      },
+      "review": [
+        "Formato A5 (210 × 148 mm) plegado a A6 con cuatro paneles (manual físico, decisión 12); el traspaso proponía 100 × 140 mm a doble cara.",
+        "Textos condensados del manual físico (paneles 1–4) y del libro v0.75; «Retirados» sigue la corrección física del propietario, pendiente en el reglamento."
+      ],
+      "family": "table"
     }
   ]
 }

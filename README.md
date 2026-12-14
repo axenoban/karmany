@@ -1,6 +1,6 @@
 # Karmany Monsta: Forja de Resonancia
 
-Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la aplicación web de preprensa que monta las cartas y losetas de la edición **v0.75** para imprimirlas bajo demanda o en fábrica (MakePlayingCards, The Game Crafter, Panda) a **300 DPI con 3 mm de sangrado**.
+Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la aplicación web de preprensa que monta las cartas, losetas y componentes de mesa de la edición **v0.75** para imprimirlos bajo demanda o en fábrica (MakePlayingCards, The Game Crafter, Panda) a **300 DPI con 3 mm de sangrado**.
 
 - **Forja Studio (en línea):** https://axenoban.github.io/karmany/
 - **Print & Play anterior (v0.74):** https://axenoban.github.io/karmany/index-legacy.html
@@ -14,24 +14,64 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `index-legacy.html` | Versión anterior del Print & Play (v0.74), conservada como respaldo. |
 | `img-karmany/` | Ilustraciones de Karmany, Bestias y Jefes, Entrenadores, losetas iniciales y Santuario. |
 | `img-losetas/` | Ilustraciones de losetas de terreno N1, N2 y N3. |
-| `data/v075-canonical.json` | Catálogo completo v0.75: 208 piezas. Es la fuente de datos de Forja Studio. |
-| `data/v075-table-components.json` | Datos de los 7 componentes de mesa (tableros, fichas, dados…). Aún sin plantilla visual. |
-| `data/art-overrides.json` | *Opcional.* Ajustes de encuadre y calibración exportados desde la web. |
+| `data/v075-canonical.json` | Catálogo de cartas y losetas v0.75: 208 piezas en 9 familias. |
+| `data/v075-table-components.json` | Los 7 componentes de mesa: 28 piezas (tableros, standees, fichas, marcadores, dados y ayuda rápida). |
+| `data/art-overrides.json` | *Opcional.* Encuadres y calibración exportados desde la web. |
+| `scripts/validate-canonical.mjs` | Valida el catálogo y los componentes de mesa: esquema, conteos, reversos, medidas y códigos internos. |
+| `scripts/check-embedded-templates.mjs` | Comprueba que las plantillas que muestra la web coinciden con el workflow y los scripts reales. |
 | `scripts/scan-assets.mjs` | Genera `assets-manifest.json` vinculando cada imagen con su código de pieza. |
-| `scripts/validate-canonical.mjs` | Valida el catálogo: esquema por familia, conteos, reversos y códigos internos. |
+| `scripts/build-previews.mjs` | Crea las vistas previas WebP ligeras de las ilustraciones (necesita `sharp`). |
 | `tools/build-canonical.py` | Regenera `data/v075-canonical.json` desde las reglas de `Karmany-monsta`. |
-| `.github/workflows/deploy-forja-studio.yml` | Valida, escanea y publica el sitio en GitHub Pages. |
-| `content/`, `docs/`, `tools/validate-content.mjs` | Material del plan de juego digital descartado. Solo referencia. |
+| `.github/workflows/deploy-forja-studio.yml` | Valida, escanea, genera las vistas previas y publica el sitio en GitHub Pages. |
 
 ## Publicación automática
 
 Cada `push` a `main` ejecuta el workflow **Deploy Forja Studio**:
 
-1. Valida el catálogo con `scripts/validate-canonical.mjs`. Si hay errores, no se publica.
-2. Escanea las ilustraciones con `scripts/scan-assets.mjs` y genera `assets-manifest.json`.
-3. Copia la web, los datos y las carpetas de ilustraciones a `_site/` y la publica en GitHub Pages.
+1. Instala las dependencias con `npm ci` (solo `sharp`).
+2. Valida el catálogo y los componentes de mesa. Si hay errores, no se publica.
+3. Comprueba que las plantillas embebidas en `index.html` coinciden con los ficheros reales.
+4. Escanea las ilustraciones y genera `assets-manifest.json`.
+5. Genera las vistas previas WebP de 900 px en `previews/` (unos 16 MB frente a 284 MB de originales) y las añade al manifiesto.
+6. Copia la web, los datos, las ilustraciones y las vistas previas a `_site/` y la publica en GitHub Pages.
 
-Al abrirse, la web carga el catálogo, el manifiesto de ilustraciones y, si existe, `data/art-overrides.json`. No hace falta subir imágenes a mano.
+Al abrirse, la web carga el catálogo, los componentes de mesa, el manifiesto de ilustraciones y, si existe, `data/art-overrides.json`. En pantalla usa las vistas previas; al exportar, siempre los originales.
+
+## Tipografía
+
+| Uso | Fuente |
+|---|---|
+| Títulos y nombres | Cinzel 600/700 |
+| Reglas y textos de carta | Source Sans 3 (400/600/700) |
+| Losetas hexagonales, cifras y rótulos | Barlow Semi Condensed (500/600/700) |
+| Micro-lore | Spectral cursiva |
+
+Cada texto se mide con la fuente real y se ajusta a su caja: si sobra espacio crece hasta un 30 % (casilla **Crecer hasta llenar el espacio**) y si falta se reduce hasta un mínimo legible. Lo que no cabe ni al mínimo aparece como aviso en la **Auditoría Normativa** y en `avisos.txt` del ZIP.
+
+## Calibración fina (Capa 3)
+
+Cada tipo de componente (familia de cartas, cara y componente de mesa) tiene sus propios bloques: cabecera, reglas, escudo, pie, etc. Por bloque se ajustan la **posición X/Y**, el **tamaño de letra** y el **ancho y alto de la caja**.
+
+- **Todo el tipo** (por defecto): el ajuste se aplica a todas las piezas de ese tipo y esa cara. Nunca afecta a otro tipo: calibrar una loseta no cambia una carta.
+- **Solo esta pieza**: un ajuste propio que se suma al del tipo.
+
+## Marcos externos
+
+En **Capa 2** se puede cargar un marco propio en PNG, JPG o WebP para cualquier familia. La web quita el fondo blanco exterior, recorta los márgenes y perfora la ventana de arte; la ilustración llena exactamente esa ventana. **Aplicar este marco a todo el tipo** lo copia a todas las piezas del mismo tipo. Para encajar los textos en el nuevo marco se usa la calibración del tipo.
+
+## Componentes de mesa
+
+| Componente | Medida de corte | Piezas | Caras |
+|---|---|---|---|
+| Tablero personal de Entrenador | 360 × 270 mm | 1 diseño × 4 | anverso |
+| Tablero central | 480 × 320 mm | 1 | anverso |
+| Standees de Entrenador | 32 × 50 mm | 8 | anverso y reverso reflejado |
+| Fichas de recurso MN, MR, EK, FA | Ø 18, 20 y 22 mm | 7 diseños | anverso y reverso |
+| Marcadores (primer jugador, ronda, Santuario, PvP, PL) | Ø 10 a 35 mm | 8 diseños | según marcador |
+| Hojas de caras de dado (Instinto y Riesgo 2.0) | caras de 22 mm | 2 | anverso |
+| Ayuda rápida A5 plegada a A6 | 210 × 148 mm | 1 diseño × 4 | anverso y reverso |
+
+Las decisiones que conviene confirmar (medidas del manual físico frente al traspaso, recuentos de fichas, textos pendientes en el reglamento) están en el campo `review` de cada pieza y salen en la auditoría de la web.
 
 ## Ilustraciones: convención de nombres
 
@@ -41,8 +81,8 @@ El escáner reconoce la imagen por el **código de pieza al inicio del nombre**,
 - El cero inicial es opcional: `k-1.png` se lee como `K-01`.
 - Formatos: `.png`, `.jpg`, `.jpeg` y `.webp`.
 - Lo que siga al código se ignora (`B-02 picorroca v2.png` → `B-02`).
-- Los marcos PNG personalizados se reconocen por llevar `marco` o `frame` en la ruta.
-- Busca en `img-karmany/`, `img-losetas/` y `assets/`.
+- Las imágenes con `marco` o `frame` en la ruta se listan aparte como marcos.
+- Busca en `img-karmany/` e `img-losetas/`. Los standees usan la ilustración de su Entrenador.
 
 Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa en su registro. También avisa de los archivos sin código reconocible, como `img-karmany/k-200.png`, que hoy se ignora.
 
@@ -51,20 +91,18 @@ Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa 
 La web necesita servirse por HTTP para leer el catálogo y el manifiesto. Abierta como archivo (`file://`), solo muestra las 29 piezas piloto y sin ilustraciones del repo.
 
 ```bash
-node scripts/scan-assets.mjs
+npm ci
+```
+
+```bash
+npm run build
 ```
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Después, abre http://localhost:8000/. `assets-manifest.json` se genera en cada despliegue y está en `.gitignore`.
-
-Para validar el catálogo antes de subir cambios:
-
-```bash
-node scripts/validate-canonical.mjs
-```
+Después, abre http://localhost:8000/. `npm run build` valida los datos, comprueba las plantillas, genera `assets-manifest.json` y las vistas previas; ambos se generan en cada despliegue y están en `.gitignore`.
 
 Para regenerar el catálogo desde las reglas (con una copia de `Karmany-monsta` junto a este repo):
 
@@ -72,21 +110,21 @@ Para regenerar el catálogo desde las reglas (con una copia de `Karmany-monsta` 
 python3 tools/build-canonical.py ../Karmany-monsta/docs/rules_v075 data/v075-canonical.json
 ```
 
-Lo que no sale literal de las reglas queda anotado en el campo `review` de cada pieza. El validador lo lista como aviso.
+Lo que no sale literal de las reglas queda anotado en el campo `review` de cada pieza. El validador lo cuenta como aviso; con `SHOW_REVIEW=1` los lista.
 
 ## Exportación
 
 Desde el **Inspector de Pieza**:
 
-- **PNG 300 DPI** de la pieza completa. Incluye la ilustración y las fuentes, y declara 300 DPI en el archivo.
+- **PNG 300 DPI** de la pieza completa. Incluye la ilustración original y las fuentes, y declara 300 DPI en el archivo.
 - **SVG vectorial** autónomo, con la ilustración y las fuentes dentro.
-- **Capas aisladas** (`ART_ONLY`, `FRAME_ONLY`, `TEXT_ONLY`) y **máscaras técnicas** (`FOIL_BRONZE`, `FOIL_SILVER`, `SPOT_UV`, `DIELINE`).
+- **Capas aisladas** (`ART_ONLY`, `FRAME_ONLY`, `TEXT_ONLY`) y **máscaras técnicas** (`FOIL_BRONZE`, `FOIL_SILVER`, `SPOT_UV`, `DIELINE`) para todas las familias y componentes.
 
 Desde la **Matriz de Lote**:
 
-- **ZIP a 300 DPI** de la familia elegida o de todo el catálogo, con `manifest.csv`. Si algo no se pudo incrustar, el ZIP añade `avisos.txt`.
+- **ZIP a 300 DPI** de la familia elegida (o «Mesa») o de todo el catálogo, con `manifest.csv` (incluye la cantidad por copia del juego). Las piezas sin la cara elegida se omiten. Si algo no se pudo incrustar o algún texto no cabe, el ZIP añade `avisos.txt`.
 
-Tamaño de cada PNG en píxeles, según el perfil de imprenta:
+Tamaño de cada PNG de carta o loseta en píxeles, según el perfil de imprenta:
 
 | Perfil | Carta 63 × 88 mm | Objetivo 88 × 63 mm | Aeterna 70 × 100 mm | Loseta 91 × 79 mm |
 |---|---|---|---|---|
@@ -94,8 +132,12 @@ Tamaño de cada PNG en píxeles, según el perfil de imprenta:
 | TGC | 825 × 1125 | 1125 × 825 | 900 × 1275 | 1114 × 975 |
 | PANDA | 815 × 1110 | 1110 × 815 | 898 × 1252 | 1146 × 1004 |
 
-Los ajustes de encuadre y calibración se guardan con **Exportar art-overrides.json** (pestaña *GitHub Actions & Repo*). Sube ese archivo a `data/art-overrides.json` para que la web publicada los cargue sola.
+Los componentes de mesa se exportan a 300 DPI exactos de su medida con sangrado (por ejemplo, el tablero personal a 4323 × 3260 px y la ayuda rápida a 2551 × 1819 px).
+
+Los encuadres y la calibración (por tipo y por pieza) se guardan con **Exportar art-overrides.json** (pestaña *GitHub Actions & Repo*). Sube ese archivo a `data/art-overrides.json` para que la web publicada los cargue sola.
 
 ## Historial
 
-El prototipo de juego digital en C#/.NET para Steam (`src/`, `tests/`, `Karmany.sln`) se descartó y se eliminó de `main`. Se conserva completo en la rama [`archive/descartado-steam-csharp`](https://github.com/axenoban/karmany/tree/archive/descartado-steam-csharp).
+- El prototipo de juego digital en C#/.NET para Steam (`src/`, `tests/`, `Karmany.sln`) se descartó y se eliminó de `main`. Se conserva completo en la rama [`archive/descartado-steam-csharp`](https://github.com/axenoban/karmany/tree/archive/descartado-steam-csharp).
+- El material de ese plan digital (`content/`, `docs/`, `tools/validate-content.mjs`) se eliminó de `main`; sigue en esa misma rama de archivo.
+- El primer Print & Play de componentes (rama `claude/zen-hawking-mh145g`) se conserva en [`archive/zen-hawking-print-and-play`](https://github.com/axenoban/karmany/tree/archive/zen-hawking-print-and-play).
