@@ -1436,7 +1436,7 @@
     // monocromo: se pinta con el color de su elemento, o con el de la máscara de acabado,
     // así que vale igual para composición, foil, UV y exportación. Sin paquete, o con el
     // interruptor de la Capa 4 apagado, se dibujan los iconos nativos.
-    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, recurso: {} };
+    const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, ventana: {}, recurso: {} };
     const SAFE_RASTER = /^(?!.*\.\.)[\w\-/.]+\.(png|webp|jpe?g)$/i;
     const SAFE_PATH = /^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/;
     async function loadIconPack() {
@@ -1456,8 +1456,10 @@
             ICON_PACK.recurso[i.clave] = { url, w: bmp.width, h: bmp.height, desc: i.descripcion || '' };
             bmp.close();
           });
+        // Sellos monocromos (SVG): elementos y ventanas de Resonancia.
+        const SELLO_SLOTS = { elemento: ELEMENTS, ventana: RES_WINDOW };
         await Promise.all([...recursos, ...(pack.iconos || [])
-          .filter((i) => i.ranura === 'elemento' && ELEMENTS[i.clave] && /\.svg$/i.test(i.sello || ''))
+          .filter((i) => SELLO_SLOTS[i.ranura]?.[i.clave] && /\.svg$/i.test(i.sello || ''))
           .map(async (i) => {
             const r = await fetch(ICON_PACK.base + i.sello);
             if (!r.ok) return;
@@ -1470,7 +1472,7 @@
             // Caja del archivo → caja de 24 × 24 del glifo, centrada y sin deformar.
             const k = 24 / Math.max(vw, vh);
             const fit = `translate(${f2((24 - vw * k) / 2 - vx * k)},${f2((24 - vh * k) / 2 - vy * k)}) scale(${k.toFixed(5)})`;
-            ICON_PACK.elemento[i.clave] = { fit, paths, desc: i.descripcion || '' };
+            ICON_PACK[i.ranura][i.clave] = { fit, paths, desc: i.descripcion || '' };
           })]);
       } catch (e) {
         console.warn('Paquete de iconos no disponible', e);
@@ -1486,20 +1488,24 @@
       return `<image href="${em.url}" x="${f2(cx - size / 2)}" y="${f2(cy - size / 2)}" width="${f2(size)}" height="${f2(size)}" preserveAspectRatio="xMidYMid meet"/>`;
     }
     function updateIconPackUi() {
-      const ne = Object.keys(ICON_PACK.elemento).length, nr = Object.keys(ICON_PACK.recurso).length;
+      const n = (slot) => Object.keys(ICON_PACK[slot]).length;
+      const ne = n('elemento'), nv = n('ventana'), nr = n('recurso');
       const el = document.getElementById('icon-pack-status');
       if (!el) return;
-      el.textContent = ne || nr
-        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos y ${nr} de 4 recursos. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
+      el.textContent = ne || nv || nr
+        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos, ${nv} de 3 ventanas de Resonancia y ${nr} de 4 recursos. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
         : 'Sin paquete de iconos: se dibujan los iconos nativos.';
+    }
+
+    // Sello del paquete en la caja (x, y, sizeMm × sizeMm), pintado de un solo color.
+    function packGlyph(icon, x, y, sizeMm, fill) {
+      return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sizeMm / 24).toFixed(4)})"><g transform="${icon.fit}">${icon.paths.map((q) => `<path d="${q.d}" fill="${fill}" fill-rule="${q.rule}"/>`).join('')}</g></g>`;
     }
 
     function renderElementGlyph(elKey, x, y, sizeMm, colorOverride) {
       const fill = colorOverride || ELEMENTS[elKey].hex;
       const icon = packIcon('elemento', elKey);
-      if (icon) {
-        return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sizeMm / 24).toFixed(4)})"><g transform="${icon.fit}">${icon.paths.map((q) => `<path d="${q.d}" fill="${fill}" fill-rule="${q.rule}"/>`).join('')}</g></g>`;
-      }
+      if (icon) return packGlyph(icon, x, y, sizeMm, fill);
       const paths = {
         Raiz:     `<path d="M12 2 C7.5 7 7.5 12 12 15.2 C16.5 12 16.5 7 12 2 Z M12 14.5 L12 22 M12 17.2 L7 21.2 M12 17.2 L17 21.2" stroke="${fill}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
         Marea:    `<path d="M3 15.2 C7 7 15 6 19.2 10 C15.2 10.2 13 13 15.2 16 C17 18.2 20 17.2 21 15.2 C19 20.2 12 22.2 6 19.2 Z" fill="${fill}"/>`,
@@ -2049,6 +2055,7 @@
       const lv = opts.layerVis;
       const W = 69, H = 94;
       const win = RES_WINDOW[piece.window];
+      const winIcon = packIcon('ventana', piece.window);
       if (opts.side === 'back') {
         return cardBack(piece, opts, {
           stroke: PALETTE.satinBronze, title: 'RESONANCIA',
@@ -2061,7 +2068,8 @@
       const efFit = fitBlock(piece.effect, { x: 8.2, y: 62.2, w: 52.6, h: 22.8 }, { ts: TS.body, base: 2.45, min: 1.5, lh: 1.2, boldPrefix: true, scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
       const anchor = (cx) => blkAt({ dx: 0, dy: 0, s: kP.s }, cx, 12.6, `<rect x="${f2(cx - 5.1)}" y="6.5" width="10.2" height="12.2" rx="1.5" fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(win.color, 'uv')}" stroke-width="0.65"/>
         ${textLine(cx, 12.1, `+${piece.printedPower}`, TS.condBold, { base: 4.8, maxW: 9, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
-        <g transform="translate(${f2(cx - 2.1)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="2.4" stroke-linecap="round"/></g>`);
+        ${winIcon ? packGlyph(winIcon, cx - 2.4, 13.0, 4.8, P.c(win.color, 'uv'))
+          : `<g transform="translate(${f2(cx - 2.1)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="2.4" stroke-linecap="round"/></g>`}`);
       return `${svgOpen(W, H)}
         <defs><clipPath id="${uid}_ra">${artClipRect(AB, full ? 0 : 1.2)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
