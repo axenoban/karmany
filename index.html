@@ -1527,7 +1527,7 @@
     // interruptor de la Capa 4 apagado, se dibujan los iconos nativos.
     const ICON_PACK = { base: './img-karmany/iconos/', elemento: {}, ventana: {}, recurso: {}, marcador: {} };
     // Claves de los marcadores de mesa con emblema ilustrado (el campo `emblem` de cada cara).
-    const MARKER_EMBLEMS = { star: 'primer jugador', hex: 'ronda', sanctuary: 'Santuario', broken: 'Santuario desactivado', shield: 'protección PvP' };
+    const MARKER_EMBLEMS = { star: 'primer jugador', hex: 'ronda', sanctuary: 'Santuario', broken: 'Santuario desactivado', shield: 'protección PvP', circle: 'PL rojo', triangle: 'PL azul', square: 'PL verde', rhombus: 'PL violeta' };
     const SAFE_RASTER = /^(?!.*\.\.)[\w\-/.]+\.(png|webp|jpe?g)$/i;
     const SAFE_PATH = /^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/;
     async function loadIconPack() {
@@ -1603,7 +1603,7 @@
       const el = document.getElementById('icon-pack-status');
       if (!el) return;
       el.textContent = ne || nv || nr || nm
-        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos, ${nv} de 3 ventanas de Resonancia, ${nr} de 4 recursos y ${nm} de 5 marcadores. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
+        ? `Cargados desde img-karmany/iconos/: ${ne} de 6 elementos, ${nv} de 3 ventanas de Resonancia, ${nr} de 4 recursos y ${nm} de 9 marcadores. Cada icono se aplica a todas las piezas de su ranura; desmarca para ver los nativos.`
         : 'Sin paquete de iconos: se dibujan los iconos nativos.';
     }
 
@@ -2644,7 +2644,11 @@
       const kI = K('icon'), kT = K('title'), kX = K('text');
       // ey: centro del emblema · s: lado · ty: base del título · tb: cuerpo del título (× D)
       // xy / yb: arriba y abajo de la caja de texto. Por debajo de 24 mm, emblema más contenido.
-      const L = !face.text ? { ey: -0.2, s: 1.12, ty: 0.64, tb: 0.14 }
+      // Marcadores de PL (sin título ni texto): la gema sobre el color del jugador, con el tamaño
+      // de cada silueta ajustado para que quepa en el círculo de corte con 0,5 mm de margen.
+      const PL_FIT = { circle: { ey: 0, s: 1.48 }, triangle: { ey: -0.1, s: 1.44 }, square: { ey: 0, s: 1.2 }, rhombus: { ey: 0, s: 1.64 } };
+      const L = !face.text && !face.title ? (PL_FIT[face.emblem] || { ey: 0, s: 1.4 })
+        : !face.text ? { ey: -0.2, s: 1.12, ty: 0.64, tb: 0.14 }
         : D >= 24 ? { ey: -0.44, s: 0.76, ty: 0.15, tb: 0.085, xy: 0.24, yb: 0.8 }
           : { ey: -0.5, s: 0.62, ty: 0.03, tb: 0.08, xy: 0.11, yb: 0.8 };
       const ey = c + L.ey * R;
@@ -2670,8 +2674,8 @@
       const W = D + 6, c = W / 2, R = D / 2;
       const ring = face.color || piece.color || PALETTE.satinBronze;
       const small = D < 14;
-      // Capa 4: emblema ilustrado del paquete (no en los marcadores de PL, que van con sello).
-      const em = small ? null : packIcon('marcador', face.emblem);
+      // Capa 4: emblema ilustrado del paquete (en los de PL, la gema tallada).
+      const em = packIcon('marcador', face.emblem);
       let content = '';
       if (em) content = markerWithEmblem(piece, face, side, { P, lv, K, D, c, R, em });
       else if (lv.text || lv.frame) {
