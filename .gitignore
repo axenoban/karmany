@@ -48,3 +48,7 @@ desktop.ini
 
 # Logs
 *.log
+
+# Forja Studio: generado en CI
+assets-manifest.json
+_site/
