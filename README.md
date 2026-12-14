@@ -13,7 +13,7 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `index.html` | Forja Studio v2 (Códice de Vael). Un solo archivo, sin compilación. |
 | `index-legacy.html` | Versión anterior del Print & Play (v0.74), conservada como respaldo. |
 | `img-karmany/` | Ilustraciones de Karmany, Bestias y Jefes, Entrenadores, losetas iniciales y Santuario. |
-| `img-karmany/iconos/` | Paquete de iconos (Capa 4): `iconos.json`, los sellos SVG de elemento y los emblemas PNG de recurso que Forja Studio aplica en lugar de los iconos nativos. |
+| `img-karmany/iconos/` | Paquete de iconos (Capa 4): `iconos.json`, los sellos SVG de elemento y de ventana y los emblemas PNG de recurso que Forja Studio aplica en lugar de los iconos nativos. |
 | `img-losetas/` | Ilustraciones de losetas de terreno N1, N2 y N3. |
 | `data/v075-canonical.json` | Catálogo de cartas y losetas v0.75: 208 piezas en 9 familias. |
 | `data/v075-table-components.json` | Los 7 componentes de mesa: 28 piezas (tableros, standees, fichas, marcadores, dados y ayuda rápida). |
@@ -126,9 +126,10 @@ Forja Studio lee `img-karmany/iconos/iconos.json` al abrir y sustituye cada icon
 | Ranura | Iconos | Versión | Dónde aparece |
 |---|---|---|---|
 | Elemento | Raíz, Marea, Ascua, Mineral, Vendaval y Eco | Sello SVG (`sello/`) | Círculo elemental y franja de nivel de los Karmany, cabecera de Bestias, Jefes y Aeterna y reverso de la Ayuda rápida |
+| Ventana de Resonancia | Ordinaria, Reacción y Utilidad | Sello SVG (`sello/`) | Las dos esquinas de Poder de las 41 Resonancias, a 4,8 mm |
 | Recurso | MN, MR, EK y FA | Emblema PNG (`emblema/`) | Fichas de recurso, recursos del tablero personal y reserva del tablero central |
 
-- **Sellos:** un solo color (`viewBox` 0 0 24 24, un trazado `evenodd`). Forja Studio los pinta con el color del elemento, o en negro y blanco en las máscaras de foil y Spot UV. Los PNG de 1024 px que los acompañan son solo de referencia.
+- **Sellos:** un solo color (`viewBox` 0 0 24 24, un trazado `evenodd`). Forja Studio los pinta con el color de su elemento o ventana, o en negro y blanco en las máscaras de foil y Spot UV (las ventanas llevan Spot UV, como el icono nativo). Los PNG de 1024 px que los acompañan son solo de referencia.
 - **Emblemas:** ilustraciones a color sin fondo (PNG 768 × 768 con alfa). La exportación los incrusta como el resto del arte. En las máscaras de foil y Spot UV no se imprimen. En las fichas, el emblema ocupa el centro y la cifra va en un medallón que lo solapa por abajo. El bloque de calibración **Emblema (Capa 4)** de las fichas ajusta su posición y tamaño.
 - Los costes de los Equipos siguen con el icono nativo hasta que haya sellos de recurso.
 - Si falta `iconos.json`, si un archivo no se puede leer o si un trazado contiene algo que no sea geometría, ese icono vuelve al nativo.
