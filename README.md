@@ -22,6 +22,7 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `scripts/scan-assets.mjs` | Genera `assets-manifest.json` vinculando cada imagen con su código de pieza. |
 | `scripts/build-previews.mjs` | Crea las vistas previas WebP ligeras de las ilustraciones (necesita `sharp`). |
 | `tools/build-canonical.py` | Regenera `data/v075-canonical.json` desde las reglas de `Karmany-monsta`. |
+| `docs/compendio_ilustracion.md` | Compendio de ilustración: datos de juego y descripción visual de cada pieza, más la plantilla de encargo para rediseñar el arte con IA. |
 | `.github/workflows/deploy-forja-studio.yml` | Valida, escanea, genera las vistas previas y publica el sitio en GitHub Pages. |
 
 ## Publicación automática
@@ -111,7 +112,9 @@ El escáner reconoce la imagen por el **código de pieza al inicio del nombre**,
 - Las imágenes con `marco` o `frame` en la ruta se listan aparte como marcos.
 - Busca en `img-karmany/` e `img-losetas/`. Los standees usan la ilustración de su Entrenador.
 
-Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa en su registro. También avisa de los archivos sin código reconocible, como `img-karmany/k-200.png`, que hoy se ignora.
+Si dos archivos tienen el mismo código, gana el último y el workflow lo avisa en su registro. También avisa de los archivos sin código reconocible, que se ignoran.
+
+Para redibujar o encargar ilustraciones, usa `docs/compendio_ilustracion.md`: describe la esencia de cada pieza que hay que conservar y señala las incidencias del arte actual.
 
 ## Trabajar en local
 
