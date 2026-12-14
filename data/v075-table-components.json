@@ -1,0 +1,87 @@
+{
+  "version": "0.75",
+  "source": "Documento de traspaso técnico (HANDOFF Forja Studio), Prioridad 4. Pendiente: plantillas SVG y exportación 300 DPI en Forja Studio.",
+  "components": [
+    {
+      "id": "board-trainer",
+      "name": "Tablero Personal de Entrenador",
+      "quantity": 4,
+      "sizeMm": [240, 170],
+      "zones": [
+        "Hueco de Entrenador",
+        "Hueco de Misión secreta",
+        "Libro de Legado I / II / III con costes: Libro II 2 MR + 3 EK; Libro III 2 MR + 2 EK + 2 FA",
+        "Karmany: 1 Activo + 2 Reservas",
+        "3 espacios de Equipo",
+        "Zona de recursos MN / MR / EK / FA",
+        "Track de 5 Hitos (9 PL) + Corona (+3 PL)",
+        "Casillas de usos por ronda/partida: Exploración, Llamado, Guiado, PvP, Activa, FA de Santuario Quebrado, FA de Forja Antigua, Sintonizar",
+        "Contador privado mínimo de misión (Cartografía Viva, hasta 7)"
+      ],
+      "forbidden": ["Casillas de agotamiento (eliminado en AG-01)", "Historial de las 41 losetas"]
+    },
+    {
+      "id": "board-central",
+      "name": "Tablero Central",
+      "quantity": 1,
+      "sizeMm": [420, 297],
+      "sizeAltMm": [480, 320],
+      "zones": [
+        "Mercado de Equipos: 3 pilas (Básico, Avanzado, Ancestral) + 3 espacios visibles + descartes",
+        "Mazos",
+        "4 espacios de Objetivos públicos (E / D / C / A)",
+        "Track de PL 0–30, marcando las metas 22 y 25",
+        "Track de Ronda 1–9, marcando R1 Sin PvP y R6 Destello Final",
+        "Altar de Aeterna (70 × 100 mm)"
+      ]
+    },
+    {
+      "id": "standee-trainer",
+      "name": "Personajes / Standees de Entrenador",
+      "quantity": 8,
+      "sizeMm": [32, 50],
+      "items": ["Alderion", "Lyra", "Dorian", "Nara", "Maelis", "Kael", "Saira", "Oryn"],
+      "notes": "1 standee por Entrenador con arte 2D anime. Falta el arte de los standees."
+    },
+    {
+      "id": "tokens-resources",
+      "name": "Tokens de Recursos",
+      "sizeMm": [18, 22],
+      "items": [
+        { "code": "MN", "shape": "círculo", "color": "verde" },
+        { "code": "MR", "shape": "hexágono", "color": "ámbar" },
+        { "code": "EK", "shape": "rombo", "color": "amatista" },
+        { "code": "FA", "shape": "octágono", "color": "bronce / oro" }
+      ],
+      "notes": "Doble codificación color + forma. Cantidad por recurso pendiente: no figura en el traspaso."
+    },
+    {
+      "id": "markers-table",
+      "name": "Marcadores de Control de Mesa",
+      "items": [
+        { "name": "Primer Jugador", "sizeMm": 35, "quantity": 1 },
+        { "name": "Marcador de Ronda", "quantity": 1 },
+        { "name": "Ficha reversible de Santuario", "faces": ["Sintonía +1 FA", "Desactivado"], "quantity": 1 },
+        { "name": "Ficha de protección PvP tras derrota", "quantity": 4 }
+      ]
+    },
+    {
+      "id": "dice-custom",
+      "name": "Dados D6 Personalizados",
+      "quantity": 2,
+      "sizeMm": [16, 18],
+      "items": [
+        { "name": "Dado de Instinto", "faces": ["-2", "-1", "0", "0", "+1", "+2"] },
+        { "name": "Dado de Riesgo 2.0", "faces": ["1", "2", "3", "4", "5", "6"], "notes": "Conservar obligatoriamente los números 1–6 visibles." }
+      ]
+    },
+    {
+      "id": "reference-card",
+      "name": "Cartillas de Ayuda Rápida",
+      "quantity": 4,
+      "sizeMm": [100, 140],
+      "doubleSided": true,
+      "sections": ["Estructura de turno", "Secuencia de combate §7.1", "Matriz elemental EL-02", "Tabla de Riesgo 2.0", "Reglas de PvP y huida"]
+    }
+  ]
+}

@@ -1,0 +1,2649 @@
+{
+  "version": "0.75",
+  "editorialRevision": 13,
+  "generatedAt": "2026-12-14",
+  "sources": [
+    "axenoban/Karmany-monsta docs/rules_v075: editorial_card_text_v075.md, elemental_catalog_53.md, equipment_catalog_37.md, libro_de_reglas_v075.md §13 y §16.12"
+  ],
+  "counts": {
+    "beast": 24,
+    "karmany": 28,
+    "aeterna": 1,
+    "trainer": 8,
+    "equipment": 37,
+    "resonance": 41,
+    "objective": 12,
+    "mission": 16,
+    "terrain": 41,
+    "total": 208
+  },
+  "pieces": [
+    {
+      "id": "B-01",
+      "family": "beast",
+      "name": "Garravol",
+      "tier": "Basica",
+      "element": "Vendaval",
+      "defenseBase": 8,
+      "ability": "Reflejos de caza: Obtiene +1 Defensa si el Karmany juega alguna Resonancia ordinaria de +5 impreso o superior.",
+      "victory": "1 PL + 2 MN",
+      "defeat": "Descarta 2 recursos básicos a elección",
+      "backGroupId": "beast-basic"
+    },
+    {
+      "id": "B-02",
+      "family": "beast",
+      "name": "Picorroca",
+      "tier": "Basica",
+      "element": "Mineral",
+      "defenseBase": 8,
+      "ability": "Fisura expuesta: Si el Karmany lanza Riesgo, el Karmany obtiene +2 Poder.",
+      "victory": "1 PL + 2 MR",
+      "defeat": "Retrocede 1 loseta",
+      "backGroupId": "beast-basic",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-03",
+      "family": "beast",
+      "name": "Raicillo Feral",
+      "tier": "Basica",
+      "element": "Raiz",
+      "defenseBase": 9,
+      "ability": "Raíces resistentes: Anula la ventaja elemental del Karmany contra Raicillo Feral.",
+      "victory": "1 PL + 2 MN",
+      "defeat": "Pierde 2 MN si tiene; si no, 2 comunes a elección",
+      "backGroupId": "beast-basic",
+      "review": [
+        "Texto ajustado para quitar referencias internas: «; si no, 2 comunes a elección según texto de carta» → «; si no, 2 comunes a elección»."
+      ]
+    },
+    {
+      "id": "B-04",
+      "family": "beast",
+      "name": "Murciélago Bruma",
+      "tier": "Basica",
+      "element": "Marea",
+      "defenseBase": 8,
+      "ability": "Sigilo de niebla: Pierde 1 Defensa si el Karmany pasa en el compromiso ordinario.",
+      "victory": "1 PL + roba 3 Resonancias y descarta 1",
+      "defeat": "Descarta 1 Resonancia",
+      "backGroupId": "beast-basic"
+    },
+    {
+      "id": "B-05",
+      "family": "beast",
+      "name": "Cuernillo Verde",
+      "tier": "Basica",
+      "element": "Raiz",
+      "defenseBase": 9,
+      "ability": "Embestida contenida: Si el Karmany juega alguna Resonancia ordinaria de categoría impresa Defensa, pierde 1 Defensa. No se puede evitar este encuentro con cartas de movimiento.",
+      "victory": "1 PL + 2 MN o 2 EK",
+      "defeat": "Descarta 2 comunes a elección",
+      "backGroupId": "beast-basic"
+    },
+    {
+      "id": "B-06",
+      "family": "beast",
+      "name": "Limo de Runa",
+      "tier": "Basica",
+      "element": "Eco",
+      "defenseBase": 9,
+      "ability": "Amortiguación rúnica: Obtiene +1 Defensa si el Karmany juega alguna Resonancia ordinaria de +0 impreso.",
+      "victory": "1 PL + 2 EK",
+      "defeat": "Retrocede 1 loseta",
+      "backGroupId": "beast-basic",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-07",
+      "family": "beast",
+      "name": "Terranuk",
+      "tier": "Media",
+      "element": "Mineral",
+      "defenseBase": 12,
+      "ability": "Coraza de roca: Si alguna Resonancia ordinaria aporta Poder positivo, obtiene +2 Defensa.",
+      "victory": "2 PL + 2 MR + 1 MN",
+      "defeat": "Pierde 2 comunes a elección y retrocede 1 loseta",
+      "backGroupId": "beast-medium",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-08",
+      "family": "beast",
+      "name": "Brumacerno",
+      "tier": "Media",
+      "element": "Marea",
+      "defenseBase": 14,
+      "ability": "Niebla densa: Obtiene +2 Defensa si el Karmany juega alguna Resonancia ordinaria de +0 impreso.",
+      "victory": "2 PL + 2 EK",
+      "defeat": "Retrocede 1 loseta y descarta 1 Resonancia",
+      "backGroupId": "beast-medium",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-09",
+      "family": "beast",
+      "name": "Garraespina",
+      "tier": "Media",
+      "element": "Raiz",
+      "defenseBase": 12,
+      "ability": "Acecho de espinas: Obtiene +2 Defensa si, tras el compromiso ordinario o pase y antes de Instinto, el jugador no tiene Resonancias en mano.",
+      "victory": "2 PL + 2 MN + roba 3 Resonancias y descarta 1",
+      "defeat": "Pierde 3 comunes a elección",
+      "backGroupId": "beast-medium"
+    },
+    {
+      "id": "B-10",
+      "family": "beast",
+      "name": "Vigía de Atalaya",
+      "tier": "Media",
+      "element": "Vendaval",
+      "defenseBase": 14,
+      "ability": "Ataque desde lo alto: Obtiene +2 Defensa si el combate ocurre al entrar en su loseta.",
+      "victory": "2 PL + mira 1 loseta oculta adyacente",
+      "defeat": "Retrocede 1 loseta",
+      "backGroupId": "beast-medium",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-11",
+      "family": "beast",
+      "name": "Escarabajo Rúnico",
+      "tier": "Media",
+      "element": "Mineral",
+      "defenseBase": 12,
+      "ability": "Caparazón rúnico: Obtiene +2 Defensa si los Equipos del jugador aportan Poder directo positivo (no mejoras de Resonancia).",
+      "victory": "2 PL + 2 MR",
+      "defeat": "Pierde 2 MR si tiene; si no, 2 comunes a elección",
+      "backGroupId": "beast-medium",
+      "review": [
+        "Texto ajustado para quitar referencias internas: «; si no, 2 comunes según regla vigente» → «; si no, 2 comunes a elección»."
+      ]
+    },
+    {
+      "id": "B-12",
+      "family": "beast",
+      "name": "Aullador de Bruma",
+      "tier": "Media",
+      "element": "Eco",
+      "defenseBase": 14,
+      "ability": "Aullido disonante: Obtiene +1 Defensa si el Karmany lanza Riesgo.",
+      "victory": "2 PL + 2 EK",
+      "defeat": "Descarta 1 carta de mano",
+      "backGroupId": "beast-medium"
+    },
+    {
+      "id": "B-13",
+      "family": "beast",
+      "name": "Raptor de Ruinas",
+      "tier": "Media",
+      "element": "Ascua",
+      "defenseBase": 14,
+      "ability": "Hostigamiento: Al comenzar el combate, el jugador pierde 1 recurso común a elección, si tiene.",
+      "victory": "2 PL + puedes renovar el espacio avanzado del mercado",
+      "defeat": "Pierde 2 comunes y retrocede",
+      "backGroupId": "beast-medium",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-14",
+      "family": "beast",
+      "name": "Feraluz",
+      "tier": "Media",
+      "element": "Eco",
+      "defenseBase": 12,
+      "ability": "Hambre de resonancia: Obtiene +2 Defensa si el Karmany pasa en el compromiso ordinario.",
+      "victory": "2 PL + roba 3 Resonancias y descarta 1",
+      "defeat": "Descarta 1 Resonancia si tiene",
+      "backGroupId": "beast-medium"
+    },
+    {
+      "id": "B-15",
+      "family": "beast",
+      "name": "Vermis de Cristal",
+      "tier": "Compleja",
+      "element": "Mineral",
+      "defenseBase": 18,
+      "ability": "Blindaje cristalino: Obtiene +2 Defensa si el Karmany no tiene ventaja elemental contra Vermis.",
+      "victory": "3 PL + 1 FA",
+      "defeat": "Descarta 2 comunes a elección y 1 carta de mano",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-16",
+      "family": "beast",
+      "name": "Colmillo de Ceniza",
+      "tier": "Compleja",
+      "element": "Ascua",
+      "defenseBase": 16,
+      "ability": "Ceniza abrasadora: Si el Karmany obtiene 1 en Riesgo, el jugador descarta 1 Resonancia adicional al finalizar el combate, gane o pierda.",
+      "victory": "3 PL + 2 MR + 2 EK",
+      "defeat": "Descarta 3 comunes a elección",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-17",
+      "family": "beast",
+      "name": "Guardián del Umbral",
+      "tier": "Compleja",
+      "element": "Eco",
+      "defenseBase": 20,
+      "ability": "Sello del umbral: Anula las bonificaciones de Poder de entrada de losetas; no otros bonos por explorar o mover.",
+      "victory": "3 PL + 1 FA",
+      "defeat": "Retrocede 1 loseta y descarta 1 Resonancia",
+      "backGroupId": "beast-complex",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-18",
+      "family": "beast",
+      "name": "Cervix de Obsidiana",
+      "tier": "Compleja",
+      "element": "Ascua",
+      "defenseBase": 18,
+      "ability": "Golpe de obsidiana: Al derrotar al Karmany, este pierde 1 común adicional (ya incluido en la penalización).",
+      "victory": "3 PL + roba hasta 2 Equipos avanzados y conserva 1 o déjalo en mercado avanzado; otra al fondo",
+      "defeat": "Pierde 2 MR y 1 común adicional a elección; huida obligatoria",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-19",
+      "family": "beast",
+      "name": "Brumagor",
+      "tier": "Compleja",
+      "element": "Marea",
+      "defenseBase": 16,
+      "ability": "Presión de bruma: Obtiene +2 Defensa si el Karmany juega alguna Resonancia ordinaria de +3 impreso o superior.",
+      "victory": "3 PL + 2 EK + roba 3 Resonancias y descarta 1; conserva +1 PL si gana usando carta ordinaria de +3 o mayor impreso",
+      "defeat": "Descarta 2 Resonancias",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-20",
+      "family": "beast",
+      "name": "Raíz Devora",
+      "tier": "Compleja",
+      "element": "Raiz",
+      "defenseBase": 18,
+      "ability": "Raíces opresoras: Obtiene +2 Defensa si la habilidad propia del Karmany le concede Poder positivo.",
+      "victory": "3 PL + 2 MN + 1 FA",
+      "defeat": "Pierde 2 comunes a elección",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-21",
+      "family": "beast",
+      "name": "Centinela Rúnico",
+      "tier": "Compleja",
+      "element": "Eco",
+      "defenseBase": 20,
+      "ability": "Interferencia rúnica: Obtiene +2 Defensa si el jugador tiene al menos 2 Equipos equipados al declarar.",
+      "victory": "3 PL + 2 MR + roba 1 Resonancia",
+      "defeat": "Descarta 1 Equipo equipado a elección; si no tiene, descarta 1 común a elección",
+      "backGroupId": "beast-complex"
+    },
+    {
+      "id": "B-22",
+      "family": "beast",
+      "name": "Custodio del Santuario",
+      "tier": "Jefe",
+      "element": "Mineral",
+      "defenseBase": 22,
+      "ability": "Barrera ancestral: Obtiene +2 Defensa si el jugador tiene menos de 2 Equipos equipados al declarar.",
+      "victory": "5 PL + 1 FA",
+      "defeat": "Descarta 3 recursos básicos a elección y retrocede 1 loseta",
+      "backGroupId": "beast-boss",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-23",
+      "family": "beast",
+      "name": "Drakmaw",
+      "tier": "Jefe",
+      "element": "Ascua",
+      "defenseBase": 24,
+      "ability": "Rugido intimidante: No se puede repetir ni modificar el resultado de Riesgo durante este combate.",
+      "victory": "6 PL + 2 FA + roba hasta 2 Equipos avanzados y conserva 1; otra al fondo",
+      "defeat": "Pierde 2 recursos básicos, 1 Resonancia y retrocede 1 loseta",
+      "backGroupId": "beast-boss",
+      "review": [
+        "La derrota dice «retrocede»: según 10A/10C se resuelve como huida obligatoria; confirmar el texto impreso."
+      ]
+    },
+    {
+      "id": "B-24",
+      "family": "beast",
+      "name": "Eco de Aeterna",
+      "tier": "Jefe",
+      "element": "Eco",
+      "defenseBase": 23,
+      "ability": "Memoria distorsionada: Al comenzar el combate, antes del compromiso ordinario, el jugador descarta 1 Resonancia de su mano, si tiene.",
+      "victory": "5 PL + roba 2 Resonancias y conserva 1",
+      "defeat": "Descarta 1 Resonancia y pierde 2 EK",
+      "backGroupId": "beast-boss"
+    },
+    {
+      "id": "K-01",
+      "family": "karmany",
+      "name": "Terrakor",
+      "level": "Inicial",
+      "element": "Raiz",
+      "power": 6,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Una vez por ronda, puedes obtener +2 Poder contra Bestias, Jefes o Legendarios, o +1 en PvP o vínculo por combate.",
+      "passive": null,
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-02",
+      "family": "karmany",
+      "name": "Aquaris",
+      "level": "Inicial",
+      "element": "Marea",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Al perder contra Bestia, Jefe, Legendario o jugador, elige robar 1 Resonancia o evitar hasta 2 recursos comunes de la derrota.",
+      "passive": null,
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-03",
+      "family": "karmany",
+      "name": "Pyrox",
+      "level": "Inicial",
+      "element": "Ascua",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Puedes lanzar Riesgo en cualquier combate.",
+      "passive": null,
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-04",
+      "family": "karmany",
+      "name": "Lumirra",
+      "level": "Inicial",
+      "element": "Eco",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Una vez por combate, antes del compromiso ordinario, puedes descartar 1 Resonancia para robar 2 y conservar 1.",
+      "passive": null,
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-05",
+      "family": "karmany",
+      "name": "Floravia",
+      "level": "N1",
+      "element": "Raiz",
+      "power": 5,
+      "linkDefense": 8,
+      "acquisitionText": "2 MN + 1 EK o combate",
+      "ability": "Vitalidad de raíces: Una vez por ronda, antes del compromiso, puedes pagar 1 MN para obtener +2 Poder en ese combate.",
+      "passive": "Obtén +2 MN en tu primera recolección de MN de cada ronda.",
+      "backGroupId": "karmany-n1"
+    },
+    {
+      "id": "K-06",
+      "family": "karmany",
+      "name": "Brisu",
+      "level": "N1",
+      "element": "Vendaval",
+      "power": 5,
+      "linkDefense": 8,
+      "acquisitionText": "2 EK o combate",
+      "ability": "Reflejo veloz: Una vez por ronda, tras revelar las ordinarias en PvP o resolver Instinto en PvE/vínculo, y antes de Riesgo, puedes descartar 1 Resonancia de tu mano para obtener +2 Poder.",
+      "passive": "Después de explorar N1, mira 1 loseta oculta adyacente.",
+      "backGroupId": "karmany-n1"
+    },
+    {
+      "id": "K-07",
+      "family": "karmany",
+      "name": "Rocerno",
+      "level": "N1",
+      "element": "Mineral",
+      "power": 6,
+      "linkDefense": 9,
+      "acquisitionText": "2 MR + 1 MN o combate",
+      "ability": "Coraza pétrea: Una vez por ronda, al perder contra Bestia, Jefe o Legendario, evita hasta 2 recursos comunes de la derrota y roba 1 Resonancia.",
+      "passive": null,
+      "backGroupId": "karmany-n1"
+    },
+    {
+      "id": "K-08",
+      "family": "karmany",
+      "name": "Mistolin",
+      "level": "N1",
+      "element": "Marea",
+      "power": 6,
+      "linkDefense": 9,
+      "acquisitionText": "Solo 2 EK",
+      "ability": "Velo de niebla: Una vez por ronda, si pierdes un combate en el que jugaste una Resonancia ordinaria, roba 1 Resonancia.",
+      "passive": "Una vez por ronda, al robar Resonancias, roba 1 adicional y descarta 1.",
+      "backGroupId": "karmany-n1",
+      "review": [
+        "Defensa de vínculo «impresa»: este Karmany solo se vincula pagando."
+      ]
+    },
+    {
+      "id": "K-09",
+      "family": "karmany",
+      "name": "Verdan",
+      "level": "N1",
+      "element": "Raiz",
+      "power": 6,
+      "linkDefense": 9,
+      "acquisitionText": "Solo combate",
+      "ability": "Fortaleza natural: Una vez por ronda, si pasas en el compromiso ordinario, obtén +1 Poder en ese combate.",
+      "passive": null,
+      "backGroupId": "karmany-n1"
+    },
+    {
+      "id": "K-10",
+      "family": "karmany",
+      "name": "Brumak",
+      "level": "N2",
+      "element": "Marea",
+      "power": 8,
+      "linkDefense": 12,
+      "acquisitionText": "3 EK o combate",
+      "ability": "Dominio de niebla: En losetas N2, obtén +2 Poder contra Bestias o +1 en PvP o vínculo por combate.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-11",
+      "family": "karmany",
+      "name": "Rauk Colmillo",
+      "level": "N2",
+      "element": "Vendaval",
+      "power": 8,
+      "linkDefense": 14,
+      "acquisitionText": "Solo combate",
+      "ability": "Caza feroz: Puedes lanzar Riesgo. Si ganas con un 6, obtén +1 PL adicional una vez por partida.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-12",
+      "family": "karmany",
+      "name": "Nimbara",
+      "level": "N2",
+      "element": "Marea",
+      "power": 7,
+      "linkDefense": 12,
+      "acquisitionText": "1 EK + 2 MR o combate",
+      "ability": "Manto de lluvia: Una vez por ronda, puedes elegir: +2 Poder tras un Instinto que aumente la Defensa enemiga, o evitar hasta 2 recursos comunes al perder un combate.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-13",
+      "family": "karmany",
+      "name": "Ferrak",
+      "level": "N2",
+      "element": "Mineral",
+      "power": 9,
+      "linkDefense": 14,
+      "acquisitionText": "2 MR + 2 MN o combate",
+      "ability": "Mandíbula rúnica: Obtén +2 Poder contra Bestias medias o +1 en PvP si el rival tiene al menos 2 Equipos equipados al declarar.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-14",
+      "family": "karmany",
+      "name": "Selenix",
+      "level": "N2",
+      "element": "Eco",
+      "power": 7,
+      "linkDefense": 12,
+      "acquisitionText": "Solo 1 MN + 2 EK",
+      "ability": "Eco victorioso: Una vez por ronda, al ganar un combate, roba 2 Resonancias y conserva 1.",
+      "passive": null,
+      "backGroupId": "karmany-n2",
+      "review": [
+        "Defensa de vínculo «impresa»: este Karmany solo se vincula pagando."
+      ]
+    },
+    {
+      "id": "K-15",
+      "family": "karmany",
+      "name": "Lignar",
+      "level": "N2",
+      "element": "Raiz",
+      "power": 7,
+      "linkDefense": 12,
+      "acquisitionText": "2 MN + 1 EK o combate",
+      "ability": "Raíces de apoyo: Una vez por ronda, antes del compromiso, obtén +2 Poder si tienes un Karmany de otro elemento en reserva.",
+      "passive": "Al recolectar mediante Interactuar, puedes convertir 1 recurso común recolectado en otro común.",
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-16",
+      "family": "karmany",
+      "name": "Volcrin",
+      "level": "N2",
+      "element": "Ascua",
+      "power": 8,
+      "linkDefense": 14,
+      "acquisitionText": "Solo combate",
+      "ability": "Llamarada de ceniza: Puedes lanzar Riesgo. Una vez por ronda, si obtienes un 5, gana +2 Poder adicional.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-17",
+      "family": "karmany",
+      "name": "Orial",
+      "level": "N2",
+      "element": "Eco",
+      "power": 8,
+      "linkDefense": 12,
+      "acquisitionText": "3 EK o combate",
+      "ability": "Guardia lumínica: Obtén +2 Poder al defenderte en PvP.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-18",
+      "family": "karmany",
+      "name": "Torkal",
+      "level": "N2",
+      "element": "Mineral",
+      "power": 7,
+      "linkDefense": 14,
+      "acquisitionText": "3 MR o combate",
+      "ability": "Caparazón de ruinas: Una vez por ronda, al perder un combate, puedes descartar 1 Resonancia de tu mano para evitar todas las pérdidas de comunes y hasta 1 descarte de Resonancia de esa derrota. Solo si hay una pérdida que evitar.",
+      "passive": null,
+      "backGroupId": "karmany-n2"
+    },
+    {
+      "id": "K-19",
+      "family": "karmany",
+      "name": "Velkar",
+      "level": "N3",
+      "element": "Vendaval",
+      "power": 11,
+      "linkDefense": 16,
+      "acquisitionText": "Solo combate",
+      "ability": "Acecho preciso: En PvP, elige tu Resonancia ordinaria después de que el rival revele su compromiso o declare que pasa.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-20",
+      "family": "karmany",
+      "name": "Dravok",
+      "level": "N3",
+      "element": "Ascua",
+      "power": 12,
+      "linkDefense": 18,
+      "acquisitionText": "Solo combate",
+      "ability": "Furia de obsidiana: Puedes lanzar Riesgo. Si ganas con un 6, obtén 2 recursos comunes adicionales a elección.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-21",
+      "family": "karmany",
+      "name": "Celestia",
+      "level": "N3",
+      "element": "Eco",
+      "power": 11,
+      "linkDefense": 16,
+      "acquisitionText": "1 FA + 2 EK o combate",
+      "ability": "Amparo del santuario: Una vez por ronda, al perder un combate, evita todas las pérdidas de recursos comunes y hasta 1 descarte de Resonancia de esa derrota.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-22",
+      "family": "karmany",
+      "name": "Runakar",
+      "level": "N3",
+      "element": "Mineral",
+      "power": 13,
+      "linkDefense": 20,
+      "acquisitionText": "1 FA + 3 MR o combate",
+      "ability": "Fuerza titánica: Obtén +2 Poder contra Bestias complejas, Jefes o Legendarios.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-23",
+      "family": "karmany",
+      "name": "Eryndra",
+      "level": "N3",
+      "element": "Eco",
+      "power": 11,
+      "linkDefense": 16,
+      "acquisitionText": "1 FA + 2 EK o combate",
+      "ability": "Resonancia ascendente: Una vez por combate, puedes convertir una Resonancia ordinaria jugada de +0 impreso en +4 Poder.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-25",
+      "family": "karmany",
+      "name": "Zephyr",
+      "level": "Inicial",
+      "element": "Vendaval",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Una vez por ronda, al entrar mediante una acción Explorar o Mover, prepara +2 Poder para tu próximo combate de ese turno, incluido el de entrada.",
+      "passive": "Si exploraste con Zephyr activo y no combatiste ese turno, roba 1 Resonancia al finalizarlo.",
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-26",
+      "family": "karmany",
+      "name": "Umbrio",
+      "level": "Inicial",
+      "element": "Eco",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Una vez por ronda, puedes pagar 1 común para evitar un descarte de Resonancia impuesto por Bestia o rival, o conservar al cierre tu Resonancia ordinaria jugada tras perder.",
+      "passive": null,
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-27",
+      "family": "karmany",
+      "name": "Gemmir",
+      "level": "Inicial",
+      "element": "Mineral",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Una vez por ronda, antes del compromiso, puedes pagar 1 MR para recuperar del descarte una Resonancia de +0 impreso legal como ordinaria en ese combate.",
+      "passive": "En tu primera recolección de MN o MR de cada ronda, puedes convertir 1 recurso recolectado en otro común.",
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-28",
+      "family": "karmany",
+      "name": "Vulkai",
+      "level": "Inicial",
+      "element": "Ascua",
+      "power": 5,
+      "linkDefense": null,
+      "acquisitionText": null,
+      "ability": "Contra Bestias, puedes lanzar Riesgo y obtienes +1 Poder si sacas 3 o 4.",
+      "passive": "Al derrotar una Bestia con 5 o 6 en Riesgo, obtén 1 recurso común adicional.",
+      "backGroupId": "karmany-inicial"
+    },
+    {
+      "id": "K-29",
+      "family": "karmany",
+      "name": "Thalvyr",
+      "level": "N3",
+      "element": "Marea",
+      "power": 12,
+      "linkDefense": 18,
+      "acquisitionText": "1 FA + 2 MN o combate",
+      "ability": "Corriente ancestral: Obtén +3 Poder contra Jefes o Legendarios.",
+      "passive": null,
+      "backGroupId": "karmany-n3"
+    },
+    {
+      "id": "K-24",
+      "family": "aeterna",
+      "name": "Aeterna Draconis",
+      "element": "Eco",
+      "defenseBase": 26,
+      "requirementsText": "Libro III · 1 FA por intento · En Santuario",
+      "ability": "Resonancia ancestral: Obtiene +2 Defensa si su rival lanza Riesgo o juega alguna Resonancia ordinaria de +5 impreso o superior.",
+      "victory": "8 PL y elegir robar 1 Equipo ancestral o robar 3 Resonancias y conservar 2",
+      "defeat": "Se consume FA pagado; pierde 2 comunes y 1 Resonancia; huida obligatoria",
+      "backMicroLore": "Guardián de la Estasis y la Memoria Estructural en la cumbre helada de Vael.",
+      "backGroupId": "aeterna-legendary",
+      "review": [
+        "Textos de derrota y micro-lore tomados del prototipo validado (forja-studio.html), no de las reglas."
+      ]
+    },
+    {
+      "id": "E-01",
+      "family": "trainer",
+      "name": "Alderion",
+      "epithet": "Explorador Errante",
+      "passive": "Primera exploración de ronda: mira una oculta adyacente adicional del mismo nivel antes de elegir; si revela una que miró obtiene 1 común a elección después de resolverla. Primera revelación N2+ por ronda: 1 común adicional o roba 1 Resonancia.",
+      "active": "Después de explorar oculta, roba 2 Resonancias y descarta 1.",
+      "setup": "Mira 1 N1 adyacente antes de primera exploración.",
+      "route": "Exploración, información, recursos y Libro.",
+      "backMicroLore": "«Quien lee el pulso del continente antes de pisarlo ya ha vencido la mitad del camino.»",
+      "backGroupId": "trainer-guide-E-01",
+      "review": [
+        "Micro-lore del reverso tomado del prototipo validado (no está en las reglas)."
+      ]
+    },
+    {
+      "id": "E-02",
+      "family": "trainer",
+      "name": "Lyra",
+      "epithet": "Guardiana de Vínculo",
+      "passive": "Una vez por ronda, al Llamar mira un Karmany adicional o, al vincular, paga 1 común menos. Primer vínculo de partida: roba 2 y descarta 1.",
+      "active": "Una vez por ronda, al declarar Llamar, busca e intenta vincular por una sola acción total.",
+      "setup": "Mira primera carta del mazo de Karmany N1, arriba o fondo.",
+      "route": "Buscar y vincular, aprovechar cambios de activo y afinidades.",
+      "backMicroLore": "«Un Karmany no se somete; responde al eco honesto de un espíritu firme.»",
+      "backGroupId": "trainer-guide-E-02",
+      "review": [
+        "Micro-lore del reverso tomado del prototipo validado (no está en las reglas)."
+      ]
+    },
+    {
+      "id": "E-03",
+      "family": "trainer",
+      "name": "Dorian",
+      "epithet": "Duelista de Vael",
+      "passive": "Al ganar PvP roba 2 y descarta 1.",
+      "active": "Desde ronda 2 puede iniciar PvP contra rival en su loseta/adyacente con igual o más PL aun sin permiso de loseta; primer PvP de ronda +3 Poder. Tregua aplica.",
+      "setup": "Roba 1 Resonancia adicional.",
+      "route": "Duelo legal, perseguir rivales relevantes, mano y misión.",
+      "backMicroLore": null,
+      "backGroupId": "trainer-guide-E-03",
+      "review": [
+        "FALTA micro-lore del reverso: no existe en el traspaso ni en las reglas."
+      ]
+    },
+    {
+      "id": "E-04",
+      "family": "trainer",
+      "name": "Nara",
+      "epithet": "Forjadora Kármica",
+      "passive": "Primer crafteo por ronda cuesta 1 común menos, nunca FA.",
+      "active": "Por 1 acción, crea 1 básico visible desde cualquier revelada legal, o avanzado en N2/N3. Paga coste con descuentos. Ancestral requiere Forja o efecto específico.",
+      "setup": "Mira primera carta del mazo de Equipos básicos, arriba o fondo.",
+      "route": "Equipo propio, descuento y acceso por nivel, desarrollo ancestral.",
+      "backMicroLore": "«Cada mineral guarda una frecuencia; la forja solo despierta su memoria.»",
+      "backGroupId": "trainer-guide-E-04",
+      "review": [
+        "Micro-lore del reverso tomado del prototipo validado (no está en las reglas)."
+      ]
+    },
+    {
+      "id": "E-05",
+      "family": "trainer",
+      "name": "Maelis",
+      "epithet": "Tejedora de Resonancia",
+      "passive": "Primera Resonancia +0 jugada cada ronda: roba 1.",
+      "active": "Una vez por ronda, convierte una Resonancia ordinaria de +0 impreso jugada en combate en +4 Poder.",
+      "setup": "Roba 1 adicional y descarta 1.",
+      "route": "Gestión de mano y conversión de ordinarias +0 legal.",
+      "backMicroLore": null,
+      "backGroupId": "trainer-guide-E-05",
+      "review": [
+        "FALTA micro-lore del reverso: no existe en el traspaso ni en las reglas."
+      ]
+    },
+    {
+      "id": "E-06",
+      "family": "trainer",
+      "name": "Kael",
+      "epithet": "Cazador del Umbral",
+      "passive": "Primer combate avanzado (media/compleja/Jefe/Legendaria) de ronda +2 si no inició PvP; contra básicas +1.",
+      "active": "Una vez por ronda, tras derrotar Bestia, obtiene 2 comunes adicionales de un tipo presente en la recompensa (elige uno) o mira primera Bestia del mazo correspondiente. Si no hay comunes, solo mirar.",
+      "setup": "Mira primera Bestia básica, arriba o fondo.",
+      "route": "Bestias, economía de recompensas y preparación.",
+      "backMicroLore": null,
+      "backGroupId": "trainer-guide-E-06",
+      "review": [
+        "FALTA micro-lore del reverso: no existe en el traspaso ni en las reglas.",
+        "Texto ajustado para quitar referencias internas: «; contra básicas +1 según texto original» → «; contra básicas +1»."
+      ]
+    },
+    {
+      "id": "E-07",
+      "family": "trainer",
+      "name": "Saira",
+      "epithet": "Cartógrafa de Terrenos",
+      "passive": "Primera entrada voluntaria de ronda en revelada: 1 común o +1 Poder próximo combate de ronda. Primera entrada de cada nivel nuevo en partida: roba 1 o gana 1 común.",
+      "active": "Tras moverse, mira una oculta N2/N3 adyacente o mueve una revelada adicional gratis, incluido combate obligatorio si corresponde.",
+      "setup": "Mira 1 N1 adyacente antes de primera exploración.",
+      "route": "Llegadas voluntarias, movilidad y acceso profundo.",
+      "backMicroLore": null,
+      "backGroupId": "trainer-guide-E-07",
+      "review": [
+        "FALTA micro-lore del reverso: no existe en el traspaso ni en las reglas.",
+        "Se quitaron referencias internas entre paréntesis del texto visible."
+      ]
+    },
+    {
+      "id": "E-08",
+      "family": "trainer",
+      "name": "Oryn",
+      "epithet": "Apostador del Eco",
+      "passive": "Primer Riesgo de ronda: resultado final 3–4 roba 1; 5–6 ganador +1 PL (máx. 2 PL/partida por pasiva).",
+      "active": "Permite Riesgo mediante autorización de la activa sin depender de clase; cualquier Karmany puede convertir su 1/2 a 3 al usar activa. Compartir límite de repetición/conversión y prohibiciones expresas; no segundo dado.",
+      "setup": "Roba 1 Resonancia adicional.",
+      "route": "Riesgo autorizado, convertir/repetir dentro de límites.",
+      "backMicroLore": null,
+      "backGroupId": "trainer-guide-E-08",
+      "review": [
+        "FALTA micro-lore del reverso: no existe en el traspaso ni en las reglas."
+      ]
+    },
+    {
+      "id": "EQ-01",
+      "family": "equipment",
+      "name": "Cristal de Crecimiento",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "+2 Poder contra Bestias.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-02",
+      "family": "equipment",
+      "name": "Guante Rúnico",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Tu primera Resonancia ordinaria de +0 impreso jugada en combate cada ronda obtiene +2 Poder.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-03",
+      "family": "equipment",
+      "name": "Báculo de Bruma",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 1
+        }
+      ],
+      "effect": "Tras Explorar, +2 Poder próximo combate de ese turno.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-04",
+      "family": "equipment",
+      "name": "Daga de Resonancia",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "Después de PvP roba 1.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-05",
+      "family": "equipment",
+      "name": "Núcleo Lumínico",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "Una vez/ronda antes de combatir roba 2, conserva 1 y descarta otra.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-06",
+      "family": "equipment",
+      "name": "Sello de Impacto",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Primera victoria media/compleja de ronda +1 PL.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-07",
+      "family": "equipment",
+      "name": "Anillo del Eco",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Una vez/ronda repetir Riesgo y conservar resultado.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-08",
+      "family": "equipment",
+      "name": "Prisma Ancestral",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "En cada combate, añade +2 Poder a una Resonancia ordinaria comprometida que elijas.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-09",
+      "family": "equipment",
+      "name": "Catalizador de Aeterna",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "+4 Poder contra Jefes o Legendarios.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-10",
+      "family": "equipment",
+      "name": "Armadura de Terracota",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "MN",
+          "n": 1
+        }
+      ],
+      "effect": "Primera derrota contra Bestia de ronda: pierde 2 básicos menos.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-11",
+      "family": "equipment",
+      "name": "Capa de Bruma",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Primera derrota contra Bestia de ronda: roba 1 Resonancia.",
+      "backGroupId": "equip-basic",
+      "review": [
+        "Se quitaron referencias internas entre paréntesis del texto visible."
+      ]
+    },
+    {
+      "id": "EQ-12",
+      "family": "equipment",
+      "name": "Escudo de Raíz",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 3
+        }
+      ],
+      "effect": "+2 Poder al defender PvP.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-13",
+      "family": "equipment",
+      "name": "Brazal de Piedra",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "En tu primera pérdida involuntaria de MN o MR de cada ronda, evita hasta 2 unidades en total, a elección.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-14",
+      "family": "equipment",
+      "name": "Manto de Serenidad",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MN",
+          "n": 1
+        }
+      ],
+      "effect": "Una vez por ronda, evita 1 descarte de Resonancia de tu mano impuesto por una Bestia ordinaria.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-15",
+      "family": "equipment",
+      "name": "Coraza Rúnica",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Una vez/ronda ignora efecto negativo cara 1/2 de Riesgo.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-16",
+      "family": "equipment",
+      "name": "Guardia del Libro",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Una vez/ronda después de perder combate roba 2, conserva 1.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-17",
+      "family": "equipment",
+      "name": "Placa Ancestral",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "En tu primera derrota de cada ronda contra Bestia compleja o Jefe, evita todas las pérdidas de recursos comunes de esa derrota.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-18",
+      "family": "equipment",
+      "name": "Velo de Aeterna",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Contra Jefe/Legendario hasta dos ordinarias en lugar de ordinaria + reacción.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-19",
+      "family": "equipment",
+      "name": "Pico Rúnico",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 1
+        }
+      ],
+      "effect": "Recolectar MR: +2 MR una vez/ronda.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-20",
+      "family": "equipment",
+      "name": "Botas Ligeras",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 3
+        }
+      ],
+      "effect": "Una vez por ronda, tras completar una llegada voluntaria a N2 o superior, puedes moverte gratis a una revelada adyacente.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-21",
+      "family": "equipment",
+      "name": "Brújula de Vael",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Antes de Explorar mira una oculta adyacente.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-22",
+      "family": "equipment",
+      "name": "Mochila Reforzada",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        }
+      ],
+      "effect": "Límite de mano 7.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-23",
+      "family": "equipment",
+      "name": "Lámpara de Ruinas",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "MN",
+          "n": 1
+        }
+      ],
+      "effect": "En tu primera exploración N2 de cada ronda con encuentro obligatorio, mira la primera carta del mazo del encuentro antes de robar: déjala arriba o al fondo.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-24",
+      "family": "equipment",
+      "name": "Cuerda de Atalaya",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Una vez por ronda, tras completar una exploración o llegada voluntaria a revelada, puedes moverte gratis a una revelada adyacente.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-25",
+      "family": "equipment",
+      "name": "Kit de Artesano",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 1
+        }
+      ],
+      "effect": "Primer Equipo básico fabricado de ronda cuesta 1 común menos.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-26",
+      "family": "equipment",
+      "name": "Taladro de Cristal",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 3
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Una vez por partida, tras fabricar este Equipo, tu primera obtención de FA por loseta o victoria contra Bestia te concede +1 FA.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-27",
+      "family": "equipment",
+      "name": "Mapa de las Derivas",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "MN",
+          "n": 2
+        }
+      ],
+      "effect": "Antes de Explorar en el núcleo mira hasta dos ocultas adyacentes del núcleo (Nivel III y Santuario) y elige.",
+      "backGroupId": "equip-ancestral",
+      "review": [
+        "Texto ajustado para quitar referencias internas: «del grupo N3/L-01» → «del núcleo (Nivel III y Santuario)».",
+        "Se quitaron referencias internas entre paréntesis del texto visible."
+      ]
+    },
+    {
+      "id": "EQ-28",
+      "family": "equipment",
+      "name": "Colgante de Armonía",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 1
+        }
+      ],
+      "effect": "Una vez por ronda, paga 1 recurso común menos al vincular un Karmany.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-29",
+      "family": "equipment",
+      "name": "Piedra de Calma",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Después de perder PvP roba 1.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-30",
+      "family": "equipment",
+      "name": "Amuleto de Raíz",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MN",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "Al final del turno sin combate roba 1.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-31",
+      "family": "equipment",
+      "name": "Medallón del Eco",
+      "craftTier": "Basico",
+      "costs": [
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "La primera vez por ronda que juegues una Resonancia +0, roba 1 Resonancia y descarta 1.",
+      "backGroupId": "equip-basic"
+    },
+    {
+      "id": "EQ-32",
+      "family": "equipment",
+      "name": "Reliquia de Vínculo",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MN",
+          "n": 1
+        }
+      ],
+      "effect": "Una vez por ronda, paga 2 recursos comunes menos al vincular un Karmany N2.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-33",
+      "family": "equipment",
+      "name": "Tótem del Guardián",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 2
+        }
+      ],
+      "effect": "+2 Poder contra Bestia que tiene ventaja elemental sobre activo.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-34",
+      "family": "equipment",
+      "name": "Sello del Santuario",
+      "craftTier": "Avanzado",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "+4 Poder contra Legendarios.",
+      "backGroupId": "equip-adv"
+    },
+    {
+      "id": "EQ-35",
+      "family": "equipment",
+      "name": "Fragmento del Libro",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "EK",
+          "n": 2
+        }
+      ],
+      "effect": "Una vez por partida, recupera una Resonancia propia jugada al finalizar su resolución (en combate, después de las consecuencias).",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-36",
+      "family": "equipment",
+      "name": "Corona de Resonancia",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "EK",
+          "n": 2
+        },
+        {
+          "r": "MR",
+          "n": 1
+        }
+      ],
+      "effect": "+3 PL inmediata una vez al reunir Corona equipada y Libro III.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "EQ-37",
+      "family": "equipment",
+      "name": "Égida del Equilibrio",
+      "craftTier": "Ancestral",
+      "costs": [
+        {
+          "r": "FA",
+          "n": 1
+        },
+        {
+          "r": "MR",
+          "n": 2
+        },
+        {
+          "r": "EK",
+          "n": 1
+        }
+      ],
+      "effect": "+3 Poder contra Jefes/Legendarios y reduce hasta 1 bono Defensa de habilidad propia enemiga.",
+      "backGroupId": "equip-ancestral"
+    },
+    {
+      "id": "R-01",
+      "family": "resonance",
+      "name": "Impulso Lumínico",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "Victoria: +2 EK.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-02",
+      "family": "resonance",
+      "name": "Golpe Salvaje",
+      "window": "O",
+      "printedPower": 6,
+      "effect": "Después del combate, descarta 1 carta de tu mano. Si tu combatiente no tiene permiso propio aplicable de Riesgo, esta carta permite lanzarlo con resultados 1–6 completos. Ese dado no puede repetirse ni modificarse mediante otro efecto. No concede segundo dado.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-03",
+      "family": "resonance",
+      "name": "Corte de Bruma",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "Si llegaste a tu loseta actual mediante Mover o Explorar este turno, roba 2 Resonancias y descarta 1 después del compromiso.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-04",
+      "family": "resonance",
+      "name": "Embate de Raíz",
+      "window": "O",
+      "printedPower": 3,
+      "effect": "+2 adicional contra Bestias.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-05",
+      "family": "resonance",
+      "name": "Furia Controlada",
+      "window": "O",
+      "printedPower": 6,
+      "effect": "Solo PvP legal. Si pierdes, descarta 1 Resonancia adicional de tu mano si tienes. Autoriza Riesgo con caras 1–6 completas aun sin permiso propio; no combina con otro efecto que permita dado en ese PvP.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-06",
+      "family": "resonance",
+      "name": "Chispa del Libro",
+      "window": "O",
+      "printedPower": 3,
+      "effect": "Libro II/III: roba 2 y descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-07",
+      "family": "resonance",
+      "name": "Golpe Certero",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "Si ganas PvE o vínculo igualando la Defensa final y esta carta aportó Poder positivo, roba 1 Resonancia.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-08",
+      "family": "resonance",
+      "name": "Resonancia Creciente",
+      "window": "O",
+      "printedPower": 3,
+      "effect": "+2 si no usa Riesgo.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-09",
+      "family": "resonance",
+      "name": "Ruptura Rúnica",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "Victoria contra Bestia: +2 MR.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-10",
+      "family": "resonance",
+      "name": "Pulso de Batalla",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "En PvP, +2 Poder adicional si el rival comprometió una ordinaria, o +1 si pasó.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-11",
+      "family": "resonance",
+      "name": "Destello Final",
+      "window": "O",
+      "printedPower": 8,
+      "effect": "Desde ronda 6, excepto contra Aeterna. Descarta 2 comunes después.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-12",
+      "family": "resonance",
+      "name": "Ira del Santuario",
+      "window": "O",
+      "printedPower": 5,
+      "effect": "+3 contra Jefe/Legendario.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-13",
+      "family": "resonance",
+      "name": "Defensa Instintiva",
+      "window": "O",
+      "printedPower": 3,
+      "effect": "Si pierde contra Bestia/Jefe/Legendario, roba 1 Resonancia. +3 legal también en PvP.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-14",
+      "family": "resonance",
+      "name": "Guardia de Raíz",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Derrota contra Bestia: evita recursos; roba 1 si evita al menos uno.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-15",
+      "family": "resonance",
+      "name": "Reflejo Kármico",
+      "window": "O",
+      "printedPower": 3,
+      "effect": "Si pierde PvP, roba 1 Resonancia.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Se quitaron referencias internas entre paréntesis del texto visible."
+      ]
+    },
+    {
+      "id": "R-16",
+      "family": "resonance",
+      "name": "Escudo Breve",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "Reduce hasta 2 comunes de penalización si pierde.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-17",
+      "family": "resonance",
+      "name": "Paso Cubierto",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Tras perder contra Bestia/Jefe/Legendario, roba 2 Resonancias y descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-18",
+      "family": "resonance",
+      "name": "Calma Interior",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Cancela descarte de 1 Resonancia por derrota; si cancela, roba 1 y descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-19",
+      "family": "resonance",
+      "name": "Piel de Bruma",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Tras perder contra Bestia, Jefe o Legendario, recupera al cierre tu Resonancia ordinaria jugada, si existe.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-20",
+      "family": "resonance",
+      "name": "Última Defensa",
+      "window": "O",
+      "printedPower": 5,
+      "effect": "Si pierde, roba 2 y descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-21",
+      "family": "resonance",
+      "name": "Paso Silencioso",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Antes de un combate obligatorio contra Bestia ordinaria: evita ese encuentro, excepto Cuernillo Verde, Jefes, Legendarios, vínculo y PvP. Queda en origen legal, la loseta revelada y Bestia bloqueando; no victoria, botín, entrada ni nuevo movimiento gratuito. Acción de Mover/Explorar consumida si ya iniciada; si no hay origen legal no usar.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta.",
+        "Texto ajustado para quitar referencias internas: «Cuernillo Verde B-05» → «Cuernillo Verde»."
+      ]
+    },
+    {
+      "id": "R-22",
+      "family": "resonance",
+      "name": "Mirada del Sendero",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Antes de Explorar, mira 1 loseta oculta adyacente. Si es N1, puedes mirar otra N1 adyacente. Después roba 1 Resonancia y descarta 1.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-23",
+      "family": "resonance",
+      "name": "Visita Segura",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Tras llegar a una revelada N2 o superior mediante la acción Mover, roba 2 Resonancias y descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-24",
+      "family": "resonance",
+      "name": "Avance Ligero",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Muévete 1 loseta revelada adicional legal, según las reglas de entrada y bloqueo. Si terminas en N2 o superior, roba 1 Resonancia.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta.",
+        "Texto ajustado para quitar referencias internas: «según SYS-23 y reglas de entrada/bloqueo» → «según las reglas de entrada y bloqueo»."
+      ]
+    },
+    {
+      "id": "R-25",
+      "family": "resonance",
+      "name": "Rastreo de Vael",
+      "window": "U",
+      "printedPower": 2,
+      "effect": "Si revelas N2, puedes mirar la primera Bestia antes de combatir. Si combates esa Bestia, +2 Poder total; ocupa cupo ordinario. No sumar dos veces el impreso.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-26",
+      "family": "resonance",
+      "name": "Eco del Bosque",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Al explorar N1, recolecta 2 MN adicionales; al explorar N2 o superior, obtén 1 EK en su lugar.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-27",
+      "family": "resonance",
+      "name": "Brújula Espiritual",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Antes de Explorar mira una oculta adyacente N3 o Santuario; si es Santuario roba 1, si no roba 1 y descarta 1.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Se quitaron referencias internas entre paréntesis del texto visible."
+      ]
+    },
+    {
+      "id": "R-28",
+      "family": "resonance",
+      "name": "Camino Abierto",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Después de explorar, puedes moverte a una loseta revelada adyacente; respeta bloqueo, llegada legal y límites.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta.",
+        "Texto ajustado para quitar referencias internas: «; aplica SYS-23, bloqueo, llegada legal y límites. Impreso +0.» → «; respeta bloqueo, llegada legal y límites.»."
+      ]
+    },
+    {
+      "id": "R-29",
+      "family": "resonance",
+      "name": "Pulso de Vínculo",
+      "window": "O",
+      "printedPower": 2,
+      "effect": "+2 adicional en vínculo por combate.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-30",
+      "family": "resonance",
+      "name": "Llamado Sereno",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Al Llamar, mira 3 Karmany en lugar de 2. Si no intentas vincular ninguno, obtén 1 EK.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-31",
+      "family": "resonance",
+      "name": "Cambio de Guardia",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Solo preparación antes de compromiso/Instinto, requiere reserva disponible. Cambia activo por uno en reserva sin gastar acción; nuevo activo +1 Poder. Consume reacción. No transferir bonos propios del activo anterior ni devolver costes; fijar afinidad con el definitivo.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-32",
+      "family": "resonance",
+      "name": "Resonancia Compartida",
+      "window": "O",
+      "printedPower": 2,
+      "effect": "+2 si combatiente vinculado esta ronda.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-33",
+      "family": "resonance",
+      "name": "Marca de Confianza",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Al vincular mediante pago con al menos 1 común descontable, reduce el coste en 1 común. Si vinculas con éxito, roba 1 Resonancia.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-34",
+      "family": "resonance",
+      "name": "Eco de Compañía",
+      "window": "U",
+      "printedPower": 0,
+      "effect": "Final de turno con 2+ Karmany: roba 2 descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-35",
+      "family": "resonance",
+      "name": "Contraimpulso",
+      "window": "R",
+      "printedPower": 2,
+      "effect": "Reacción tras revelar ordinaria comprometida por rival en PvP, +2 Poder total (no +4). No contra pase ni reacción; ambos que cumplen pueden elegir simultáneamente. Consume reacción; no encadenar Contraimpulsos.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta."
+      ]
+    },
+    {
+      "id": "R-36",
+      "family": "resonance",
+      "name": "Mano Rápida",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Tras perder PvP, recupera al cierre tu Resonancia ordinaria jugada, si existe.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-37",
+      "family": "resonance",
+      "name": "Instinto de Caza",
+      "window": "O",
+      "printedPower": 0,
+      "effect": "+2 contra Bestia.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-38",
+      "family": "resonance",
+      "name": "Reserva Oculta",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Tras perder recursos básicos por derrota, roba 1 descarta 1.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "R-39",
+      "family": "resonance",
+      "name": "Destino Cambiante",
+      "window": "R",
+      "printedPower": 0,
+      "effect": "Después de lanzar Riesgo, elige repetir (conservar nuevo resultado), convertir 1→3 o cancelar descarte de cara 2. Repetición/conversión comparte límite con Oryn y Anillo; protección no modifica cara. No combinar con Anillo del Eco en el mismo combate. Respeta Drakmaw, Golpe Salvaje y Último Aliento.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta.",
+        "Texto ajustado para quitar referencias internas: «No combinar con EQ-07 en mismo combate. Respetar B-23, R-02 y R-40.» → «No combinar con Anillo del Eco en el mismo combate. Respeta Drakmaw, Golpe Salvaje y Último Aliento.»."
+      ]
+    },
+    {
+      "id": "R-40",
+      "family": "resonance",
+      "name": "Último Aliento",
+      "window": "R",
+      "printedPower": 4,
+      "effect": "Tras modificadores y Riesgo, si provisionalmente pierde por 0–4 (0 solo empate del atacante PvP), +4 Poder total o lanzar Riesgo si no lo lanzó y es legal; no ambos. Dado sin repetir ni convertir. Cupo libre de reacción; no encadenar otro Último Aliento ni reabrir compromiso. Recalcula Resonancia Creciente y el efecto de Aeterna cuando corresponda.",
+      "backGroupId": "deck-resonance",
+      "review": [
+        "Texto completo tomado del manual §16.12 (el catálogo editorial pide conservar la precisión); revisar que quepa en la carta.",
+        "Texto ajustado para quitar referencias internas: «Recalcular R-08 y efecto Aeterna cuando corresponda.» → «Recalcula Resonancia Creciente y el efecto de Aeterna cuando corresponda.»."
+      ]
+    },
+    {
+      "id": "R-41",
+      "family": "resonance",
+      "name": "Convergencia elemental",
+      "window": "O",
+      "printedPower": 4,
+      "effect": "+2 adicional contra Jefes/Legendarios con ventaja elemental.",
+      "backGroupId": "deck-resonance"
+    },
+    {
+      "id": "OP-A01",
+      "family": "objective",
+      "name": "Dominio Territorial",
+      "objectiveFamily": "A",
+      "legacyPoints": 5,
+      "condition": "Termina tu turno en N3 con un Equipo ancestral equipado.",
+      "backGroupId": "obj-A"
+    },
+    {
+      "id": "OP-A02",
+      "family": "objective",
+      "name": "Rumbo al Santuario",
+      "objectiveFamily": "A",
+      "legacyPoints": 4,
+      "condition": "Termina tu turno en el Santuario con Libro II o superior.",
+      "backGroupId": "obj-A"
+    },
+    {
+      "id": "OP-A03",
+      "family": "objective",
+      "name": "Preparación Final",
+      "objectiveFamily": "A",
+      "legacyPoints": 5,
+      "condition": "Termina tu turno con Libro II o superior, al menos 2 Equipos y al menos 1 FA.",
+      "backGroupId": "obj-A"
+    },
+    {
+      "id": "OP-C01",
+      "family": "objective",
+      "name": "Cazador de Bruma",
+      "objectiveFamily": "C",
+      "legacyPoints": 4,
+      "condition": "Derrota una Bestia compleja o un Jefe durante tu turno.",
+      "backGroupId": "obj-C"
+    },
+    {
+      "id": "OP-C02",
+      "family": "objective",
+      "name": "Mano Resonante",
+      "objectiveFamily": "C",
+      "legacyPoints": 4,
+      "condition": "Gana un combate usando dos Resonancias legales.",
+      "backGroupId": "obj-C"
+    },
+    {
+      "id": "OP-C03",
+      "family": "objective",
+      "name": "Duelista del Eco",
+      "objectiveFamily": "C",
+      "legacyPoints": 4,
+      "condition": "Gana 1 PvP desde ronda 2.",
+      "backGroupId": "obj-C"
+    },
+    {
+      "id": "OP-D01",
+      "family": "objective",
+      "name": "Primer Vínculo",
+      "objectiveFamily": "D",
+      "legacyPoints": 3,
+      "condition": "Vincula 1 Karmany no inicial.",
+      "backGroupId": "obj-D"
+    },
+    {
+      "id": "OP-D02",
+      "family": "objective",
+      "name": "Forja Consistente",
+      "objectiveFamily": "D",
+      "legacyPoints": 4,
+      "condition": "Ten 3 Equipos equipados.",
+      "backGroupId": "obj-D"
+    },
+    {
+      "id": "OP-D03",
+      "family": "objective",
+      "name": "Libro Despierto",
+      "objectiveFamily": "D",
+      "legacyPoints": 4,
+      "condition": "Ten Libro II o superior y al menos 1 Karmany en reserva.",
+      "backGroupId": "obj-D"
+    },
+    {
+      "id": "OP-E01",
+      "family": "objective",
+      "name": "Cartógrafo Experto",
+      "objectiveFamily": "E",
+      "legacyPoints": 3,
+      "condition": "Termina tu turno en N3 con al menos un Karmany en reserva.",
+      "backGroupId": "obj-E"
+    },
+    {
+      "id": "OP-E02",
+      "family": "objective",
+      "name": "Explorador de Ruinas",
+      "objectiveFamily": "E",
+      "legacyPoints": 3,
+      "condition": "Explora N2 o superior teniendo Libro II o superior.",
+      "backGroupId": "obj-E"
+    },
+    {
+      "id": "OP-E03",
+      "family": "objective",
+      "name": "Caminante de Vael",
+      "objectiveFamily": "E",
+      "legacyPoints": 3,
+      "condition": "Durante el mismo turno muévete de N1 revelada a N2 revelada y después a N3 revelada.",
+      "backGroupId": "obj-E"
+    },
+    {
+      "id": "ME-A1",
+      "family": "mission",
+      "name": "Cartógrafo del Primer Eco",
+      "trainerName": "Alderion",
+      "recommended": true,
+      "condition": "Revela 4 losetas durante la partida y entra al menos una vez en N2 o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-01"
+    },
+    {
+      "id": "ME-A2",
+      "family": "mission",
+      "name": "Mapa de Legado",
+      "trainerName": "Alderion",
+      "recommended": false,
+      "condition": "Explora N2 o superior teniendo Libro II o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-01"
+    },
+    {
+      "id": "ME-D1",
+      "family": "mission",
+      "name": "Rival de Vael",
+      "trainerName": "Dorian",
+      "recommended": true,
+      "condition": "Gana 1 PvP y derrota 1 Bestia durante la partida.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-03"
+    },
+    {
+      "id": "ME-D2",
+      "family": "mission",
+      "name": "Duelo Preparado",
+      "trainerName": "Dorian",
+      "recommended": false,
+      "condition": "Gana 1 PvP o derrota 2 Bestias medias o superiores durante la partida; además, alcanza Libro II o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-03"
+    },
+    {
+      "id": "ME-K1",
+      "family": "mission",
+      "name": "Cazador del Umbral",
+      "trainerName": "Kael",
+      "recommended": true,
+      "condition": "Derrota 3 Bestias durante la partida, al menos una de ellas media o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-06"
+    },
+    {
+      "id": "ME-K2",
+      "family": "mission",
+      "name": "Camino del Cazador",
+      "trainerName": "Kael",
+      "recommended": false,
+      "condition": "Derrota una Bestia compleja o un Jefe en N3.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-06"
+    },
+    {
+      "id": "ME-L1",
+      "family": "mission",
+      "name": "Vínculos del Camino",
+      "trainerName": "Lyra",
+      "recommended": true,
+      "condition": "Termina tu turno con al menos dos Karmany no iniciales vinculados simultáneamente.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-02"
+    },
+    {
+      "id": "ME-L2",
+      "family": "mission",
+      "name": "Guardián de Dos Ecos",
+      "trainerName": "Lyra",
+      "recommended": false,
+      "condition": "Ten Libro II o superior y al menos un Karmany N2 vinculado.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-02"
+    },
+    {
+      "id": "ME-M1",
+      "family": "mission",
+      "name": "Resonancia Decisiva",
+      "trainerName": "Maelis",
+      "recommended": true,
+      "condition": "Gana 3 combates jugando al menos una Resonancia en cada uno.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-05"
+    },
+    {
+      "id": "ME-M2",
+      "family": "mission",
+      "name": "Eco Transformado",
+      "trainerName": "Maelis",
+      "recommended": false,
+      "condition": "Gana 1 combate usando una Resonancia +0 modificada por un efecto y mejora tu Libro a II.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-05"
+    },
+    {
+      "id": "ME-N1",
+      "family": "mission",
+      "name": "Forja Personal",
+      "trainerName": "Nara",
+      "recommended": true,
+      "condition": "Termina tu turno con al menos 2 Equipos equipados y Libro II o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-04"
+    },
+    {
+      "id": "ME-N2",
+      "family": "mission",
+      "name": "Arsenal Escalonado",
+      "trainerName": "Nara",
+      "recommended": false,
+      "condition": "Termina tu turno con un Equipo básico y uno avanzado equipados y el hito de primer avanzado fabricado completado.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-04"
+    },
+    {
+      "id": "ME-O1",
+      "family": "mission",
+      "name": "Apuesta Victoriosa",
+      "trainerName": "Oryn",
+      "recommended": true,
+      "condition": "Gana un combate obteniendo 5 o 6 como resultado final de Riesgo.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-08"
+    },
+    {
+      "id": "ME-O2",
+      "family": "mission",
+      "name": "Riesgo Calculado",
+      "trainerName": "Oryn",
+      "recommended": false,
+      "condition": "Gana un combate utilizando Riesgo teniendo Libro II o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-08"
+    },
+    {
+      "id": "ME-S1",
+      "family": "mission",
+      "name": "Cartografía Viva",
+      "trainerName": "Saira",
+      "recommended": true,
+      "condition": "Visita 7 losetas distintas durante la partida, incluyendo al menos una N2 y una N3.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-07"
+    },
+    {
+      "id": "ME-S2",
+      "family": "mission",
+      "name": "Ruta al Centro",
+      "trainerName": "Saira",
+      "recommended": false,
+      "condition": "Termina tu turno en el Santuario con Libro II o superior.",
+      "rewardText": "4 PL + 1 FA",
+      "backGroupId": "mission-E-07"
+    },
+    {
+      "id": "I-01",
+      "family": "terrain",
+      "name": "Refugio del Valle Jade",
+      "level": "Inicio",
+      "onExplore": "Sin efecto inicial",
+      "onEnter": "Obtén 1 MN",
+      "subsequentUse": "Recolecta 2 MN",
+      "limitsText": null,
+      "backGroupId": "tile-start"
+    },
+    {
+      "id": "I-02",
+      "family": "terrain",
+      "name": "Campamento del Río Bruma",
+      "level": "Inicio",
+      "onExplore": "Sin efecto inicial",
+      "onEnter": "Obtén 1 EK",
+      "subsequentUse": "Recolecta 2 EK",
+      "limitsText": null,
+      "backGroupId": "tile-start"
+    },
+    {
+      "id": "I-03",
+      "family": "terrain",
+      "name": "Puesto Rocoso",
+      "level": "Inicio",
+      "onExplore": "Sin efecto inicial",
+      "onEnter": "Obtén 1 MR",
+      "subsequentUse": "Recolecta 2 MR",
+      "limitsText": null,
+      "backGroupId": "tile-start"
+    },
+    {
+      "id": "I-04",
+      "family": "terrain",
+      "name": "Sendero del Primer Vínculo",
+      "level": "Inicio",
+      "onExplore": "Sin efecto inicial",
+      "onEnter": "Obtén 1 MN o 1 EK",
+      "subsequentUse": "Recolecta 2 MN o 2 EK",
+      "limitsText": null,
+      "backGroupId": "tile-start"
+    },
+    {
+      "id": "L-01",
+      "family": "terrain",
+      "name": "Santuario de Aeterna",
+      "level": "Santuario",
+      "onExplore": "Primera llegada Sintonía; si cumple requisitos puede intentar Aeterna en misma Exploración",
+      "onEnter": "Primera llegada Sintonía; siguientes entradas legales roba 1 y descarta 1",
+      "subsequentUse": "Intentar Aeterna legalmente o Sintonizar (roba 3 Resonancias conserva 1, una acción/partida por jugador)",
+      "limitsText": "Libro III, 1 FA por intento, activo disponible; sin requisito de ronda; tras victoria desactivado",
+      "backGroupId": "tile-core-n3-l01",
+      "review": [
+        "Texto ajustado para quitar referencias internas: «; sin robo adicional histórico» → «(eliminado)»."
+      ]
+    },
+    {
+      "id": "N1-01",
+      "family": "terrain",
+      "name": "Bosque de Raíces",
+      "level": "N1",
+      "onExplore": "Recolecta 2 MN o roba 2 Resonancias y descarta 1",
+      "onEnter": "Obtén 1 MN",
+      "subsequentUse": "Recolecta 2 MN",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-02",
+      "family": "terrain",
+      "name": "Mina Pequeña",
+      "level": "N1",
+      "onExplore": "Recolecta 2 MR o mira 2 Equipos básicos, deja 1 visible y otro al fondo",
+      "onEnter": "Obtén 1 MR",
+      "subsequentUse": "Recolecta 2 MR",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-03",
+      "family": "terrain",
+      "name": "Arroyo Kármico",
+      "level": "N1",
+      "onExplore": "Recolecta 2 EK o roba 2 Resonancias y descarta 1",
+      "onEnter": "Obtén 1 EK",
+      "subsequentUse": "Recolecta 2 EK",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-04",
+      "family": "terrain",
+      "name": "Campamento Antiguo",
+      "level": "N1",
+      "onExplore": "Fabrica 1 básico pagando o recolecta 2 MN",
+      "onEnter": "Mira tope Equipo básico, arriba/fondo",
+      "subsequentUse": "Fabrica 1 básico o recolecta 2 MN",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-05",
+      "family": "terrain",
+      "name": "Sendero Verde",
+      "level": "N1",
+      "onExplore": "Revela y combate básica o recolecta 2 MN",
+      "onEnter": "+1 Poder próxima Bestia este turno",
+      "subsequentUse": "Combate básica o mueve 1 revelada adyacente",
+      "limitsText": "Bloqueo si no derrotada",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-06",
+      "family": "terrain",
+      "name": "Claro de Resonancia",
+      "level": "N1",
+      "onExplore": "Roba 3 Resonancias y descarta 1 o recolecta 2 EK",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Roba 1 Resonancia y descarta 1",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-07",
+      "family": "terrain",
+      "name": "Ruinas del Eco",
+      "level": "N1",
+      "onExplore": "Revela y combate básica o recolecta 2 MR o 2 EK",
+      "onEnter": "Obtén 1 MR o 1 EK",
+      "subsequentUse": "Combate básica o recolecta 2 MR o 2 EK",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-08",
+      "family": "terrain",
+      "name": "Puente de Musgo",
+      "level": "N1",
+      "onExplore": "Vínculo guiado N1, o mira oculta N2 adyacente",
+      "onEnter": "Mira tope Karmany N1, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N1",
+      "limitsText": "Guiado 1/turno",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-09",
+      "family": "terrain",
+      "name": "Pradera de Luma",
+      "level": "N1",
+      "onExplore": "Mueve 1 revelada adyacente o mira oculta N2 adyacente",
+      "onEnter": "Mira 1 oculta adyacente",
+      "subsequentUse": "Mueve 1 revelada adyacente o mira oculta adyacente",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-10",
+      "family": "terrain",
+      "name": "Pozo de Bruma",
+      "level": "N1",
+      "onExplore": "Recolecta 2 EK o roba 2 Resonancias y descarta 1",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Recolecta 2 EK o roba 1 Resonancia y descarta 1",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-11",
+      "family": "terrain",
+      "name": "Rocas del Alba",
+      "level": "N1",
+      "onExplore": "Recolecta 2 MR o cambia 2 MN por 2 MR",
+      "onEnter": "Obtén 1 MR",
+      "subsequentUse": "Recolecta 2 MR",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-12",
+      "family": "terrain",
+      "name": "Sendero Partido",
+      "level": "N1",
+      "onExplore": "Mueve 1 revelada adyacente o mira oculta N2 adyacente",
+      "onEnter": "Mira 1 oculta adyacente",
+      "subsequentUse": "Mueve 1 revelada adyacente o mira oculta adyacente",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-13",
+      "family": "terrain",
+      "name": "Refugio Menor",
+      "level": "N1",
+      "onExplore": "Vínculo guiado N1, o recolecta 2 MN",
+      "onEnter": "Mira tope Karmany N1, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N1 o recolecta 2 MN",
+      "limitsText": "Guiado 1/turno",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-14",
+      "family": "terrain",
+      "name": "Hierbas de Vael",
+      "level": "N1",
+      "onExplore": "Revela y combate básica o recolecta 2 MN",
+      "onEnter": "+1 Poder próxima Bestia este turno",
+      "subsequentUse": "Combate básica o roba 2 Resonancias y descarta 1",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-15",
+      "family": "terrain",
+      "name": "Taller Improvisado",
+      "level": "N1",
+      "onExplore": "Fabrica 1 básico pagando o recolecta 2 MN",
+      "onEnter": "Mira tope Equipo básico, arriba/fondo",
+      "subsequentUse": "Fabrica 1 básico o recolecta 2 MN",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-16",
+      "family": "terrain",
+      "name": "Fuente Serena",
+      "level": "N1",
+      "onExplore": "Roba 2 Resonancias y descarta 1 o recolecta 2 EK",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Recolecta 2 EK o roba 2 Resonancias y descarta 1",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-17",
+      "family": "terrain",
+      "name": "Colina de Guardia",
+      "level": "N1",
+      "onExplore": "Revela y combate básica o mira oculta N2 adyacente",
+      "onEnter": "Mira 1 oculta adyacente",
+      "subsequentUse": "Combate básica o recolecta 2 MR",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N1-18",
+      "family": "terrain",
+      "name": "Cruce de Raíces",
+      "level": "N1",
+      "onExplore": "Recolecta 2 MN, 2 MR o 2 EK",
+      "onEnter": "Obtén 1 común a elección",
+      "subsequentUse": "Recolecta 2 MN",
+      "limitsText": null,
+      "backGroupId": "tile-n1"
+    },
+    {
+      "id": "N2-01",
+      "family": "terrain",
+      "name": "Nido de Bruma",
+      "level": "N2",
+      "onExplore": "Revela y combate media o recolecta 2 EK",
+      "onEnter": "+1 Poder próxima Bestia media o superior este turno",
+      "subsequentUse": "Combate media o recolecta 2 EK",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-02",
+      "family": "terrain",
+      "name": "Bosque de Vínculo",
+      "level": "N2",
+      "onExplore": "Vínculo guiado N2, o recolecta 2 EK",
+      "onEnter": "Mira tope Karmany N2, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N2 o recolecta 2 EK",
+      "limitsText": "Guiado 1/turno",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-03",
+      "family": "terrain",
+      "name": "Ruinas del Eco",
+      "level": "N2",
+      "onExplore": "Revela y combate media; si ganas roba 2 Resonancias conserva 1; o recolecta 2 EK",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Combate media o roba 2 Resonancias conserva 1",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-04",
+      "family": "terrain",
+      "name": "Atalaya Exterior",
+      "level": "N2",
+      "onExplore": "Roba 1 Resonancia y mira oculta N3 adyacente o inicia duelo contra adyacente legal",
+      "onEnter": "+1 Poder próximo PvP este turno; sin rival legal roba 1 descarta 1",
+      "subsequentUse": "Mira oculta adyacente o inicia duelo en misma/adyacente",
+      "limitsText": "Tregua y ronda 2+",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-05",
+      "family": "terrain",
+      "name": "Paso de Cristal",
+      "level": "N2",
+      "onExplore": "Recolecta 2 MR o fabrica 1 básico/avanzado pagando",
+      "onEnter": "Mira tope Equipo avanzado, arriba/fondo",
+      "subsequentUse": "Recolecta 2 MR o fabrica 1 básico/avanzado",
+      "limitsText": "1 fabricación/turno",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-06",
+      "family": "terrain",
+      "name": "Santuario Quebrado",
+      "level": "N2",
+      "onExplore": "Vínculo guiado N2, o recolecta 2 EK",
+      "onEnter": "Mira tope Karmany N2, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N2, recolecta 2 EK o paga 1 MR + 1 EK para obtener 1 FA",
+      "limitsText": "Guiado 1/turno; conversión FA 1 vez/entrenador/partida, sin descuentos",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-07",
+      "family": "terrain",
+      "name": "Garganta del Aullido",
+      "level": "N2",
+      "onExplore": "Revela y combate media o roba 2 Resonancias y descarta 1",
+      "onEnter": "+1 Poder próxima Bestia media o superior este turno",
+      "subsequentUse": "Combate media o roba 2 Resonancias y descarta 1",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-08",
+      "family": "terrain",
+      "name": "Refugio de Karmany",
+      "level": "N2",
+      "onExplore": "Vínculo guiado N2, o recolecta 2 EK",
+      "onEnter": "Mira tope Karmany N2, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N2 o recolecta 2 EK",
+      "limitsText": "Guiado 1/turno; no reduce FA",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-09",
+      "family": "terrain",
+      "name": "Mercado de Ruinas",
+      "level": "N2",
+      "onExplore": "Mira 2 Equipos avanzados, coloca 1 visible, o fabrica 1 básico/avanzado pagando",
+      "onEnter": "Mira tope Equipo avanzado, arriba/fondo",
+      "subsequentUse": "Fabrica 1 básico/avanzado o renueva espacio avanzado",
+      "limitsText": "1 fabricación/turno",
+      "backGroupId": "tile-n2",
+      "review": [
+        "Texto ajustado para quitar referencias internas: «1 fabricación/turno; 8B/8B-R2» → «1 fabricación/turno»."
+      ]
+    },
+    {
+      "id": "N2-10",
+      "family": "terrain",
+      "name": "Puente de Atalaya",
+      "level": "N2",
+      "onExplore": "Mueve 1 revelada o mira oculta N3 adyacente",
+      "onEnter": "Mira 1 oculta N3 adyacente",
+      "subsequentUse": "Mueve 1 revelada o mira oculta adyacente",
+      "limitsText": null,
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-11",
+      "family": "terrain",
+      "name": "Nido Salvaje",
+      "level": "N2",
+      "onExplore": "Revela y combate media o roba 2 Resonancias y descarta 1",
+      "onEnter": "+1 Poder próxima Bestia media o superior este turno",
+      "subsequentUse": "Combate media o roba 2 Resonancias y descarta 1",
+      "limitsText": "Bloqueo",
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N2-12",
+      "family": "terrain",
+      "name": "Obelisco Menor",
+      "level": "N2",
+      "onExplore": "Recolecta 2 EK o mejora Libro pagando",
+      "onEnter": "Obtén 1 EK",
+      "subsequentUse": "Recolecta 2 EK o mejora Libro pagando",
+      "limitsText": null,
+      "backGroupId": "tile-n2"
+    },
+    {
+      "id": "N3-01",
+      "family": "terrain",
+      "name": "Arena de Ruinas",
+      "level": "N3",
+      "onExplore": "Inicia duelo misma/adyacente o roba 3 Resonancias conserva 2",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Inicia duelo misma/adyacente o roba 2 conserva 1",
+      "limitsText": "Desde ronda 2; reglas generales PvP y huida.",
+      "backGroupId": "tile-core-n3-l01"
+    },
+    {
+      "id": "N3-02",
+      "family": "terrain",
+      "name": "Forja Antigua",
+      "level": "N3",
+      "onExplore": "Fabrica 1 Equipo visible pagando o mira 3 ancestrales y coloca 1 en mercado ancestral, demás al fondo (sin fabricar en esa consulta)",
+      "onEnter": "Mira tope Equipo ancestral, arriba/fondo",
+      "subsequentUse": "Fabrica 1 Equipo pagando o mejora Libro pagando o convierte 2 comunes en 1 FA",
+      "limitsText": "1 fabricación/turno; conversión 1 vez/jugador/partida",
+      "backGroupId": "tile-core-n3-l01"
+    },
+    {
+      "id": "N3-03",
+      "family": "terrain",
+      "name": "Cueva de Cristal Ancestral",
+      "level": "N3",
+      "onExplore": "Elige Compleja o Jefe y combate; victoria Compleja da +1 FA de loseta; o recolecta 1 FA; o recolecta 2 MR y roba 2 Resonancias descarta 1",
+      "onEnter": "+1 Poder próxima Compleja/Jefe/Legendaria este turno",
+      "subsequentUse": "Combate Compleja/Jefe o recolecta 2 MR o 1 FA",
+      "limitsText": "1 FA de loseta/jugador/ronda",
+      "backGroupId": "tile-core-n3-l01"
+    },
+    {
+      "id": "N3-04",
+      "family": "terrain",
+      "name": "Puerta del Santuario",
+      "level": "N3",
+      "onExplore": "Roba 3 Resonancias conserva 2",
+      "onEnter": "Roba 1 Resonancia y descarta 1",
+      "subsequentUse": "Roba 2 Resonancias conserva 1",
+      "limitsText": null,
+      "backGroupId": "tile-core-n3-l01"
+    },
+    {
+      "id": "N3-05",
+      "family": "terrain",
+      "name": "Santuario del Eco Ancestral",
+      "level": "N3",
+      "onExplore": "Vínculo guiado N3",
+      "onEnter": "Mira tope Karmany N3, arriba/fondo",
+      "subsequentUse": "Vínculo guiado N3",
+      "limitsText": "Guiado 1/turno",
+      "backGroupId": "tile-core-n3-l01"
+    },
+    {
+      "id": "N3-06",
+      "family": "terrain",
+      "name": "Fisura Ancestral",
+      "level": "N3",
+      "onExplore": "Elige Compleja o Jefe y combate o recolecta 1 FA descartando 2 cartas de mano",
+      "onEnter": "+1 Poder próxima Compleja/Jefe/Legendaria este turno",
+      "subsequentUse": "Combate Compleja/Jefe o recolecta 1 FA descartando 2 cartas",
+      "limitsText": "1 FA de loseta/jugador/ronda",
+      "backGroupId": "tile-core-n3-l01"
+    }
+  ]
+}

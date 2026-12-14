@@ -417,16 +417,16 @@
       <div class="panel-basalt rounded-xl p-3.5 flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5" id="grid-family-filters">
-            <button data-family="all" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#C6A25A] text-[#0e1015]">Todos (29)</button>
-            <button data-family="beast" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Bestias (4)</button>
-            <button data-family="karmany" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Karmany (5)</button>
-            <button data-family="aeterna" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Aeterna (1)</button>
-            <button data-family="trainer" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Entrenadores (3)</button>
-            <button data-family="equipment" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Equipos (3)</button>
-            <button data-family="resonance" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Resonancias (3)</button>
-            <button data-family="objective" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Objetivos (3)</button>
-            <button data-family="mission" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Misiones (2)</button>
-            <button data-family="terrain" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Terrenos (5)</button>
+            <button data-family="all" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#C6A25A] text-[#0e1015]">Todos</button>
+            <button data-family="beast" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Bestias</button>
+            <button data-family="karmany" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Karmany</button>
+            <button data-family="aeterna" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Aeterna</button>
+            <button data-family="trainer" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Entrenadores</button>
+            <button data-family="equipment" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Equipos</button>
+            <button data-family="resonance" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Resonancias</button>
+            <button data-family="objective" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Objetivos</button>
+            <button data-family="mission" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Misiones</button>
+            <button data-family="terrain" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Terrenos</button>
           </div>
         </div>
 
@@ -572,9 +572,10 @@
     const CANONICAL_FOOTER = 'KARMANY MONSTA: FORJA DE RESONANCIA';
 
     // =========================================================================
-    // 2. COMPLETE 9-FAMILY CANONICAL v0.75 DATASET (29 PIECES)
+    // 2. CATÁLOGO v0.75: se carga desde ./data/v075-canonical.json (208 piezas).
+    //    Las 29 piezas piloto de abajo solo se usan en modo local (sin servidor).
     // =========================================================================
-    const PILOT_PIECES = [
+    let PIECES = [
       // 1. BESTIAS Y JEFES (4)
       {
         id: 'B-01', family: 'beast', name: 'Garravol', tier: 'Basica', element: 'Vendaval', defenseBase: 8,
@@ -984,7 +985,7 @@
         Raiz:     `<path d="M12 2 C7.5 7 7.5 12 12 15.2 C16.5 12 16.5 7 12 2 Z M12 14.5 L12 22 M12 17.2 L7 21.2 M12 17.2 L17 21.2" stroke="${fill}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
         Marea:    `<path d="M3 15.2 C7 7 15 6 19.2 10 C15.2 10.2 13 13 15.2 16 C17 18.2 20 17.2 21 15.2 C19 20.2 12 22.2 6 19.2 Z" fill="${fill}"/>`,
         Ascua:    `<path d="M12 2 C15.2 7 19 10.2 18 15.2 C17 19.2 14.5 22 12 22 C9.5 22 6 19.2 6 14.5 C6 11 8 8.5 9.5 6.5 C9.5 9 11 10.5 11.5 9 C11.5 6.5 11.5 4 12 2 Z" fill="${fill}"/>`,
-        Mineral:  `<polygon points="12,2 20,10 16,22 8,22 4,10" fill="none" stroke="${fill}" stroke-width="2.1"/><polyline points="4,10 12,13 20,10 M12,2 12,13 12,22" fill="none" stroke="${fill}" stroke-width="1.5"/>`,
+        Mineral:  `<polygon points="12,2 20,10 16,22 8,22 4,10" fill="none" stroke="${fill}" stroke-width="2.1"/><path d="M4,10 L12,13 L20,10 M12,2 L12,22" fill="none" stroke="${fill}" stroke-width="1.5"/>`,
         Vendaval: `<path d="M3 10 H15 C18.5 10 18.5 5 14.5 5 C12 5 11 7 12 8.5 M3 15 H18 C21 15 21 20 17 20 C14.5 20 13.5 18 14.5 16.5" fill="none" stroke="${fill}" stroke-width="2.2" stroke-linecap="round"/>`,
         Eco:      `<circle cx="12" cy="12" r="8.5" fill="none" stroke="${fill}" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="${fill}" stroke-width="1.8"/><line x1="2" y1="12" x2="22" y2="12" stroke="${fill}" stroke-width="1.5"/>`,
       };
@@ -1209,7 +1210,7 @@
     function renderBeastFlatTopBack(piece, opts) {
       const W = 97, H = 85, CX = 48.5, CY = 42.5;
       const isBoss = piece.tier === 'Jefe';
-      const label = isBoss ? 'JEFE' : (piece.tier === 'Compleja' ? 'BESTIA COMPLEJA' : 'BESTIA BÁSICA');
+      const label = isBoss ? 'JEFE' : ({ Compleja: 'BESTIA COMPLEJA', Media: 'BESTIA MEDIA' }[piece.tier] || 'BESTIA BÁSICA');
       const isMask = opts.mode === 'FOIL_BRONZE' || opts.mode === 'SPOT_UV';
       if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${flatTopHexPoints(CX, CY, 45.5)}" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
       const bg = isMask ? '#FFF' : PALETTE.crackedStone;
@@ -1506,7 +1507,7 @@
       }[piece.level];
       const expFit = fitTextLines(`Explorar: ${piece.onExplore}`, 55, 6.2, 2.2, 1.45, 1.16);
       const entFit = fitTextLines(`Entrada: ${piece.onEnter}`, 53, 5.0, 2.2, 1.45, 1.16);
-      const usoFit = fitTextLines(`Uso posterior: ${piece.subsequentUse}`, 46, 6.4, 2.2, 1.45, 1.16);
+      const usoFit = fitTextLines(`Uso posterior: ${piece.subsequentUse}${piece.limitsText ? ` (${piece.limitsText})` : ''}`, 46, 6.4, 2.2, 1.45, 1.16);
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
         <defs><clipPath id="${uid}_tc"><polygon points="${innerPts}"/></clipPath></defs>
         ${opts.layerVis.frame ? `<polygon points="${bleedPts}" fill="${style.frame}"/>` : ''}
@@ -1624,6 +1625,7 @@
         const effDpi = Math.round(Math.min((ov.widthPx / 81) * 25.4, (ov.heightPx / 46) * 25.4) / (ov.scale || 1));
         checks.push({ ok: effDpi >= 280, text: `Resolución efectiva arte: ~${effDpi} DPI` });
       }
+      (piece.review || []).forEach(note => checks.push({ ok: false, text: `Revisar dato: ${note}` }));
       if (piece.family === 'terrain' && piece.backGroupId === 'tile-core-n3-l01') {
         checks.push({ ok: true, text: 'Enmienda 11D: Reverso NÚCLEO III idéntico' });
       }
@@ -1638,11 +1640,11 @@
       el._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2600);
     }
 
-    function getSelectedPiece() { return PILOT_PIECES.find(p => p.id === state.selectedId) || PILOT_PIECES[1]; }
+    function getSelectedPiece() { return PIECES.find(p => p.id === state.selectedId) || PIECES[1]; }
 
     function renderPieceList() {
       const q = state.inspectorSearch.trim().toLowerCase();
-      const filtered = PILOT_PIECES.filter(p => {
+      const filtered = PIECES.filter(p => {
         if (state.inspectorFamilyFilter !== 'all' && p.family !== state.inspectorFamilyFilter) return false;
         if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
         return true;
@@ -1736,11 +1738,11 @@
       const checks = lintPiece(piece);
       document.getElementById('linter-status-pill').textContent = checks.every(c => c.ok) ? 'OK' : 'WARN';
       document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
-      document.getElementById('repo-art-count').textContent = `${Object.values(state.artOverrides).filter(v => v?.url).length} / ${PILOT_PIECES.length}`;
+      document.getElementById('repo-art-count').textContent = `${Object.values(state.artOverrides).filter(v => v?.url).length} / ${PIECES.length}`;
     }
 
     function renderDeckGrid() {
-      const list = state.gridFamilyFilter === 'all' ? PILOT_PIECES : PILOT_PIECES.filter(p => p.family === state.gridFamilyFilter);
+      const list = state.gridFamilyFilter === 'all' ? PIECES : PIECES.filter(p => p.family === state.gridFamilyFilter);
       document.getElementById('grid-11d-banner').classList.toggle('hidden', state.gridSide !== 'back');
       const container = document.getElementById('deck-grid-container');
       container.innerHTML = list.map(p => {
@@ -1783,7 +1785,7 @@
 
     async function exportBatchZip() {
       if (typeof JSZip === 'undefined') { showToast('JSZip no cargado'); return; }
-      const list = state.gridFamilyFilter === 'all' ? PILOT_PIECES : PILOT_PIECES.filter(p => p.family === state.gridFamilyFilter);
+      const list = state.gridFamilyFilter === 'all' ? PIECES : PIECES.filter(p => p.family === state.gridFamilyFilter);
       showToast(`Generando ZIP (${list.length} piezas @ 300 DPI)...`);
       const zip = new JSZip();
       const rows = ['id,name,family,side,profile,width_px,height_px,back_group'];
@@ -1835,6 +1837,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Validar catálogo v0.75
+        run: node scripts/validate-canonical.mjs
+
       - name: Escanear ilustraciones y marcos por código
         run: node scripts/scan-assets.mjs
 
@@ -1844,7 +1849,7 @@ jobs:
           cp index.html _site/index.html
           cp index-legacy.html _site/index-legacy.html
           cp assets-manifest.json _site/assets-manifest.json
-          if [ -f data/art-overrides.json ]; then cp data/art-overrides.json _site/data/art-overrides.json; fi
+          cp -r data/. _site/data/
           cp -r img-karmany _site/img-karmany
           cp -r img-losetas _site/img-losetas
           if [ -d assets ]; then cp -r assets _site/assets; fi
@@ -2028,7 +2033,7 @@ if (collisions.length) console.log(\`Códigos repetidos (gana el último):\\n  \
       const cur = getSelectedPiece(); const fov = state.frameOverrides[cur.id];
       if (!fov?.rawUrl) { showToast('Primero carga un marco PNG'); return; }
       let c = 0;
-      PILOT_PIECES.filter(p => p.family === cur.family).forEach(p => { state.frameOverrides[p.id] = { ...fov }; c++; });
+      PIECES.filter(p => p.family === cur.family).forEach(p => { state.frameOverrides[p.id] = { ...fov }; c++; });
       renderInspector(); showToast(`Marco aplicado a ${c} piezas de ${cur.family.toUpperCase()}`);
     });
 
@@ -2084,7 +2089,7 @@ if (collisions.length) console.log(\`Códigos repetidos (gana el último):\\n  \
       let matched = 0, pending = files.length;
       files.forEach(file => {
         const m = file.name.match(CODE_MATCH_REGEX);
-        const target = m ? PILOT_PIECES.find(p => p.id.toUpperCase() === m[1].toUpperCase()) : null;
+        const target = m ? PIECES.find(p => p.id.toUpperCase() === m[1].toUpperCase()) : null;
         if (!target) { if (--pending === 0) { renderDeckGrid(); showToast(`Lote: ${matched} vinculadas`); } return; }
         const r = new FileReader();
         r.onload = () => {
@@ -2128,7 +2133,31 @@ if (collisions.length) console.log(\`Códigos repetidos (gana el último):\\n  \
     });
 
     // Auto-fetch ./assets-manifest.json & ./data/art-overrides.json on GitHub Pages
+    function updateFamilyCounts() {
+      const labels = { all: 'Todos', beast: 'Bestias', karmany: 'Karmany', aeterna: 'Aeterna', trainer: 'Entrenadores', equipment: 'Equipos', resonance: 'Resonancias', objective: 'Objetivos', mission: 'Misiones', terrain: 'Terrenos' };
+      document.querySelectorAll('.grid-fam-pill').forEach(b => {
+        const f = b.dataset.family;
+        const n = f === 'all' ? PIECES.length : PIECES.filter(p => p.family === f).length;
+        b.textContent = `${labels[f] || f} (${n})`;
+      });
+    }
+
+    async function loadCanonicalCatalog() {
+      try {
+        const res = await fetch('./data/v075-canonical.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.pieces) && data.pieces.length) {
+          PIECES = data.pieces;
+          if (!PIECES.some(p => p.id === state.selectedId)) state.selectedId = PIECES[0].id;
+        }
+      } catch {}
+    }
+
     async function bootRepoSync() {
+      await loadCanonicalCatalog();
+      updateFamilyCounts();
+      renderPieceList();
       try {
         const res = await fetch('./assets-manifest.json');
         if (res.ok) {
@@ -2157,6 +2186,7 @@ if (collisions.length) console.log(\`Códigos repetidos (gana el último):\\n  \
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      updateFamilyCounts();
       syncLayerControls();
       renderInspector();
       bootRepoSync();
