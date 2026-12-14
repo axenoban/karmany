@@ -113,6 +113,12 @@
         </button>
       </nav>
 
+      <button id="btn-cloud-save" type="button" title="Guardar en la nube (Ctrl+S)" class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#161922] border bronze-border text-xs text-[#F0E6D2]/80 hover:border-[#C6A25A] hover:text-[#F0E6D2] transition-all">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="#C6A25A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.6 3.9 3.9 0 0 1 17.6 18Z"/><path d="M12 11v5m-2.2-2.8L12 11l2.2 2.2"/></svg>
+        <span id="cloud-dot" class="w-2 h-2 rounded-full bg-[#F0E6D2]/30"></span>
+        <span id="cloud-status">Cargando…</span>
+      </button>
+
       <div class="hidden xl:flex items-center gap-2 text-xs text-[#F0E6D2]/70">
         <span id="header-manifest-pill" class="px-2.5 py-1 rounded-md bg-[#161922] border bronze-border text-[#F0E6D2]/70">Modo Local</span>
         <span class="px-2.5 py-1 rounded-md bg-[#161922] border bronze-border text-[#C6A25A] font-semibold">300 DPI · Bleed 3 mm</span>
@@ -478,6 +484,40 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Left: Live Auto-Sync Status & art-overrides.json -->
         <div class="lg:col-span-5 flex flex-col gap-4">
+          <div id="cloud-panel" class="panel-basalt rounded-xl p-4 flex flex-col gap-3">
+            <h2 class="font-display text-sm uppercase tracking-widest text-[#C6A25A]">Guardado en la nube</h2>
+            <p class="text-xs text-[#F0E6D2]/75 leading-relaxed">
+              Cada cambio se guarda al momento en este navegador, también las ilustraciones y los marcos cargados desde tu equipo. <strong>Guardar en la nube</strong> (o <kbd class="px-1 rounded bg-[#0e1015] border bronze-border">Ctrl</kbd>+<kbd class="px-1 rounded bg-[#0e1015] border bronze-border">S</kbd>) lo sube todo a <code>axenoban/karmany</code> en un solo commit: las imágenes nuevas a <code>img-karmany/</code> (los marcos, a <code>img-karmany/marcos/</code>) y los ajustes a <code>data/art-overrides.json</code>. Al abrir la web en cualquier equipo se carga la última versión guardada.
+            </p>
+            <div class="rounded-lg bg-[#0e1015] border bronze-border p-3 text-xs space-y-1.5">
+              <div class="flex justify-between gap-3"><span class="text-[#F0E6D2]/60">Cuenta de GitHub:</span><span id="cloud-account" class="font-semibold text-right text-[#F0E6D2]/80">Sin conectar</span></div>
+              <div class="flex justify-between gap-3"><span class="text-[#F0E6D2]/60">Este navegador:</span><span id="cloud-local" class="font-semibold text-right text-[#F0E6D2]/80">—</span></div>
+              <div class="flex justify-between gap-3"><span class="text-[#F0E6D2]/60">Último guardado en la nube:</span><span id="cloud-last" class="font-semibold text-right text-[#F0E6D2]/80">Nunca</span></div>
+            </div>
+            <div id="cloud-token-form" class="flex flex-col gap-2">
+              <label for="input-gh-token" class="text-[11px] text-[#F0E6D2]/70">Token de GitHub con permiso de escritura en el repositorio</label>
+              <div class="flex gap-2">
+                <input id="input-gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" class="flex-1 min-w-0 bg-[#0e1015] border bronze-border rounded-lg px-2.5 py-1.5 text-xs text-[#F0E6D2] focus:outline-none focus:border-[#C6A25A]" />
+                <button id="btn-gh-connect" type="button" class="py-1.5 px-3 rounded-lg bg-[#C6A25A] text-[#0e1015] text-xs font-bold hover:bg-[#d6b46d]">Conectar</button>
+              </div>
+              <details class="text-[11px] text-[#F0E6D2]/70">
+                <summary class="cursor-pointer text-[#C6A25A]">Cómo crear el token (una sola vez)</summary>
+                <ol class="list-decimal pl-4 mt-1.5 space-y-1">
+                  <li>Abre <a class="text-[#C6A25A] underline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>.</li>
+                  <li>En <em>Repository access</em> elige <em>Only select repositories</em> y marca <code>axenoban/karmany</code>.</li>
+                  <li>En <em>Permissions → Repository permissions</em>, pon <em>Contents</em> en <em>Read and write</em>.</li>
+                  <li>Elige una caducidad, genera el token y pégalo aquí.</li>
+                </ol>
+                <p class="mt-1.5">El token se queda solo en este navegador. En cada equipo nuevo hay que pegarlo una vez.</p>
+              </details>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-cloud-save-panel" type="button" class="py-2 px-3 rounded-lg bg-[#C6A25A] text-[#0e1015] text-xs font-bold hover:bg-[#d6b46d]">Guardar en la nube</button>
+              <button id="btn-cloud-load" type="button" class="py-2 px-3 rounded-lg bg-[#0e1015] border bronze-border text-xs font-semibold hover:border-[#C6A25A]">Cargar versión de la nube</button>
+            </div>
+            <button id="btn-gh-forget" type="button" class="hidden self-start text-[11px] text-[#F0E6D2]/60 underline hover:text-[#F0E6D2]">Desconectar este navegador (borrar el token)</button>
+          </div>
+
           <div class="panel-basalt rounded-xl p-4 flex flex-col gap-3">
             <h2 class="font-display text-sm uppercase tracking-widest text-[#C6A25A]">Sincronización con axenoban/karmany</h2>
             <p class="text-xs text-[#F0E6D2]/75 leading-relaxed">
@@ -491,9 +531,9 @@
           </div>
 
           <div class="panel-basalt rounded-xl p-4 flex flex-col gap-3">
-            <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Persistencia: data/art-overrides.json</h3>
+            <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Copia de seguridad: art-overrides.json</h3>
             <p class="text-xs text-[#F0E6D2]/70">
-              Guarda los encuadres del arte y la calibración fina de la Capa 3 (por tipo de componente y por pieza) en <code>data/art-overrides.json</code> para subirlo a tu repositorio.
+              Descarga en un archivo todo el trabajo (encuadres, marcos, calibración por tipo y por pieza, texto y perfil POD), con las imágenes cargadas desde tu equipo incluidas. Al importarlo se recupera tal cual.
             </p>
             <div class="grid grid-cols-2 gap-2">
               <button id="btn-export-overrides" class="py-2 px-3 rounded-lg bg-[#C6A25A] text-[#0e1015] text-xs font-bold hover:bg-[#d6b46d]">
@@ -813,6 +853,27 @@
       gridSide: 'front',
       gridGuides: false,
       gridGrayscale: false,
+    };
+
+    // Guardado (sección 11): borrador en este navegador y nube en el repositorio.
+    const CLOUD = { owner: 'axenoban', repo: 'karmany', branch: 'main', overridesPath: 'data/art-overrides.json', framesDir: 'img-karmany/marcos' };
+    const GH_API = `https://api.github.com/repos/${CLOUD.owner}/${CLOUD.repo}`;
+    const RAW_BASE = `https://raw.githubusercontent.com/${CLOUD.owner}/${CLOUD.repo}/${CLOUD.branch}/`;
+    const TOKEN_KEY = 'forja.github.token';
+    const persist = {
+      ready: false,        // no se autoguarda hasta terminar la carga inicial
+      baseline: null,      // serialización de lo último guardado en la nube (o cargado de ella)
+      cloudSha: null,      // sha de data/art-overrides.json en que se basa esta sesión
+      cloudPaths: {},      // { hash: ruta en el repo } de las imágenes ya subidas
+      deployed: new Set(), // rutas que ya sirve el sitio publicado (assets-manifest.json)
+      savedAt: null,       // fecha del último guardado en la nube
+      saving: false,
+      timer: null,
+      lastLocal: null,     // última serialización escrita en este navegador
+      localMedia: new Set(),
+      account: null,       // cuenta de GitHub del token
+      error: null,         // error del último guardado en la nube
+      localError: null,    // error al guardar en este navegador
     };
 
     // =========================================================================
@@ -2860,6 +2921,7 @@
       document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
       document.getElementById('repo-art-count').textContent = `${PIECES.filter((p) => artFor(p)?.url).length} / ${PIECES.length}`;
       renderCalibrationPanel();
+      scheduleAutosave();
     }
 
     function renderDeckGrid() {
@@ -2881,6 +2943,7 @@
       }).join('');
       container.querySelectorAll('[data-grid-w]').forEach(box => { const s = box.querySelector('svg'); if (s) { s.style.width = '100%'; s.style.maxWidth = `${box.dataset.gridW}px`; s.style.height = 'auto'; s.style.display = 'block'; } });
       container.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => { state.selectedId = el.dataset.openId; syncLayerControls(); switchView('inspector'); }));
+      scheduleAutosave();
     }
 
     // =========================================================================
@@ -3373,14 +3436,14 @@ if (failed.length) {
         const img = new Image();
         img.onload = () => {
           const ov = ensureArt(state.selectedId);
-          ov.url = r.result; ov.widthPx = img.width; ov.heightPx = img.height;
+          ov.url = r.result; ov.widthPx = img.width; ov.heightPx = img.height; delete ov.noArt;
           renderInspector(); showToast(`Arte cargado (${img.width}×${img.height} px)`);
         };
         img.src = r.result;
       };
       r.readAsDataURL(f); e.target.value = '';
     });
-    document.getElementById('btn-remove-art').addEventListener('click', () => { if (state.artOverrides[state.selectedId]) state.artOverrides[state.selectedId].url = null; renderInspector(); });
+    document.getElementById('btn-remove-art').addEventListener('click', () => { const ov = ensureArt(state.selectedId); ov.url = null; ov.noArt = true; renderInspector(); });
     document.getElementById('btn-reset-art').addEventListener('click', () => { delete state.artOverrides[state.selectedId]; syncLayerControls(); renderInspector(); });
     document.getElementById('ctrl-art-scale').addEventListener('input', (e) => { ensureArt(state.selectedId).scale = parseFloat(e.target.value); document.getElementById('val-art-scale').textContent = `${Math.round(e.target.value * 100)}%`; renderInspector(); });
     document.getElementById('ctrl-art-mist').addEventListener('input', (e) => { ensureArt(state.selectedId).mistOpacity = parseFloat(e.target.value); document.getElementById('val-art-mist').textContent = `${Math.round(e.target.value * 100)}%`; renderInspector(); });
@@ -3513,7 +3576,7 @@ if (failed.length) {
         if (!target) { if (--pending === 0) { renderDeckGrid(); showToast(`Lote: ${matched} vinculadas`); } return; }
         const r = new FileReader();
         r.onload = () => {
-          ensureArt(target.id).url = r.result; matched++;
+          const ov = ensureArt(target.id); ov.url = r.result; delete ov.noArt; matched++;
           if (--pending === 0) { renderDeckGrid(); showToast(`Lote completado: ${matched} piezas vinculadas por código`); }
         };
         r.readAsDataURL(file);
@@ -3536,12 +3599,15 @@ if (failed.length) {
     document.getElementById('btn-copy-previews').addEventListener('click', () => copyText(PREVIEWS_MJS, 'build-previews.mjs'));
     document.getElementById('btn-dl-previews').addEventListener('click', () => downloadBlob(new Blob([PREVIEWS_MJS], { type: 'text/javascript' }), 'build-previews.mjs'));
 
-    document.getElementById('btn-export-overrides').addEventListener('click', () => {
-      // Las ilustraciones del repositorio no se guardan (las vincula assets-manifest.json); sí su encuadre.
-      const artOverrides = Object.fromEntries(Object.entries(state.artOverrides).map(([k, v]) => [k, v?.url && v.url === state.repoArt[k] ? { ...v, url: undefined } : v]));
-      const anchorCalibrations = Object.fromEntries(Object.entries(state.anchorCalibrations).map(([k, v]) => [k, migrateCalibration(v)]));
-      const payload = { version: '0.75', artOverrides, templateCalibrations: state.templateCalibrations, anchorCalibrations, textGrow: state.textGrow, textScale: state.textScale };
-      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'art-overrides.json');
+    document.getElementById('btn-export-overrides').addEventListener('click', async () => {
+      // Copia completa: las ilustraciones del repositorio van por su ruta; las cargadas desde el
+      // equipo y aún no subidas, incrustadas (data URL), igual que los marcos.
+      const ser = await serializeWork();
+      const doc = JSON.parse(ser.json);
+      const embed = (u) => (u?.startsWith('media:') ? ser.media[u.slice(6)] : u);
+      for (const e of Object.values(doc.artOverrides)) if (e.url) e.url = embed(e.url);
+      for (const e of Object.values(doc.frameOverrides)) if (e.rawUrl) e.rawUrl = embed(e.rawUrl);
+      downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), 'art-overrides.json');
       showToast('art-overrides.json exportado');
     });
     document.getElementById('input-import-overrides').addEventListener('change', (e) => {
@@ -3550,19 +3616,27 @@ if (failed.length) {
       r.onload = () => {
         try {
           applyOverridesData(JSON.parse(r.result));
-          syncLayerControls(); renderInspector(); showToast('art-overrides.json importado');
+          syncLayerControls(); renderInspector(); reprocessSavedFrames(); showToast('art-overrides.json importado');
         } catch { showToast('Error al leer JSON'); }
       };
       r.readAsText(f); e.target.value = '';
     });
 
-    // Fusiona un art-overrides.json (exportado o del repositorio) con la sesión.
-    function applyOverridesData(data) {
+    // Fusiona un art-overrides.json (de la nube, del borrador local o importado) con la sesión.
+    // media: { hash: data URL } de las imágenes guardadas en este navegador.
+    function applyOverridesData(data, media = {}) {
       if (data.artOverrides) {
         for (const [k, v] of Object.entries(data.artOverrides)) {
           if (!v) continue;
           const cur = state.artOverrides[k] || {};
-          state.artOverrides[k] = { ...cur, ...v, url: v.url || cur.url || null };
+          const url = v.noArt ? null : (v.url ? resolveStoredUrl(v.url, media) : cur.url || null);
+          state.artOverrides[k] = { ...cur, ...v, url };
+        }
+      }
+      if (data.frameOverrides) {
+        for (const [k, v] of Object.entries(data.frameOverrides)) {
+          if (!v) continue;
+          state.frameOverrides[k] = { ...ensureFrame(k), ...v, rawUrl: resolveStoredUrl(v.rawUrl, media), processedUrl: null };
         }
       }
       if (data.templateCalibrations) {
@@ -3583,7 +3657,581 @@ if (failed.length) {
         document.getElementById('ctrl-text-scale').value = data.textScale;
         document.getElementById('val-text-scale').textContent = `${Math.round(data.textScale * 100)}%`;
       }
+      if (typeof data.podProfile === 'string' && data.podProfile) {
+        state.podProfile = data.podProfile;
+        document.getElementById('select-pod-profile').value = data.podProfile;
+      }
     }
+
+    // =========================================================================
+    // 11. GUARDADO: BORRADOR EN ESTE NAVEGADOR Y NUBE (REPOSITORIO DE GITHUB)
+    // -------------------------------------------------------------------------
+    // Cada cambio de la Capa 1 (ilustración y encuadre), la Capa 2 (marco externo), la
+    // Capa 3 (calibración y texto) y el perfil POD se guarda al momento en este navegador
+    // (IndexedDB), con las imágenes cargadas desde el equipo. «Guardar en la nube» lo sube
+    // a axenoban/karmany en un único commit:
+    //   · ilustración nueva → img-karmany/ o img-losetas/ como <código>-<hash>.<ext>; la
+    //     anterior de ese código se retira (el historial de git la conserva);
+    //   · marco → img-karmany/marcos/marco-<hash>.<ext> (un archivo por imagen distinta);
+    //   · ajustes → data/art-overrides.json.
+    // El commit dispara el despliegue de Pages; hasta que termina, las imágenes nuevas se
+    // leen de raw.githubusercontent.com.
+    // =========================================================================
+    const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
+
+    // --- Almacén del navegador (IndexedDB: admite imágenes de varios MB) ---
+    let idbPromise = null;
+    function idbOpen() {
+      if (!idbPromise) idbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open('forja-studio', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return idbPromise;
+    }
+    async function idbRun(mode, fn) {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('kv', mode);
+        const req = fn(tx.objectStore('kv'));
+        tx.oncomplete = () => resolve(req ? req.result : undefined);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+    const idbGet = (k) => idbRun('readonly', (st) => st.get(k));
+    const idbPut = (k, v) => idbRun('readwrite', (st) => { st.put(v, k); });
+    const idbDel = (k) => idbRun('readwrite', (st) => { st.delete(k); });
+    const idbKeys = () => idbRun('readonly', (st) => st.getAllKeys());
+
+    // --- Imágenes: data URL, bytes, hash ---
+    function dataUrlInfo(url) {
+      const m = /^data:([^;,]*)((?:;[^;,]*)*?)(;base64)?,/.exec(url || '');
+      return m ? { mime: (m[1] || 'application/octet-stream').toLowerCase(), base64: Boolean(m[3]), body: url.slice(m[0].length) } : null;
+    }
+    function dataUrlBytes(url) {
+      const info = dataUrlInfo(url);
+      if (!info.base64) return new TextEncoder().encode(decodeURIComponent(info.body));
+      const bin = atob(info.body);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function bytesToBase64(bytes) {
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    }
+    const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const extOf = (url) => ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp' })[dataUrlInfo(url)?.mime] || 'png';
+    const mediaHashes = new Map(); // data URL -> hash
+    async function mediaHash(url) {
+      let h = mediaHashes.get(url);
+      if (!h) { h = toHex(await crypto.subtle.digest('SHA-256', dataUrlBytes(url))).slice(0, 16); mediaHashes.set(url, h); }
+      return h;
+    }
+    // sha de git de un texto: identifica la versión de data/art-overrides.json sin la API.
+    async function gitBlobSha(text) {
+      const body = new TextEncoder().encode(text);
+      const head = new TextEncoder().encode(`blob ${body.length}\0`);
+      const all = new Uint8Array(head.length + body.length);
+      all.set(head); all.set(body, head.length);
+      return toHex(await crypto.subtle.digest('SHA-1', all));
+    }
+
+    // --- Rutas del repositorio ---
+    // Ruta dentro del repositorio de una URL que apunta a él; null si no apunta.
+    function repoPathOf(url) {
+      if (!url || url.startsWith('data:') || url.startsWith('blob:')) return null;
+      const clean = url.split(/[?#]/)[0];
+      if (clean.startsWith(RAW_BASE)) return clean.slice(RAW_BASE.length).split('/').map(decodeURIComponent).join('/');
+      if (clean.startsWith('./')) return clean.slice(2);
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(clean) && !clean.startsWith('/')) return clean;
+      return null;
+    }
+    // URL que se puede cargar ya: la del sitio si la imagen ya está desplegada; si no, la de
+    // raw.githubusercontent.com (el despliegue tarda 1–2 minutos tras cada guardado).
+    function repoUrlOf(path) {
+      return persist.deployed.has(path) ? `./${path}` : RAW_BASE + path.split('/').map(encodeURIComponent).join('/');
+    }
+    // Código de pieza de una ilustración del repositorio, con las mismas reglas que
+    // scripts/scan-assets.mjs; null si el escáner no la vincularía a ninguna pieza.
+    const SCAN_CODE = /^((?:K|B|E|R)-\d{1,2}|EQ-\d{1,2}|I-0?[1-4]|N[1-3]-\d{1,2}|L-0?1|OP-[EDCA]\d{2}|ME-[A-Z]\d)(?=[\s._-]|$)/i;
+    function scanCodeOf(path) {
+      if (!/^img-(karmany|losetas)\//.test(path) || /marco|frame/i.test(path) || !/\.(png|jpe?g|webp)$/i.test(path)) return null;
+      const m = path.split('/').pop().match(SCAN_CODE);
+      return m ? m[1].toUpperCase().replace(/^([A-Z]+\d?-)(\d)$/, '$10$2') : null;
+    }
+    // Ruta para una ilustración subida: la carpeta de la anterior de ese código, o la de su familia.
+    function artUploadPath(code, url, h) {
+      const cur = repoPathOf(state.repoArt[code] || '');
+      const dir = cur && /^img-(karmany|losetas)\//.test(cur) && !/marco|frame/i.test(cur)
+        ? cur.slice(0, cur.lastIndexOf('/'))
+        : (/^(N[1-3]|L)-/i.test(code) ? 'img-losetas' : 'img-karmany');
+      return `${dir}/${code.toLowerCase()}-${h.slice(0, 8)}.${extOf(url)}`;
+    }
+
+    // --- Serialización del trabajo ---
+    // JSON con las claves ordenadas: dos estados iguales dan siempre el mismo texto.
+    function stableJson(v) {
+      if (Array.isArray(v)) return `[${v.map(stableJson).join(',')}]`;
+      if (v && typeof v === 'object') {
+        return `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stableJson(v[k])}`).join(',')}}`;
+      }
+      return JSON.stringify(v ?? null);
+    }
+    const ART_DEFAULTS = { scale: 1, offsetX: 0, offsetY: 0, flipX: false, mistOpacity: 1, vignette: true, noArt: false };
+    // Lo que se calcula al procesar el marco no se guarda: se rehace al abrir.
+    const FRAME_DERIVED = new Set(['rawUrl', 'processedUrl', 'window', 'open', 'edgeColor']);
+    // Estado de trabajo como documento. Una imagen cargada desde el equipo va como su ruta en
+    // el repositorio si ya se subió, o como «media:<hash>» (su data URL queda en «media»).
+    async function serializeWork() {
+      const media = {};
+      const pack = async (url) => {
+        if (!url) return null;
+        if (url.startsWith('data:')) {
+          const h = await mediaHash(url);
+          media[h] = url;
+          return persist.cloudPaths[h] || `media:${h}`;
+        }
+        return repoPathOf(url) ?? url;
+      };
+      const art = {};
+      for (const code of Object.keys(state.artOverrides).sort()) {
+        const ov = state.artOverrides[code];
+        if (!ov) continue;
+        const e = {};
+        for (const [k, v] of Object.entries(ov)) {
+          if (k === 'url' || v === undefined || v === null || ART_DEFAULTS[k] === v) continue;
+          e[k] = v;
+        }
+        if (ov.url && ov.url !== state.repoArt[code]) e.url = await pack(ov.url);
+        if (Object.keys(e).length) art[code] = e;
+      }
+      const frames = {};
+      for (const id of Object.keys(state.frameOverrides).sort()) {
+        const f = state.frameOverrides[id];
+        if (!f || (f.source !== 'custom_png' && !f.rawUrl)) continue;
+        const e = {};
+        for (const [k, v] of Object.entries(f)) if (!FRAME_DERIVED.has(k) && v !== undefined) e[k] = v;
+        e.rawUrl = await pack(f.rawUrl);
+        frames[id] = e;
+      }
+      const anchors = {};
+      for (const k of Object.keys(state.anchorCalibrations)) anchors[k] = migrateCalibration(state.anchorCalibrations[k]);
+      const doc = {
+        version: '0.75',
+        artOverrides: art,
+        frameOverrides: frames,
+        templateCalibrations: state.templateCalibrations,
+        anchorCalibrations: anchors,
+        textGrow: state.textGrow,
+        textScale: state.textScale,
+        podProfile: state.podProfile,
+      };
+      return { doc, media, json: stableJson(doc) };
+    }
+    // URL utilizable de un valor guardado: media:<hash>, ruta del repo, ./ruta, data: o URL completa.
+    function resolveStoredUrl(u, media = {}) {
+      if (!u) return null;
+      if (u.startsWith('media:')) return media[u.slice(6)] || null;
+      if (u.startsWith('data:') || u.startsWith('./') || /^[a-z][a-z0-9+.-]*:/i.test(u)) return u;
+      // Ruta del repo que el sitio aún no sirve: si la imagen sigue en este navegador, la local.
+      if (!persist.deployed.has(u)) {
+        const h = Object.keys(persist.cloudPaths).find((k) => persist.cloudPaths[k] === u);
+        if (h && media[h]) return media[h];
+      }
+      return repoUrlOf(u);
+    }
+    // Vuelve al estado de partida: ilustraciones del manifiesto, sin marcos ni calibración.
+    function resetWork() {
+      state.artOverrides = {};
+      for (const [code, url] of Object.entries(state.repoArt)) ensureArt(code).url = url;
+      state.frameOverrides = {};
+      state.templateCalibrations = {};
+      state.anchorCalibrations = {};
+      state.textGrow = true;
+      state.textScale = 1;
+      state.podProfile = 'MPC';
+      document.getElementById('ctrl-text-grow').checked = true;
+      document.getElementById('ctrl-text-scale').value = 1;
+      document.getElementById('val-text-scale').textContent = '100%';
+      document.getElementById('select-pod-profile').value = 'MPC';
+    }
+
+    // --- Marcos: se procesan otra vez al abrir (una vez por imagen y ajuste) ---
+    const frameJobs = new Map(); // rawUrl -> Map(clave de ajustes -> Promise<{ url, meta }>)
+    const frameSeedY = (p) => (pieceGeom(p).hex ? 0.41 : ({ objective: 0.42, aeterna: 0.3 }[p.family] ?? 0.34));
+    function processFrameOf(piece, fov) {
+      const opts = { ...fov, fit: frameFit(fov), detectOpen: !pieceGeom(piece).hex };
+      const seed = frameSeedY(piece);
+      const key = [opts.fit, opts.centerCutout, opts.tolerance, seed, opts.detectOpen].join('|');
+      let byOpts = frameJobs.get(fov.rawUrl);
+      if (!byOpts) { byOpts = new Map(); frameJobs.set(fov.rawUrl, byOpts); }
+      if (!byOpts.has(key)) {
+        byOpts.set(key, new Promise((resolve) => processExternalFramePng(fov.rawUrl, opts, seed, (url, meta) => resolve({ url, meta }))));
+      }
+      return byOpts.get(key);
+    }
+    async function reprocessSavedFrames() {
+      const jobs = [];
+      for (const [id, fov] of Object.entries(state.frameOverrides)) {
+        if (!fov?.rawUrl || fov.processedUrl) continue;
+        const piece = PIECES.find((p) => p.id === id);
+        if (!piece) continue;
+        jobs.push(processFrameOf(piece, fov).then(({ url, meta }) => {
+          if (!url || state.frameOverrides[id] !== fov) return;
+          fov.processedUrl = url;
+          fov.window = meta?.window || null;
+          fov.open = Boolean(meta?.open);
+          fov.edgeColor = meta?.edgeColor || null;
+        }));
+      }
+      if (!jobs.length) return;
+      await Promise.all(jobs);
+      frameJobs.clear();
+      syncLayerControls();
+      rerenderActiveView();
+    }
+
+    // --- Borrador en este navegador ---
+    async function readLocalDraft() {
+      const draft = await idbGet('draft');
+      if (!draft) return null;
+      const media = {};
+      for (const k of await idbKeys()) {
+        if (typeof k !== 'string' || !k.startsWith('m:')) continue;
+        const url = await idbGet(k);
+        if (!url) continue;
+        media[k.slice(2)] = url;
+        mediaHashes.set(url, k.slice(2));
+        persist.localMedia.add(k.slice(2));
+      }
+      return { ...draft, media };
+    }
+    async function writeLocal(ser) {
+      for (const [h, url] of Object.entries(ser.media)) {
+        if (!persist.localMedia.has(h)) { await idbPut(`m:${h}`, url); persist.localMedia.add(h); }
+      }
+      await idbPut('draft', {
+        json: ser.json,
+        baseline: persist.baseline,
+        cloudSha: persist.cloudSha,
+        cloudPaths: persist.cloudPaths,
+        savedAt: persist.savedAt,
+        updatedAt: new Date().toISOString(),
+      });
+      for (const h of [...persist.localMedia]) {
+        if (!(h in ser.media)) { await idbDel(`m:${h}`); persist.localMedia.delete(h); }
+      }
+      persist.lastLocal = ser.json;
+    }
+    function scheduleAutosave() {
+      if (!persist.ready) return;
+      clearTimeout(persist.timer);
+      persist.timer = setTimeout(autosaveNow, 600);
+    }
+    async function autosaveNow() {
+      if (!persist.ready) return;
+      let ser;
+      try { ser = await serializeWork(); } catch { return; }
+      updateCloudUi(ser.json);
+      if (ser.json === persist.lastLocal) return;
+      try {
+        await writeLocal(ser);
+        persist.localError = null;
+      } catch {
+        persist.localError = 'No se pudo guardar en este navegador';
+        updateCloudUi(ser.json);
+      }
+    }
+
+    // --- GitHub ---
+    async function gh(path, { method = 'GET', body, token = getToken() } = {}) {
+      let res;
+      try {
+        res = await fetch(path.startsWith('https://') ? path : GH_API + path, {
+          method,
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch {
+        throw Object.assign(new Error('Sin conexión con GitHub'), { status: 0 });
+      }
+      if (!res.ok) {
+        let msg = '';
+        try { msg = (await res.json()).message || ''; } catch {}
+        throw Object.assign(new Error(ghErrorText(res.status, msg)), { status: res.status });
+      }
+      return res.status === 204 ? null : res.json();
+    }
+    function ghErrorText(status, msg) {
+      if (status === 401) return 'el token no es válido o ha caducado';
+      if (status === 403 && /rate limit/i.test(msg)) return 'GitHub ha limitado las consultas; prueba en unos minutos';
+      if (status === 403 || status === 404) return `el token no tiene permiso de escritura (Contents: Read and write) en ${CLOUD.owner}/${CLOUD.repo}`;
+      if (status === 409 || status === 422) return 'la rama cambió mientras se guardaba';
+      return `GitHub respondió ${status}${msg ? ` (${msg})` : ''}`;
+    }
+    // Última versión guardada: de la API (al día); si no responde, la copia del sitio publicado.
+    async function fetchCloudOverrides() {
+      try {
+        const j = await gh(`/contents/${CLOUD.overridesPath}?ref=${CLOUD.branch}`);
+        const bin = atob(String(j.content || '').replace(/\s/g, ''));
+        const text = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+        return { data: JSON.parse(text), sha: j.sha, from: 'api' };
+      } catch (e) {
+        if (e.status === 404) return null;
+      }
+      try {
+        const res = await fetch('./data/art-overrides.json', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const text = await res.text();
+        return { data: JSON.parse(text), sha: await gitBlobSha(text), from: 'site' };
+      } catch {
+        return null;
+      }
+    }
+    async function connectToken(token) {
+      const repo = await gh('', { token });
+      if (repo.permissions && !repo.permissions.push) {
+        throw new Error(`tu cuenta puede leer ${CLOUD.owner}/${CLOUD.repo} pero no escribir en él`);
+      }
+      let login = null;
+      try { login = (await gh('https://api.github.com/user', { token })).login || null; } catch {}
+      localStorage.setItem(TOKEN_KEY, token);
+      persist.account = login || 'token conectado';
+    }
+
+    // Sube imágenes nuevas y ajustes en un único commit. Devuelve null si el usuario cancela.
+    async function pushToCloud(ctx) {
+      const ser = await serializeWork();
+      const ref = await gh(`/git/ref/heads/${CLOUD.branch}`);
+      const headSha = ref.object.sha;
+      const head = await gh(`/git/commits/${headSha}`);
+      let remoteSha = null;
+      try { remoteSha = (await gh(`/contents/${CLOUD.overridesPath}?ref=${headSha}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
+      if (remoteSha && remoteSha === persist.cloudSha && ser.json === persist.baseline) return { images: 0, unchanged: true };
+      if (remoteSha && remoteSha !== persist.cloudSha && !ctx.overwriteOk) {
+        if (!confirm('La nube tiene una versión guardada desde otro equipo o pestaña después de la que estás usando.\n\nAceptar: sustituirla por tu trabajo actual.\nCancelar: no guardar ahora (puedes cargar la versión de la nube en la pestaña «GitHub Actions & Repo»).')) return null;
+        ctx.overwriteOk = true;
+      }
+      const tree = await gh(`/git/trees/${head.tree.sha}?recursive=1`);
+      const existing = new Set((tree.tree || []).filter((e) => e.type === 'blob').map((e) => e.path));
+
+      const doc = JSON.parse(ser.json);
+      const uploads = new Map(); // hash -> { path, url }
+      const replaced = new Map(); // código -> ruta nueva
+      for (const [code, e] of Object.entries(doc.artOverrides)) {
+        if (!e.url?.startsWith('media:')) continue;
+        const h = e.url.slice(6);
+        const url = ser.media[h];
+        if (!uploads.has(h)) uploads.set(h, { path: artUploadPath(code, url, h), url });
+        e.url = uploads.get(h).path;
+        if (scanCodeOf(e.url) === code) replaced.set(code, e.url);
+      }
+      for (const e of Object.values(doc.frameOverrides)) {
+        if (!e.rawUrl?.startsWith('media:')) continue;
+        const h = e.rawUrl.slice(6);
+        const url = ser.media[h];
+        if (!uploads.has(h)) uploads.set(h, { path: `${CLOUD.framesDir}/marco-${h}.${extOf(url)}`, url });
+        e.rawUrl = uploads.get(h).path;
+      }
+
+      const entries = [];
+      const fresh = [...uploads.values()].filter((u) => !existing.has(u.path));
+      for (const [i, u] of fresh.entries()) {
+        setCloudBadge('saving', `Subiendo imagen ${i + 1} de ${fresh.length}…`);
+        const info = dataUrlInfo(u.url);
+        const content = info.base64 ? info.body : bytesToBase64(dataUrlBytes(u.url));
+        const blob = await gh('/git/blobs', { method: 'POST', body: { content, encoding: 'base64' } });
+        entries.push({ path: u.path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      // La ilustración anterior de cada código sustituido se retira, para que el escáner no dude.
+      for (const [code, path] of replaced) {
+        for (const p of existing) if (p !== path && scanCodeOf(p) === code) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
+      }
+
+      setCloudBadge('saving', 'Creando el commit…');
+      const savedAt = new Date().toISOString();
+      const text = `${JSON.stringify({ ...doc, savedAt }, null, 2)}\n`;
+      const jsonBlob = await gh('/git/blobs', { method: 'POST', body: { content: text, encoding: 'utf-8' } });
+      entries.push({ path: CLOUD.overridesPath, mode: '100644', type: 'blob', sha: jsonBlob.sha });
+      const newTree = await gh('/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: entries } });
+      const message = `Forja Studio: guardado en la nube${fresh.length ? ` con ${fresh.length} ${fresh.length === 1 ? 'imagen nueva' : 'imágenes nuevas'}` : ''}`;
+      const commit = await gh('/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [headSha] } });
+      try {
+        await gh(`/git/refs/heads/${CLOUD.branch}`, { method: 'PATCH', body: { sha: commit.sha } });
+      } catch (e) {
+        if (e.status === 409 || e.status === 422) e.retry = true;
+        throw e;
+      }
+
+      for (const [h, u] of uploads) persist.cloudPaths[h] = u.path;
+      persist.cloudSha = jsonBlob.sha;
+      persist.savedAt = savedAt;
+      persist.baseline = stableJson(doc);
+      return { images: fresh.length, commit: commit.sha };
+    }
+    async function saveToCloud() {
+      if (persist.saving || !persist.ready) return;
+      if (!getToken()) {
+        switchView('repo');
+        document.getElementById('input-gh-token').focus();
+        showToast('Conecta tu token de GitHub para guardar en la nube');
+        return;
+      }
+      persist.saving = true;
+      setCloudBadge('saving', 'Preparando…');
+      try {
+        const ctx = {};
+        let result;
+        for (let attempt = 0; ; attempt++) {
+          try { result = await pushToCloud(ctx); break; } catch (e) { if (!e.retry || attempt >= 2) throw e; }
+        }
+        if (result) {
+          persist.error = null;
+          if (result.unchanged) showToast('Todo está ya guardado en la nube');
+          else showToast(`Guardado en la nube${result.images ? ` (${result.images} ${result.images === 1 ? 'imagen nueva' : 'imágenes nuevas'})` : ''}. El sitio publicado se actualiza en 1–2 minutos.`);
+        }
+      } catch (e) {
+        persist.error = e.message || 'error desconocido';
+        showToast(`No se pudo guardar en la nube: ${persist.error}. Tus cambios siguen guardados en este navegador.`);
+      } finally {
+        persist.saving = false;
+        try {
+          const ser = await serializeWork();
+          await writeLocal(ser);
+          updateCloudUi(ser.json);
+        } catch {}
+      }
+    }
+    async function loadCloudVersion() {
+      const ser = await serializeWork();
+      if (ser.json !== persist.baseline && !confirm('Se descartarán los cambios que todavía no has subido a la nube. ¿Cargar la versión de la nube?')) return;
+      const cloud = await fetchCloudOverrides();
+      if (!cloud) { showToast('Todavía no hay nada guardado en la nube'); return; }
+      resetWork();
+      applyOverridesData(cloud.data);
+      persist.cloudSha = cloud.sha;
+      persist.savedAt = cloud.data.savedAt || null;
+      persist.error = null;
+      const now = await serializeWork();
+      persist.baseline = now.json;
+      await writeLocal(now);
+      syncLayerControls();
+      rerenderActiveView();
+      updateCloudUi(now.json);
+      reprocessSavedFrames();
+      showToast('Versión de la nube cargada');
+    }
+
+    // Al abrir: la versión de la nube, salvo que este navegador tenga trabajo más reciente.
+    async function restoreWork() {
+      const [cloud, draft] = await Promise.all([fetchCloudOverrides(), readLocalDraft().catch(() => null)]);
+      let use = cloud ? 'cloud' : 'none';
+      if (draft) {
+        persist.cloudPaths = { ...(draft.cloudPaths || {}) };
+        const draftDirty = draft.json !== draft.baseline;
+        const cloudMoved = Boolean(cloud) && cloud.sha !== draft.cloudSha;
+        if (!cloudMoved) use = 'draft';
+        else if (draftDirty) {
+          const when = cloud.data.savedAt ? ` (guardada el ${fmtDate(cloud.data.savedAt)})` : '';
+          use = confirm(`Tienes cambios de Forja Studio sin subir en este navegador, pero la nube tiene una versión más reciente${when}.\n\nAceptar: seguir con tus cambios locales (al guardar sustituirán a la versión de la nube).\nCancelar: cargar la versión de la nube y descartar los cambios locales.`) ? 'draft' : 'cloud';
+        }
+      }
+      if (use === 'draft') {
+        applyOverridesData(JSON.parse(draft.json), draft.media);
+        persist.cloudSha = draft.cloudSha ?? null;
+        persist.savedAt = draft.savedAt ?? null;
+        persist.baseline = draft.baseline ?? null;
+      } else if (use === 'cloud') {
+        applyOverridesData(cloud.data);
+        persist.cloudSha = cloud.sha;
+        persist.savedAt = cloud.data.savedAt || null;
+      }
+      const ser = await serializeWork();
+      // Un borrador al día con la nube sigue al día aunque el sitio haya desplegado entretanto
+      // (la ilustración subida pasa a ser la del manifiesto y deja de figurar como cambio).
+      if (use !== 'draft' || persist.baseline == null || draft.json === draft.baseline) persist.baseline = ser.json;
+      persist.ready = true;
+      try { await writeLocal(ser); } catch { persist.localError = 'No se pudo guardar en este navegador'; }
+      updateCloudUi(ser.json);
+      reprocessSavedFrames();
+      if (getToken()) {
+        gh('https://api.github.com/user').then((u) => { persist.account = u.login || 'token conectado'; updateCloudUi(); }).catch(() => {});
+      }
+      const label = { draft: 'Borrador de este navegador', cloud: cloud?.from === 'api' ? 'Nube (al día)' : 'Sitio publicado', none: 'Aún no hay nada guardado' }[use];
+      return { use, label };
+    }
+
+    // --- Indicadores ---
+    function fmtDate(iso) {
+      try { return new Date(iso).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return String(iso); }
+    }
+    function setCloudBadge(kind, text) {
+      const colors = { idle: 'bg-[#F0E6D2]/30', dirty: 'bg-amber-400', saving: 'bg-sky-400 animate-pulse', saved: 'bg-emerald-400', error: 'bg-red-500' };
+      document.getElementById('cloud-dot').className = `w-2 h-2 rounded-full ${colors[kind] || colors.idle}`;
+      document.getElementById('cloud-status').textContent = text;
+    }
+    let lastUiJson = null;
+    function updateCloudUi(json = lastUiJson) {
+      lastUiJson = json;
+      const dirty = json != null && persist.baseline != null && json !== persist.baseline;
+      if (!persist.saving) {
+        if (persist.localError) setCloudBadge('error', persist.localError);
+        else if (persist.error && dirty) setCloudBadge('error', 'Sin subir: falló el último guardado');
+        else if (dirty) setCloudBadge('dirty', 'Cambios sin subir');
+        else if (persist.savedAt) setCloudBadge('saved', `En la nube · ${fmtDate(persist.savedAt)}`);
+        else setCloudBadge('idle', 'Guardar en la nube');
+      }
+      const token = getToken();
+      document.getElementById('cloud-account').textContent = token ? (persist.account ? (persist.account.includes(' ') ? persist.account : `@${persist.account}`) : 'Token guardado') : 'Sin conectar';
+      document.getElementById('cloud-local').textContent = persist.localError || (dirty ? 'Cambios sin subir (a salvo aquí)' : 'Sin cambios pendientes');
+      document.getElementById('cloud-last').textContent = persist.savedAt ? fmtDate(persist.savedAt) : 'Nunca';
+      document.getElementById('cloud-token-form').classList.toggle('hidden', Boolean(token));
+      document.getElementById('btn-gh-forget').classList.toggle('hidden', !token);
+    }
+
+    document.getElementById('btn-cloud-save').addEventListener('click', saveToCloud);
+    document.getElementById('btn-cloud-save-panel').addEventListener('click', saveToCloud);
+    document.getElementById('btn-cloud-load').addEventListener('click', () => { loadCloudVersion().catch((e) => showToast(`No se pudo cargar la nube: ${e.message}`)); });
+    document.getElementById('btn-gh-connect').addEventListener('click', async () => {
+      const input = document.getElementById('input-gh-token');
+      const token = input.value.trim();
+      if (!token) { input.focus(); return; }
+      const btn = document.getElementById('btn-gh-connect');
+      btn.disabled = true; btn.textContent = 'Comprobando…';
+      try {
+        await connectToken(token);
+        input.value = '';
+        showToast(`GitHub conectado${persist.account && !persist.account.includes(' ') ? ` como @${persist.account}` : ''}`);
+      } catch (e) {
+        showToast(`No se pudo conectar: ${e.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Conectar';
+        updateCloudUi();
+      }
+    });
+    document.getElementById('input-gh-token').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btn-gh-connect').click(); });
+    document.getElementById('btn-gh-forget').addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      persist.account = null;
+      updateCloudUi();
+      showToast('Token borrado de este navegador');
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveToCloud(); }
+    });
+    // Cualquier control que cambie algo programa el autoguardado (también lo hace cada render).
+    document.addEventListener('change', scheduleAutosave, true);
+    document.addEventListener('input', scheduleAutosave, true);
+
 
     // Auto-fetch ./assets-manifest.json & ./data/art-overrides.json on GitHub Pages
     function updateFamilyCounts() {
@@ -3629,6 +4277,7 @@ if (failed.length) {
           for (const [code, url] of Object.entries(manifest.art || {})) {
             ensureArt(code).url = url; state.repoArt[code] = url; count++;
           }
+          for (const url of [...Object.values(manifest.art || {}), ...Object.values(manifest.frames || {})]) persist.deployed.add(String(url).replace(/^\.\//, ''));
           state.artPreviews = { ...(manifest.previews || {}) };
           const nPrev = Object.keys(state.artPreviews).length;
           document.getElementById('repo-manifest-status').textContent = `Sincronizado (${count} artes · ${nPrev} previas WebP)`;
@@ -3637,13 +4286,16 @@ if (failed.length) {
         }
       } catch {}
       try {
-        const res = await fetch('./data/art-overrides.json');
-        if (res.ok) {
-          applyOverridesData(await res.json());
-          document.getElementById('repo-overrides-status').textContent = 'Cargado automáticamente';
-          document.getElementById('repo-overrides-status').className = 'font-semibold text-emerald-400';
-        }
-      } catch {}
+        const { use, label } = await restoreWork();
+        const status = document.getElementById('repo-overrides-status');
+        status.textContent = label;
+        status.className = `font-semibold ${use === 'none' ? 'text-amber-300' : 'text-emerald-400'}`;
+      } catch (e) {
+        persist.ready = true;
+        persist.localError = 'No se pudo recuperar el trabajo guardado';
+        updateCloudUi();
+        console.error(e);
+      }
       syncLayerControls();
       renderInspector();
     }
