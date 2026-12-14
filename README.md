@@ -16,7 +16,7 @@ Repositorio de las ilustraciones del juego de mesa y de **Forja Studio**, la apl
 | `img-losetas/` | Ilustraciones de losetas de terreno N1, N2 y N3. |
 | `data/v075-canonical.json` | Catálogo de cartas y losetas v0.75: 208 piezas en 9 familias. |
 | `data/v075-table-components.json` | Los 7 componentes de mesa: 28 piezas (tableros, standees, fichas, marcadores, dados y ayuda rápida). |
-| `data/art-overrides.json` | *Opcional.* Encuadres y calibración exportados desde la web. |
+| `data/art-overrides.json` | Trabajo guardado desde la web: encuadres, marcos, calibración, texto y perfil POD. Lo escribe **Guardar en la nube**. |
 | `scripts/validate-canonical.mjs` | Valida el catálogo y los componentes de mesa: esquema, conteos, reversos, medidas y códigos internos. |
 | `scripts/check-embedded-templates.mjs` | Comprueba que las plantillas que muestra la web coinciden con el workflow y los scripts reales. |
 | `scripts/scan-assets.mjs` | Genera `assets-manifest.json` vinculando cada imagen con su código de pieza. |
@@ -36,7 +36,7 @@ Cada `push` a `main` ejecuta el workflow **Deploy Forja Studio**:
 5. Genera las vistas previas WebP de 900 px en `previews/` (unos 16 MB frente a 284 MB de originales) y las añade al manifiesto.
 6. Copia la web, los datos, las ilustraciones y las vistas previas a `_site/` y la publica en GitHub Pages.
 
-Al abrirse, la web carga el catálogo, los componentes de mesa, el manifiesto de ilustraciones y, si existe, `data/art-overrides.json`. En pantalla usa las vistas previas; al exportar, siempre los originales.
+Al abrirse, la web carga el catálogo, los componentes de mesa, el manifiesto de ilustraciones y la última versión guardada del trabajo (ver *Guardado del trabajo*). En pantalla usa las vistas previas; al exportar, siempre los originales.
 
 ## Tipografía
 
@@ -164,7 +164,30 @@ Tamaño de cada PNG de carta o loseta en píxeles, según el perfil de imprenta:
 
 Los componentes de mesa se exportan a 300 DPI exactos de su medida con sangrado (por ejemplo, el tablero personal a 4323 × 3260 px y la ayuda rápida a 2551 × 1819 px).
 
-Los encuadres y la calibración (por tipo y por pieza) se guardan con **Exportar art-overrides.json** (pestaña *GitHub Actions & Repo*). Sube ese archivo a `data/art-overrides.json` para que la web publicada los cargue sola.
+## Guardado del trabajo
+
+Lo que se ajusta en la web se guarda en dos niveles:
+
+1. **En el navegador, al momento.** Cada cambio (encuadres de la Capa 1, marcos de la Capa 2, calibración por tipo y por pieza de la Capa 3, tamaño de texto y perfil POD) y cada imagen cargada desde el equipo se guardan en el almacenamiento del navegador (IndexedDB). Si cierras la pestaña, al volver sigue todo como estaba.
+2. **En la nube, al pulsar *Guardar en la nube*** (botón de la cabecera o <kbd>Ctrl</kbd>+<kbd>S</kbd>). Se crea un único commit en `main` con:
+   - cada ilustración nueva en `img-karmany/` (o `img-losetas/`) como `<código>-<hash>.<ext>`, por ejemplo `k-05-e3c9d163.png`. La ilustración anterior de ese código se retira del árbol, aunque el historial de git la conserva;
+   - cada marco distinto en `img-karmany/marcos/marco-<hash>.<ext>`, una sola vez aunque lo usen muchas piezas;
+   - los ajustes en `data/art-overrides.json`, con las imágenes por su ruta, nunca incrustadas.
+
+El commit dispara el despliegue (1–2 minutos). Mientras termina, las imágenes nuevas se leen de `raw.githubusercontent.com`.
+
+Al abrir la web en cualquier equipo se carga la última versión de la nube, leída de la API de GitHub para que esté al día. Si ese navegador tiene cambios sin subir y la nube tiene una versión más reciente, la web pregunta con cuál seguir. Al guardar, también avisa antes de sustituir una versión guardada desde otro equipo. *Cargar versión de la nube* descarta lo no subido.
+
+Para guardar en la nube hace falta, una vez por navegador, un token de GitHub de grano fino:
+
+1. Abre [GitHub → Fine-grained tokens → Generate new token](https://github.com/settings/personal-access-tokens/new).
+2. En *Repository access* elige *Only select repositories* y marca `axenoban/karmany`.
+3. En *Permissions → Repository permissions*, pon *Contents* en *Read and write*.
+4. Elige una caducidad, genera el token y pégalo en la pestaña *GitHub Actions & Repo*.
+
+El token se guarda solo en ese navegador y puede borrarse con *Desconectar este navegador*.
+
+*Exportar art-overrides.json* descarga una copia de seguridad completa, con los marcos y las imágenes aún no subidas dentro del archivo. *Importar* la recupera.
 
 ## Historial
 
