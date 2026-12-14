@@ -304,10 +304,14 @@
               </div>
 
               <div class="space-y-1.5 text-[11px] text-[#F0E6D2]/85">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="ctrl-frame-autotrim" type="checkbox" checked class="accent-[#C6A25A]" />
-                  <span><strong>Auto-recorte exacto</strong> (elimina márgenes blancos)</span>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[#F0E6D2]/70">Encaje del marco</span>
+                  <select id="ctrl-frame-fit" class="w-full bg-[#161922] border bronze-border rounded-lg px-2 py-1.5 text-[11px] text-[#F0E6D2]">
+                    <option value="trim">Recortar al borde visible (Auto-trim)</option>
+                    <option value="canvas">Respetar lienzo original (Full Art sin borde)</option>
+                  </select>
                 </label>
+                <p id="frame-fit-status" class="text-[10px] leading-snug text-[#F0E6D2]/55"></p>
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input id="ctrl-frame-cutout" type="checkbox" checked class="accent-[#C6A25A]" />
                   <span><strong>Perforación central inteligente</strong> (preserva escudo y barra)</span>
@@ -325,7 +329,7 @@
               <!-- Optional Frame Fine-Tuning -->
               <div class="grid grid-cols-3 gap-2 pt-1.5 border-t bronze-border/40 text-[10px]">
                 <div>
-                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Escala</span><span id="val-frame-scale">100%</span></div>
+                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Escala de marco</span><span id="val-frame-scale">100%</span></div>
                   <input id="ctrl-frame-scale" type="range" min="0.85" max="1.15" step="0.01" value="1" class="w-full" />
                 </div>
                 <div>
@@ -799,7 +803,7 @@
       textScale: 1.0,
       textGrow: true,        // el texto corto crece hasta llenar su caja (máx. +30 %)
       artOverrides: {},      // { [id]: { url, widthPx, heightPx, scale, offsetX, offsetY, flipX, mistOpacity, vignette } }
-      frameOverrides: {},    // { [id]: { source, rawUrl, processedUrl, autoTrim, centerCutout, tolerance, hasPills, scale, offsetX, offsetY } }
+      frameOverrides: {},    // { [id]: { source, rawUrl, processedUrl, fit: trim|canvas, open, window, centerCutout, tolerance, hasPills, scale, offsetX, offsetY } }
       templateCalibrations: {}, // { [tipo o tipo:back]: { [bloque]: { dx, dy, s } } }: se aplica a todas las piezas del tipo
       anchorCalibrations: {},   // { [id]: { front: { [bloque]: { dx, dy, s } }, back: {...} } }: ajuste propio que se suma al del tipo
       calScope: 'template',     // 'template' (todo el tipo) | 'piece' (solo esta pieza)
@@ -815,13 +819,19 @@
     // 4. EXTERNAL PNG FRAME AUTO-PROCESSOR (CANVAS 2D BFS FLOOD-FILL + AUTO-TRIM)
     // =========================================================================
     // seedY: altura relativa (0–1) del punto desde el que se perfora la ventana de arte.
-    // callback(dataUrl, { window }) — window = caja de la zona perforada, en fracciones de la imagen final.
+    // options.fit: 'trim'   → recorta al borde visible y estira ese recorte al área de corte.
+    //              'canvas' → respeta el lienzo original (marcos Full Art sin borde): el aire
+    //                         transparente fuera del filete se conserva y el marco no se agranda.
+    // callback(dataUrl, { window, open }) — window = caja de la zona perforada (fracciones de la
+    // imagen final); open = el marco es transparente por fuera (Full Art): el arte va a sangre.
     function processExternalFramePng(rawUrl, options, seedYFrac, callback) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         const w = img.width;
         const h = img.height;
+        const N = w * h;
+        const fit = options.fit || (options.autoTrim === false ? 'canvas' : 'trim');
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
@@ -829,34 +839,61 @@
         ctx.drawImage(img, 0, 0);
         const imgData = ctx.getImageData(0, 0, w, h);
         const d = imgData.data;
+        const lumAt = (p) => 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
 
-        // (a) Outer Background Removal: BFS flood-fill from all 4 corners removing white/near-white
-        const visitedOuter = new Uint8Array(w * h);
-        const queue = [];
-        const pushOuter = (x, y) => {
-          const i = y * w + x;
-          if (visitedOuter[i]) return;
-          const p = i * 4;
-          const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-          if (d[p + 3] < 10 || lum > 235) {
-            visitedOuter[i] = 1;
-            queue.push(i);
+        // Distancia (en píxeles, métrica de tablero) a la fuente más cercana.
+        const distTo = (isSource) => {
+          const D = new Uint16Array(N);
+          for (let k = 0; k < N; k++) D[k] = isSource(k) ? 0 : 65535;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const k = y * w + x; let v = D[k]; if (!v) continue;
+            if (x > 0 && D[k - 1] + 1 < v) v = D[k - 1] + 1;
+            if (y > 0) {
+              if (D[k - w] + 1 < v) v = D[k - w] + 1;
+              if (x > 0 && D[k - w - 1] + 1 < v) v = D[k - w - 1] + 1;
+              if (x < w - 1 && D[k - w + 1] + 1 < v) v = D[k - w + 1] + 1;
+            }
+            D[k] = v;
           }
+          for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+            const k = y * w + x; let v = D[k]; if (!v) continue;
+            if (x < w - 1 && D[k + 1] + 1 < v) v = D[k + 1] + 1;
+            if (y < h - 1) {
+              if (D[k + w] + 1 < v) v = D[k + w] + 1;
+              if (x < w - 1 && D[k + w + 1] + 1 < v) v = D[k + w + 1] + 1;
+              if (x > 0 && D[k + w - 1] + 1 < v) v = D[k + w - 1] + 1;
+            }
+            D[k] = v;
+          }
+          return D;
         };
-        pushOuter(0, 0); pushOuter(w - 1, 0); pushOuter(0, h - 1); pushOuter(w - 1, h - 1);
-        let head = 0;
-        while (head < queue.length) {
-          const idx = queue[head++];
-          d[idx * 4 + 3] = 0;
-          const x = idx % w;
-          const y = (idx - x) / w;
-          if (x > 0) pushOuter(x - 1, y);
-          if (x < w - 1) pushOuter(x + 1, y);
-          if (y > 0) pushOuter(x, y - 1);
-          if (y < h - 1) pushOuter(x, y + 1);
+
+        // (a) Fondo exterior. Un PNG con alfa real ya es transparente por fuera. Si trae fondo
+        //     blanco sólido (JPG o PNG sin alfa), se vuelve transparente desde todo el borde del
+        //     lienzo, pero solo a través de píxeles casi idénticos al color de las esquinas: el papel
+        //     mineral (#FAF7F2) y los interiores oscuros (#162033) no cumplen y quedan intactos.
+        {
+          const cornerPx = [0, w - 1, (h - 1) * w, N - 1].map((k) => k * 4);
+          const light = cornerPx.filter((p) => d[p + 3] >= 10 && lumAt(p) > 235);
+          const bg = light.length ? [0, 1, 2].map((c) => light.reduce((a, p) => a + d[p + c], 0) / light.length) : null;
+          const isBg = (k) => { const p = k * 4; return d[p + 3] < 10 || (bg && Math.hypot(d[p] - bg[0], d[p + 1] - bg[1], d[p + 2] - bg[2]) <= 14); };
+          const seen = new Uint8Array(N);
+          const q = [];
+          const seed = (k) => { if (!seen[k] && isBg(k)) { seen[k] = 1; q.push(k); } };
+          for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+          for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+          for (let qh = 0; qh < q.length; qh++) {
+            const idx = q[qh], x = idx % w;
+            d[idx * 4 + 3] = 0;
+            if (x > 0) seed(idx - 1);
+            if (x < w - 1) seed(idx + 1);
+            if (idx >= w) seed(idx - w);
+            if (idx < N - w) seed(idx + w);
+          }
         }
 
-        // (b) Compute tight non-transparent bounding box for Auto-Trim
+        // (b) Caja visible (no transparente): solo se usa para recortar en modo 'trim' y para
+        //     situar la semilla de la ventana.
         let minX = w, minY = h, maxX = 0, maxY = 0;
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
@@ -875,18 +912,40 @@
         //     (hasta ~1,2 % del ancho): el relleno avanza solo por el núcleo, a más de r píxeles de
         //     cualquier borde, y después recupera esos r píxeles dentro de la zona del mismo color.
         //     Así no se escapa por un hueco de la filigrana hacia el resto del marco.
+        //     Si la ventana ya es transparente (PNG con alfa), solo se mide.
         const cut = { x0: w, y0: h, x1: -1, y1: -1 };
         if (options.centerCutout) {
           const boxW = maxX - minX + 1;
           const boxH = maxY - minY + 1;
-          const N = w * h;
           let seedX = Math.floor(minX + boxW * 0.50);
           let seedY = Math.floor(minY + boxH * (typeof seedYFrac === 'number' ? seedYFrac : (seedYFrac ? 0.41 : 0.34)));
           const sp = (seedY * w + seedX) * 4;
           const sr = d[sp], sg = d[sp + 1], sb = d[sp + 2], sa = d[sp + 3];
-          const tol = options.tolerance ?? 34;
+          // Ventana blanca: tolerancia estrecha para no comerse el papel mineral (#FAF7F2); con ella
+          // ya no hace falta cerrar huecos y el relleno es simple (no deja astillas blancas).
+          const lightSeed = lumAt(sp) > 235;
+          const tol = lightSeed ? Math.min(options.tolerance ?? 34, 14) : (options.tolerance ?? 34);
 
-          if (sa > 20) {
+          if (sa <= 20) {
+            // Ventana ya transparente: se mide la zona transparente que contiene la semilla. Si
+            // llega al borde del lienzo, el marco es abierto y no hay ventana que medir.
+            const seen = new Uint8Array(N);
+            const q = [seedY * w + seedX]; seen[q[0]] = 1;
+            let touches = false;
+            const win = { x0: w, y0: h, x1: -1, y1: -1 };
+            for (let qh = 0; qh < q.length; qh++) {
+              const idx = q[qh], x = idx % w, y = (idx - x) / w;
+              if (x < win.x0) win.x0 = x; if (x > win.x1) win.x1 = x;
+              if (y < win.y0) win.y0 = y; if (y > win.y1) win.y1 = y;
+              if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches = true;
+              const nb = [x > 0 ? idx - 1 : -1, x < w - 1 ? idx + 1 : -1, idx - w, idx + w];
+              for (const ni of nb) {
+                if (ni < 0 || ni >= N || seen[ni] || d[ni * 4 + 3] > 20) continue;
+                seen[ni] = 1; q.push(ni);
+              }
+            }
+            if (!touches) Object.assign(cut, win);
+          } else {
             const pass = new Uint8Array(N);
             for (let y = minY + 1; y < maxY; y++) {
               for (let x = minX + 1; x < maxX; x++) {
@@ -894,32 +953,6 @@
                 if (d[p + 3] >= 20 && Math.hypot(d[p] - sr, d[p + 1] - sg, d[p + 2] - sb) <= tol) pass[idx] = 1;
               }
             }
-            // Distancia (en píxeles, métrica de tablero) a la fuente más cercana.
-            const distTo = (isSource) => {
-              const D = new Uint16Array(N);
-              for (let k = 0; k < N; k++) D[k] = isSource(k) ? 0 : 65535;
-              for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                const k = y * w + x; let v = D[k]; if (!v) continue;
-                if (x > 0 && D[k - 1] + 1 < v) v = D[k - 1] + 1;
-                if (y > 0) {
-                  if (D[k - w] + 1 < v) v = D[k - w] + 1;
-                  if (x > 0 && D[k - w - 1] + 1 < v) v = D[k - w - 1] + 1;
-                  if (x < w - 1 && D[k - w + 1] + 1 < v) v = D[k - w + 1] + 1;
-                }
-                D[k] = v;
-              }
-              for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
-                const k = y * w + x; let v = D[k]; if (!v) continue;
-                if (x < w - 1 && D[k + 1] + 1 < v) v = D[k + 1] + 1;
-                if (y < h - 1) {
-                  if (D[k + w] + 1 < v) v = D[k + w] + 1;
-                  if (x < w - 1 && D[k + w + 1] + 1 < v) v = D[k + w + 1] + 1;
-                  if (x > 0 && D[k + w - 1] + 1 < v) v = D[k + w - 1] + 1;
-                }
-                D[k] = v;
-              }
-              return D;
-            };
             const r = Math.max(3, Math.round(Math.min(boxW, boxH) * 0.006));
             const toEdge = distTo((k) => !pass[k]);
             // Si la semilla cae cerca de un borde, se busca el punto más "interior" a su alrededor.
@@ -935,7 +968,7 @@
             }
             const core = new Uint8Array(N);
             const start = seedY * w + seedX;
-            const coreLimit = toEdge[start] > r ? r : 0; // ventana muy estrecha: relleno simple
+            const coreLimit = !lightSeed && toEdge[start] > r ? r : 0; // ventana clara o muy estrecha: relleno simple
             if (pass[start]) {
               const q = [start]; core[start] = 1;
               for (let qh = 0; qh < q.length; qh++) {
@@ -973,18 +1006,47 @@
 
         ctx.putImageData(imgData, 0, 0);
 
-        const ox = options.autoTrim ? minX : 0, oy = options.autoTrim ? minY : 0;
-        const ow = options.autoTrim ? maxX - minX + 1 : w, oh = options.autoTrim ? maxY - minY + 1 : h;
-        const meta = { window: cut.x1 > cut.x0 && cut.y1 > cut.y0
-          ? { x0: (cut.x0 - ox) / ow, y0: (cut.y0 - oy) / oh, x1: (cut.x1 + 1 - ox) / ow, y1: (cut.y1 + 1 - oy) / oh }
-          : null };
-        if (options.autoTrim) {
-          const tw = maxX - minX + 1;
-          const th = maxY - minY + 1;
+        const trim = fit === 'trim';
+        const ox = trim ? minX : 0, oy = trim ? minY : 0;
+        const ow = trim ? maxX - minX + 1 : w, oh = trim ? maxY - minY + 1 : h;
+        // (d) ¿Marco abierto (Full Art)? Se mira un anillo junto al borde de la imagen final: si
+        //     es mayoritariamente transparente, la ilustración debe verse también por fuera del filete.
+        let open = false;
+        if (options.detectOpen) {
+          const rw = Math.max(2, Math.round(Math.min(ow, oh) * 0.012));
+          let tot = 0, clear = 0;
+          const at = (x, y) => { tot++; if (d[(y * w + x) * 4 + 3] <= 20) clear++; };
+          for (let y = oy; y < oy + oh; y++) {
+            if (y < oy + rw || y >= oy + oh - rw) { for (let x = ox; x < ox + ow; x++) at(x, y); }
+            else for (let i = 0; i < rw; i++) { at(ox + i, y); at(ox + ow - 1 - i, y); }
+          }
+          open = tot > 0 && clear / tot > 0.35;
+        }
+        // (e) Color del borde exterior (marcos con borde): media de los píxeles opacos de un anillo
+        //     junto al borde de la imagen final. Rellena los 3 mm de sangrado en las cartas.
+        let edgeColor = null;
+        if (!open) {
+          const a = Math.max(2, Math.round(Math.min(ow, oh) * 0.002)), b = a + Math.max(3, Math.round(Math.min(ow, oh) * 0.004));
+          let n = 0; const sum = [0, 0, 0];
+          const take = (x, y) => { const p = (y * w + x) * 4; if (d[p + 3] > 200) { n++; sum[0] += d[p]; sum[1] += d[p + 1]; sum[2] += d[p + 2]; } };
+          for (let i = a; i < b; i++) {
+            for (let x = ox; x < ox + ow; x += 2) { take(x, oy + i); take(x, oy + oh - 1 - i); }
+            for (let y = oy; y < oy + oh; y += 2) { take(ox + i, y); take(ox + ow - 1 - i, y); }
+          }
+          if (n > 50) edgeColor = `rgb(${sum.map((v) => Math.round(v / n)).join(',')})`;
+        }
+        const meta = {
+          open,
+          edgeColor,
+          window: cut.x1 > cut.x0 && cut.y1 > cut.y0
+            ? { x0: (cut.x0 - ox) / ow, y0: (cut.y0 - oy) / oh, x1: (cut.x1 + 1 - ox) / ow, y1: (cut.y1 + 1 - oy) / oh }
+            : null,
+        };
+        if (trim) {
           const out = document.createElement('canvas');
-          out.width = tw;
-          out.height = th;
-          out.getContext('2d').drawImage(canvas, minX, minY, tw, th, 0, 0, tw, th);
+          out.width = ow;
+          out.height = oh;
+          out.getContext('2d').drawImage(canvas, minX, minY, ow, oh, 0, 0, ow, oh);
           callback(out.toDataURL('image/png'), meta);
         } else {
           callback(canvas.toDataURL('image/png'), meta);
@@ -1446,6 +1508,16 @@
       const pad = 0.6; // solape bajo el filo del marco
       return { x: fx + win.x0 * w - pad, y: fy + win.y0 * h - pad, w: (win.x1 - win.x0) * w + 2 * pad, h: (win.y1 - win.y0) * h + 2 * pad };
     }
+    // Caja de la ilustración (Capa 1) en cartas. Con marco externo abierto (Full Art: transparente
+    // por fuera del filete) va a sangre completa —todo el lienzo, sangrado incluido, con
+    // «slice» (cover)— y el marco se pinta encima; con marco externo con borde llena la ventana
+    // perforada; sin marco externo usa la ventana nativa de la plantilla.
+    function cardArtBox(piece, P, trimW, trimH, nativeAB) {
+      const cf = customFrameHref(piece, P);
+      if (!cf) return { cf: null, AB: nativeAB, full: false };
+      if (state.frameOverrides[piece.id]?.open) return { cf, AB: { x: 0, y: 0, w: trimW + 6, h: trimH + 6 }, full: true };
+      return { cf, AB: customArtBox(piece, trimW, trimH) || nativeAB, full: false };
+    }
     const artClipRect = (a, rx = 1.2) => `<rect x="${f2(a.x)}" y="${f2(a.y)}" width="${f2(a.w)}" height="${f2(a.h)}" rx="${rx}"/>`;
     function customFrameImage(piece, href, trimW, trimH) {
       const fov = state.frameOverrides[piece.id] || {};
@@ -1454,6 +1526,14 @@
       const x = 3 + (fov.offsetX ?? 0) - (w - trimW) / 2;
       const y = 3 + (fov.offsetY ?? 0) - (h - trimH) / 2;
       return `<image href="${href}" x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" preserveAspectRatio="none"/>`;
+    }
+    // Sangrado de un marco externo con borde (piezas rectangulares): se rellena con el color
+    // medio de su borde exterior, debajo de la ilustración y del marco, para que un desvío de
+    // corte no deje una franja de otro color. Un marco abierto (Full Art) lleva el arte a sangre.
+    function customFrameBleed(piece, href, trimW, trimH) {
+      const fov = state.frameOverrides[piece.id] || {};
+      if (!href || fov.open || !fov.edgeColor) return '';
+      return `<rect width="${trimW + 6}" height="${trimH + 6}" fill="${fov.edgeColor}"/>`;
     }
 
     function renderBeastFlatTopHex(piece, opts) {
@@ -1619,8 +1699,7 @@
           ${opts.showGuides ? renderRectGuides(63, 88) : ''}
         </svg>`;
       }
-      const cf = customFrameHref(piece, P);
-      const AB = (cf && customArtBox(piece, 63, 88)) || { x: 5.8, y: 5.8, w: 57.4, h: 44.5 };
+      const { cf, AB, full } = cardArtBox(piece, P, 63, 88, { x: 5.8, y: 5.8, w: 57.4, h: 44.5 });
       const K = calFor(piece, 'front');
       const kH = K('header'), kR = K('rules'), kF = K('footer');
       const ink = P.c(PALETTE.charcoalInk);
@@ -1630,8 +1709,9 @@
         { text: `Preparación: ${piece.setup}` },
       ], { x: 8.0, y: 53.9, w: 53, h: 31.1 }, { ts: TS.body, base: 2.15, min: 1.4, lh: 1.16, gapEm: 0.85, boldPrefix: true, valign: 'top', scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
       return `${svgOpen(W, H)}
-        <defs><clipPath id="${uid}_c">${artClipRect(AB, 1.2)}</clipPath></defs>
+        <defs><clipPath id="${uid}_c">${artClipRect(AB, full ? 0 : 1.2)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 63, 88) : ''}
         ${lv.art ? `<g clip-path="url(#${uid}_c)">${renderArtLayer(piece, AB.x, AB.y, AB.w, AB.h, uid, opts, P)}</g>` : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 63, 88) : `
           <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="0.95"/>
@@ -1660,14 +1740,14 @@
       const W = 69, H = 94;
       const tier = EQUIP_TIER[piece.craftTier];
       if (opts.side === 'back') return cardBack(piece, opts, { stroke: tier.metal, title: 'EQUIPO', subtitle: tier.label });
-      const cf = customFrameHref(piece, P);
-      const AB = (cf && customArtBox(piece, 63, 88)) || { x: 13.5, y: 17.5, w: 46.5, h: 38.5 };
+      const { cf, AB, full } = cardArtBox(piece, P, 63, 88, { x: 13.5, y: 17.5, w: 46.5, h: 38.5 });
       const K = calFor(piece, 'front');
       const kH = K('header'), kC = K('costs'), kR = K('rules'), kF = K('footer');
       const efFit = fitBlock(piece.effect, { x: 8.0, y: 60.4, w: 53, h: 24.6 }, { ts: TS.body, base: 2.45, min: 1.5, lh: 1.2, boldPrefix: true, scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
       return `${svgOpen(W, H)}
-        <defs><clipPath id="${uid}_c">${artClipRect(AB, 1.5)}</clipPath></defs>
+        <defs><clipPath id="${uid}_c">${artClipRect(AB, full ? 0 : 1.5)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 63, 88) : ''}
         ${lv.art ? `<g clip-path="url(#${uid}_c)">${renderArtLayer(piece, AB.x, AB.y, AB.w, AB.h, uid, opts, P)}</g>` : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 63, 88) : `
           <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${P.c(tier.metal, 'bronze')}" stroke-width="1.05"/>
@@ -1708,6 +1788,7 @@
       const cFit = fitBlock(piece.condition, { x: 9.5, y: 20.0, w: 55, h: 37.5 }, { ts: TS.body, base: 2.9, min: 1.7, lh: 1.24, boldPrefix: true, scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
       return `${svgOpen(W, H)}
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 88, 63) : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 88, 63) : `
           <rect x="6.0" y="6.0" width="82.0" height="57.0" rx="2.0" fill="${P.c(PALETTE.warmMineralPaper)}" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="1.1"/>
           <rect x="8.5" y="8.5" width="56.0" height="9.0" rx="1.2" fill="${P.c(PALETTE.mineralBasalt)}" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="0.45"/>
@@ -1744,6 +1825,7 @@
       const subW = textWidthMm(sub, subSize, TS.condBold, 0.12);
       return `${svgOpen(W, H)}
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 63, 88) : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 63, 88) : `
           <rect x="6.0" y="6.0" width="57.0" height="82.0" rx="2.0" fill="${P.c(PALETTE.warmMineralPaper)}" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="1.05"/>
           <rect x="8.5" y="9.0" width="52.0" height="11.0" rx="1.2" fill="${P.c(PALETTE.mineralBasalt)}" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="0.45"/>
@@ -1773,8 +1855,7 @@
           emblem: (Pp) => `<polygon points="${flatTopHexPoints(34.5, 47, 17)}" fill="none" stroke="${Pp.c(PALETTE.satinBronze, 'uv')}" stroke-width="0.85"/>`,
         });
       }
-      const cf = customFrameHref(piece, P);
-      const AB = (cf && customArtBox(piece, 63, 88)) || { x: 5.8, y: 5.8, w: 57.4, h: 57.4 };
+      const { cf, AB, full } = cardArtBox(piece, P, 63, 88, { x: 5.8, y: 5.8, w: 57.4, h: 57.4 });
       const K = calFor(piece, 'front');
       const kH = K('header'), kP = K('power'), kE = K('element'), kI = K('info'), kR = K('rules'), kF = K('footer');
       const ivory = P.c(PALETTE.goldenIvory);
@@ -1789,8 +1870,9 @@
       ], { x: 8.0, y: 64.3, w: 53, h: 20.8 }, { ts: TS.body, base: 2.35, min: 1.45, lh: 1.17, gapEm: 0.8, boldPrefix: true, valign: 'top', scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
       const notInitial = piece.level !== 'Inicial';
       return `${svgOpen(W, H)}
-        <defs><clipPath id="${uid}_ka">${artClipRect(AB, 1.2)}</clipPath></defs>
+        <defs><clipPath id="${uid}_ka">${artClipRect(AB, full ? 0 : 1.2)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 63, 88) : ''}
         ${lv.art ? `<g clip-path="url(#${uid}_ka)">${renderArtLayer(piece, AB.x, AB.y, AB.w, AB.h, uid, opts, P)}</g>` : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 63, 88) : `
           <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${P.c(el.hex, 'uv')}" stroke-width="0.95"/>
@@ -1836,8 +1918,7 @@
           emblem: (Pp) => `<circle cx="34.5" cy="47" r="19" fill="none" stroke="${Pp.c(PALETTE.satinBronze, 'uv')}" stroke-width="0.8"/>`,
         });
       }
-      const cf = customFrameHref(piece, P);
-      const AB = (cf && customArtBox(piece, 63, 88)) || { x: 5.8, y: 5.8, w: 57.4, h: 53.5 };
+      const { cf, AB, full } = cardArtBox(piece, P, 63, 88, { x: 5.8, y: 5.8, w: 57.4, h: 53.5 });
       const K = calFor(piece, 'front');
       const kH = K('header'), kP = K('power'), kW = K('window'), kR = K('rules'), kF = K('footer');
       const efFit = fitBlock(piece.effect, { x: 8.2, y: 62.2, w: 52.6, h: 22.8 }, { ts: TS.body, base: 2.45, min: 1.5, lh: 1.2, boldPrefix: true, scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
@@ -1845,8 +1926,9 @@
         ${textLine(cx, 12.1, `+${piece.printedPower}`, TS.condBold, { base: 4.8, maxW: 9, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
         <g transform="translate(${f2(cx - 2.1)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="2.4" stroke-linecap="round"/></g>`);
       return `${svgOpen(W, H)}
-        <defs><clipPath id="${uid}_ra">${artClipRect(AB, 1.2)}</clipPath></defs>
+        <defs><clipPath id="${uid}_ra">${artClipRect(AB, full ? 0 : 1.2)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 63, 88) : ''}
         ${lv.art ? `<g clip-path="url(#${uid}_ra)">${renderArtLayer(piece, AB.x, AB.y, AB.w, AB.h, uid, opts, P)}</g>` : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 63, 88) : `
           <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="0.95"/>
@@ -1944,8 +2026,7 @@
           ${opts.showGuides ? renderRectGuides(70, 100) : ''}
         </svg>`;
       }
-      const cf = customFrameHref(piece, P);
-      const AB = (cf && customArtBox(piece, 70, 100)) || { x: 5.4, y: 5.4, w: 65.2, h: 95.2 };
+      const { cf, AB, full } = cardArtBox(piece, P, 70, 100, { x: 5.4, y: 5.4, w: 65.2, h: 95.2 });
       const K = calFor(piece, 'front');
       const kH = K('header'), kS = K('stats'), kQ = K('req'), kR = K('rules'), kX = K('results'), kF = K('footer');
       const ink = P.c(PALETTE.charcoalInk);
@@ -1953,8 +2034,9 @@
       const vicFit = fitBlock(piece.victory, { x: 9.4, y: 82.6, w: 27.4, h: 13.4 }, { ts: TS.body, base: 2.1, min: 1.4, lh: 1.16, valign: 'top', scale: kX.s, wscale: kX.w, hscale: kX.h, tag: `${piece.id}:victory` });
       const defFit = fitBlock(piece.defeat, { x: 39.2, y: 82.6, w: 27.4, h: 13.4 }, { ts: TS.body, base: 2.1, min: 1.4, lh: 1.16, valign: 'top', scale: kX.s, wscale: kX.w, hscale: kX.h, tag: `${piece.id}:defeat` });
       return `${svgOpen(W, H)}
-        <defs><clipPath id="${uid}_ac">${artClipRect(AB, 1.8)}</clipPath></defs>
+        <defs><clipPath id="${uid}_ac">${artClipRect(AB, full ? 0 : 1.8)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
+        ${lv.frame && cf ? customFrameBleed(piece, cf, 70, 100) : ''}
         ${lv.art ? `<g clip-path="url(#${uid}_ac)">${renderArtLayer(piece, AB.x, AB.y, AB.w, AB.h, uid, opts, P)}</g>` : ''}
         ${lv.frame ? cf ? customFrameImage(piece, cf, 70, 100) : `
           <rect x="5.2" y="5.2" width="65.6" height="95.6" rx="2.0" fill="none" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="0.95"/>
@@ -2635,7 +2717,13 @@
 
       const fov = state.frameOverrides[state.selectedId] || { source: 'native', autoTrim: true, centerCutout: true, tolerance: 34, hasPills: true, scale: 1, offsetX: 0, offsetY: 0 };
       document.getElementById('select-frame-source').value = fov.source;
-      document.getElementById('ctrl-frame-autotrim').checked = fov.autoTrim !== false;
+      const fit = frameFit(fov);
+      document.getElementById('ctrl-frame-fit').value = fit;
+      document.getElementById('frame-fit-status').textContent = fit === 'trim'
+        ? 'Útil para marcos con borde exterior sólido o hexágonos: se recorta el aire transparente o blanco y el borde visible se lleva al corte.'
+        : fov.open
+          ? 'Marco abierto (Full Art): se respeta su lienzo, la ilustración cubre toda la carta con sangrado y pasa por detrás del filete y del panel de reglas.'
+          : 'Se respeta el lienzo original, con su margen exterior: los anclajes quedan en los mismos mm que en su versión con borde. La ilustración llena la ventana del marco.';
       document.getElementById('ctrl-frame-cutout').checked = fov.centerCutout !== false;
       document.getElementById('ctrl-frame-tol').value = fov.tolerance ?? 34;
       document.getElementById('val-frame-tol').textContent = fov.tolerance ?? 34;
@@ -3220,18 +3308,30 @@ if (failed.length) {
       return state.artOverrides[id];
     }
     function ensureFrame(id) {
-      if (!state.frameOverrides[id]) state.frameOverrides[id] = { source: 'native', rawUrl: null, processedUrl: null, autoTrim: true, centerCutout: true, tolerance: 34, hasPills: true, scale: 1, offsetX: 0, offsetY: 0 };
+      if (!state.frameOverrides[id]) state.frameOverrides[id] = { source: 'native', rawUrl: null, processedUrl: null, fit: 'trim', autoTrim: true, centerCutout: true, tolerance: 34, hasPills: true, scale: 1, offsetX: 0, offsetY: 0 };
       return state.frameOverrides[id];
+    }
+    const frameFit = (fov) => fov?.fit || (fov?.autoTrim === false ? 'canvas' : 'trim');
+    // Encaje por defecto al cargar: un marco que ya viene en la proporción de la pieza (corte,
+    // sangrado o 3:4 / 4:3) no se recorta; el resto se recorta a su borde visible.
+    function defaultFrameFit(piece, wPx, hPx) {
+      const g = pieceGeom(piece);
+      const a = wPx / hPx;
+      const targets = [(g.W - 6) / (g.H - 6), g.W / g.H, g.W < g.H ? 3 / 4 : 4 / 3];
+      return targets.some((t) => Math.abs(a - t) / t < 0.06) ? 'canvas' : 'trim';
     }
     function reprocessCurrentFrame() {
       const p = getSelectedPiece();
       const fov = ensureFrame(p.id);
       if (!fov.rawUrl) { renderInspector(); return; }
       const seedY = pieceGeom(p).hex ? 0.41 : ({ objective: 0.42, aeterna: 0.3 }[p.family] ?? 0.34);
-      processExternalFramePng(fov.rawUrl, fov, seedY, (outUrl, meta) => {
+      processExternalFramePng(fov.rawUrl, { ...fov, fit: frameFit(fov), detectOpen: !pieceGeom(p).hex }, seedY, (outUrl, meta) => {
         if (!outUrl) { showToast(meta?.error || 'No se pudo procesar el marco'); return; }
         fov.processedUrl = outUrl;
         fov.window = meta?.window || null;
+        fov.open = Boolean(meta?.open);
+        fov.edgeColor = meta?.edgeColor || null;
+        syncLayerControls();
         renderInspector();
       });
     }
@@ -3296,14 +3396,22 @@ if (failed.length) {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        const fov = ensureFrame(state.selectedId);
-        fov.source = 'custom_png'; fov.rawUrl = r.result; fov.processedUrl = null; fov.window = null;
-        syncLayerControls(); reprocessCurrentFrame();
-        showToast(`Marco «${f.name}» cargado: recortado y con la ventana de arte perforada`);
+        const probe = new Image();
+        probe.onload = () => {
+          const piece = getSelectedPiece();
+          const fov = ensureFrame(piece.id);
+          fov.source = 'custom_png'; fov.rawUrl = r.result; fov.processedUrl = null; fov.window = null; fov.open = false; fov.edgeColor = null;
+          fov.fit = defaultFrameFit(piece, probe.width, probe.height);
+          fov.autoTrim = fov.fit === 'trim';
+          syncLayerControls(); reprocessCurrentFrame();
+          showToast(`Marco «${f.name}» cargado (${probe.width}×${probe.height} px): ${fov.fit === 'canvas' ? 'se respeta su lienzo original' : 'recortado a su borde visible'}`);
+        };
+        probe.onerror = () => showToast('No se pudo leer la imagen del marco');
+        probe.src = r.result;
       };
       r.readAsDataURL(f); e.target.value = '';
     });
-    document.getElementById('ctrl-frame-autotrim').addEventListener('change', (e) => { ensureFrame(state.selectedId).autoTrim = e.target.checked; reprocessCurrentFrame(); });
+    document.getElementById('ctrl-frame-fit').addEventListener('change', (e) => { const fov = ensureFrame(state.selectedId); fov.fit = e.target.value; fov.autoTrim = e.target.value === 'trim'; reprocessCurrentFrame(); });
     document.getElementById('ctrl-frame-cutout').addEventListener('change', (e) => { ensureFrame(state.selectedId).centerCutout = e.target.checked; reprocessCurrentFrame(); });
     document.getElementById('ctrl-frame-tol').addEventListener('input', (e) => { ensureFrame(state.selectedId).tolerance = parseInt(e.target.value, 10); document.getElementById('val-frame-tol').textContent = e.target.value; reprocessCurrentFrame(); });
     document.getElementById('ctrl-frame-haspills').addEventListener('change', (e) => { ensureFrame(state.selectedId).hasPills = e.target.checked; renderInspector(); });

@@ -69,7 +69,20 @@ Las piezas no imprimen pie («KARMANY MONSTA: …»). Para recuperarlo, `SHOW_FO
 
 ## Marcos externos
 
-En **Capa 2** se puede cargar un marco propio en PNG, JPG o WebP para cualquier familia. La web quita el fondo blanco exterior, recorta los márgenes y perfora la ventana de arte; la ilustración llena exactamente esa ventana. **Aplicar este marco a todo el tipo** lo copia a todas las piezas del mismo tipo. Para encajar los textos en el nuevo marco se usa la calibración del tipo.
+En **Capa 2** se puede cargar un marco propio en PNG, JPG o WebP para cualquier familia. La web quita el fondo blanco exterior y perfora la ventana de arte. **Aplicar este marco a todo el tipo** lo copia a todas las piezas del mismo tipo. Para encajar los textos en el nuevo marco se usa la calibración del tipo.
+
+**Encaje del marco**
+
+| Opción | Qué hace | Cuándo usarla |
+|---|---|---|
+| Recortar al borde visible (Auto-trim) | Recorta el aire transparente o blanco y lleva el borde visible al corte | Marcos con borde exterior sólido que no vienen en la proporción de la pieza; hexágonos |
+| Respetar lienzo original (Full Art sin borde) | Dibuja el lienzo completo sobre el área de corte, con su margen exterior | Marcos que ya vienen en proporción de carta (3:4 o 63 × 88 mm) |
+
+Al cargar un marco se elige sola: si su proporción coincide con la de la pieza (corte, sangrado o 3:4), se respeta el lienzo. Dos versiones de un mismo diseño (con borde y Full Art sin borde) dibujadas en el mismo lienzo dejan así el filete, el medallón, el círculo elemental y la barra de nombre en los mismos milímetros, y la calibración de Capa 3 vale para las dos. **Escala de marco** (85–115 %) y Off X/Y quedan para el ajuste fino.
+
+- **Marco abierto (Full Art):** si el marco es transparente por fuera del filete, la ilustración va a sangre completa (todo el lienzo, «cover») y se ve por detrás del filete, del panel de reglas y del pie. El fondo `#181B20` queda debajo de la ilustración.
+- **Marco con borde:** la ilustración llena la ventana perforada y los 3 mm de sangrado se rellenan con el color medio del borde exterior del marco.
+- **Fondo blanco sin alfa:** se vuelve transparente desde todo el borde y en la ventana central, solo a través de píxeles casi idénticos al blanco de las esquinas. El papel mineral (`#FAF7F2`) y los interiores oscuros (`#162033`) quedan intactos. Un PNG con alfa real se usa tal cual.
 
 Cada marco debe seguir la distribución de su familia: un marco de Karmany (hexágono de poder, círculo de elemento, banda de nivel y papel de reglas) no sirve para Entrenadores o Misiones, cuyo nombre y textos van en otras zonas. El texto de reglas es oscuro: si cae sobre el borde oscuro del marco no se lee, así que su caja tiene que quedar dentro del papel claro (normalmente con **Ancho de caja** en torno al 90 %).
 
