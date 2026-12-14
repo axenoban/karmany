@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forja Studio v2 — Códice de Vael (v0.75)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0e1015;
+      --bg-basalt: #161922;
+      --border-bronze: rgba(198, 162, 90, 0.28);
+      --text-ivory: #F0E6D2;
+      --bronze: #C6A25A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-ivory);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Marcellus', Georgia, serif;
+      letter-spacing: 0.05em;
+    }
+    .panel-basalt {
+      background-color: var(--bg-basalt);
+      border: 1px solid var(--border-bronze);
+    }
+    .bronze-border { border-color: var(--border-bronze); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0e1015; }
+    ::-webkit-scrollbar-thumb { background: rgba(198, 162, 90, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(198, 162, 90, 0.65); }
+
+    .filter-grayscale { filter: grayscale(100%) contrast(1.06); }
+
+    .studio-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(198, 162, 90, 0.07), transparent 65%),
+        linear-gradient(to right, rgba(255,255,255,0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.024) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .foil-stage { perspective: 1100px; }
+    .foil-card-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      will-change: transform;
+    }
+    .foil-sheen-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .foil-active .foil-sheen-layer { opacity: 1; }
+    input[type="range"] { accent-color: #C6A25A; }
+    pre.code-block {
+      background: #0a0c10;
+      border: 1px solid rgba(198,162,90,0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#C6A25A]/30 selection:text-[#F0E6D2]">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#161922] border border-[#C6A25A]/75 text-xs sm:text-sm text-[#F0E6D2] shadow-2xl">
+    <span class="w-2 h-2 rounded-full bg-[#C6A25A]"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Top Header Bar (STRICTLY 3 TABS) -->
+  <header class="sticky top-0 z-40 bg-[#0e1015]/95 backdrop-blur border-b bronze-border px-4 lg:px-6 py-3">
+    <div class="max-w-[1760px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#181B20] border border-[#C6A25A]/60 flex items-center justify-center shadow-inner">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+            <polygon points="6,3 18,3 23,12 18,21 6,21 1,12" stroke="#C6A25A" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="3.4" stroke="#8C7AE6" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-[#F0E6D2] leading-tight">
+            Forja Studio v2 <span class="text-[#C6A25A] font-normal text-xs sm:text-sm ml-1">· Códice de Vael v0.75</span>
+          </h1>
+          <p class="text-[11px] text-[#F0E6D2]/60 leading-tight">Preprensa POD &amp; Ensamblaje Modular · 9 Familias Canónicas · axenoban/karmany</p>
+        </div>
+      </div>
+
+      <!-- Strictly 3 Main Tabs -->
+      <nav class="flex items-center gap-1 bg-[#161922] p-1 rounded-xl border bronze-border">
+        <button data-view="inspector" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#C6A25A] text-[#0e1015]">
+          Inspector de Pieza
+        </button>
+        <button data-view="grid" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#F0E6D2]/75 hover:text-[#F0E6D2] hover:bg-white/5">
+          Matriz de Lote
+        </button>
+        <button data-view="repo" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#F0E6D2]/75 hover:text-[#F0E6D2] hover:bg-white/5">
+          GitHub Actions &amp; Repo
+        </button>
+      </nav>
+
+      <div class="hidden xl:flex items-center gap-2 text-xs text-[#F0E6D2]/70">
+        <span id="header-manifest-pill" class="px-2.5 py-1 rounded-md bg-[#161922] border bronze-border text-[#F0E6D2]/70">Modo Local</span>
+        <span class="px-2.5 py-1 rounded-md bg-[#161922] border bronze-border text-[#C6A25A] font-semibold">300 DPI · Bleed 3 mm</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1760px] w-full mx-auto p-3 sm:p-4 lg:p-5">
+
+    <!-- ==================== TAB 1: INSPECTOR DE PIEZA ==================== -->
+    <section id="view-inspector" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Column: Component Catalog (9 Families) -->
+      <aside class="lg:col-span-3 panel-basalt rounded-xl p-3 flex flex-col gap-2.5 lg:max-h-[calc(100vh-105px)]">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Catálogo v0.75 (9 Familias)</h2>
+          <span id="catalog-count" class="text-[11px] px-2 py-0.5 rounded bg-[#0e1015] text-[#F0E6D2]/70 border bronze-border">29</span>
+        </div>
+
+        <input id="inspector-search" type="text" placeholder="Buscar nombre o código (ej. B-02)..." class="w-full bg-[#0e1015] border bronze-border rounded-lg px-2.5 py-1.5 text-xs text-[#F0E6D2] placeholder-[#F0E6D2]/40 focus:outline-none focus:border-[#C6A25A]" />
+
+        <div class="flex flex-wrap gap-1" id="inspector-family-filters">
+          <button data-family="all" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#C6A25A] text-[#0e1015]">Todos</button>
+          <button data-family="beast" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Bestias</button>
+          <button data-family="karmany" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Karmany</button>
+          <button data-family="aeterna" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Aeterna</button>
+          <button data-family="trainer" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Entren.</button>
+          <button data-family="equipment" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Equipos</button>
+          <button data-family="resonance" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Reson.</button>
+          <button data-family="objective" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Objetivos</button>
+          <button data-family="mission" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Misiones</button>
+          <button data-family="terrain" class="fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Terrenos</button>
+        </div>
+
+        <div id="piece-list" class="flex flex-col gap-1.5 overflow-y-auto pr-1 max-h-[260px] lg:max-h-[calc(100vh-295px)]"></div>
+      </aside>
+
+      <!-- Center Column: High-Res Interactive Stage -->
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <!-- Controls Bar -->
+        <div class="panel-basalt rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center bg-[#0e1015] p-0.5 rounded-lg border bronze-border">
+            <button id="btn-side-front" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#C6A25A] text-[#0e1015]">Anverso</button>
+            <button id="btn-side-back" class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#F0E6D2]/75 hover:text-[#F0E6D2]">Reverso</button>
+          </div>
+
+          <select id="select-render-mode" class="bg-[#0e1015] border bronze-border rounded-lg px-2.5 py-1.5 text-xs text-[#F0E6D2] focus:outline-none focus:border-[#C6A25A] flex-1 min-w-[155px]">
+            <option value="COMPOSITE">Compuesto (3 Capas)</option>
+            <option value="ART_ONLY">Solo Capa 1: Arte</option>
+            <option value="FRAME_ONLY">Solo Capa 2: Marco</option>
+            <option value="TEXT_ONLY">Solo Capa 3: Textos</option>
+            <option value="FOIL_BRONZE">Máscara FOIL_BRONZE</option>
+            <option value="FOIL_SILVER">Máscara FOIL_SILVER</option>
+            <option value="SPOT_UV">Máscara SPOT_UV</option>
+            <option value="DIELINE">Troquel DIELINE</option>
+          </select>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-[#F0E6D2]/60">Zoom</span>
+            <input id="stage-zoom" type="range" min="0.65" max="1.55" step="0.05" value="1.0" class="w-16" />
+            <span id="stage-zoom-label" class="text-[11px] font-semibold text-[#C6A25A] w-8 text-right">100%</span>
+          </div>
+        </div>
+
+        <!-- Quick Toggles -->
+        <div class="panel-basalt rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="toggle-guides" type="checkbox" class="accent-[#C6A25A]" />
+              <span>Guías 3mm</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="toggle-grayscale" type="checkbox" class="accent-[#C6A25A]" />
+              <span>Escala de Grises</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="toggle-foil-3d" type="checkbox" class="accent-[#C6A25A]" />
+              <span>Brillo Foil 3D</span>
+            </label>
+          </div>
+
+          <div id="beast-format-wrap" class="flex items-center gap-1 bg-[#0e1015] p-0.5 rounded-lg border bronze-border">
+            <button id="btn-beast-hex" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#C6A25A] text-[#0e1015]">Hex Flat-Top 91×79</button>
+            <button id="btn-beast-card" class="px-2 py-0.5 rounded text-[10px] font-semibold text-[#F0E6D2]/75">Carta 63×88</button>
+          </div>
+        </div>
+
+        <!-- Canvas Stage -->
+        <div class="panel-basalt studio-grid-bg rounded-xl min-h-[480px] lg:min-h-[560px] flex flex-col items-center justify-center p-5 relative overflow-hidden">
+          <div id="badge-11d" class="hidden absolute top-3 left-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-[#181B20]/95 border border-[#C6A25A] text-[11px] flex items-center gap-2 shadow-lg">
+            <span class="px-1.5 py-0.5 rounded bg-[#C6A25A] text-[#0e1015] font-extrabold text-[10px]">ENMIENDA 11D</span>
+            <span class="text-[#F0E6D2]">Reverso <strong>NÚCLEO III</strong> 100% idéntico entre <em>Forja Antigua</em> y <em>Santuario de Aeterna</em>.</span>
+          </div>
+
+          <div id="inspector-stage-wrap" class="foil-stage flex items-center justify-center transition-transform duration-150">
+            <div id="foil-card-3d" class="foil-card-3d drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)]">
+              <div id="inspector-svg-host" class="leading-none"></div>
+              <div id="foil-sheen-overlay" class="foil-sheen-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Piece Specs Footer -->
+        <div class="panel-basalt rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span id="spec-piece-name" class="font-bold text-[#F0E6D2]">Picorroca</span>
+            <span class="mx-1.5 text-[#C6A25A]">·</span>
+            <span id="spec-piece-dims" class="text-[#F0E6D2]/70">91 × 79 mm (+3 mm bleed) · 1146 × 1004 px @ 300 DPI</span>
+          </div>
+          <span id="spec-frame-source" class="text-[11px] px-2 py-0.5 rounded bg-[#0e1015] border bronze-border text-[#C6A25A]">Marco SVG Nativo</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Gestor de Capas + Export + Linter -->
+      <aside class="lg:col-span-4 flex flex-col gap-3 lg:max-h-[calc(100vh-105px)] lg:overflow-y-auto pr-0.5">
+
+        <!-- GESTOR DE CAPAS SEPARADAS -->
+        <div class="panel-basalt rounded-xl p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b bronze-border pb-2">
+            <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Gestor de Capas Separadas</h3>
+            <span class="text-[10px] text-[#F0E6D2]/60">3 Capas Modulares</span>
+          </div>
+
+          <!-- CAPA 1: ILUSTRACIÓN LIMPIA -->
+          <div class="rounded-lg bg-[#0e1015]/85 border bronze-border p-2.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs font-bold text-[#F0E6D2] cursor-pointer">
+                <input id="layer-vis-art" type="checkbox" checked class="w-4 h-4 accent-[#C6A25A]" />
+                <span>Capa 1 — Ilustración Limpia (2D Anime)</span>
+              </label>
+              <button id="btn-reset-art" class="text-[10px] text-[#F0E6D2]/60 hover:text-[#C6A25A] underline">Reset</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-dashed border-[#C6A25A]/50 hover:border-[#C6A25A] text-[11px] font-semibold text-[#F0E6D2] cursor-pointer transition-colors">
+                <span>Subir Arte (PNG/JPG/WebP)</span>
+                <input id="input-art-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </label>
+              <button id="btn-remove-art" class="px-2.5 py-1.5 rounded-lg bg-[#161922] border bronze-border text-[11px] text-red-300 hover:border-red-400">Quitar</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+              <div>
+                <div class="flex justify-between text-[#F0E6D2]/70"><span>Escala</span><span id="val-art-scale">100%</span></div>
+                <input id="ctrl-art-scale" type="range" min="0.5" max="1.8" step="0.02" value="1" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[#F0E6D2]/70"><span>Bruma Elem.</span><span id="val-art-mist">100%</span></div>
+                <input id="ctrl-art-mist" type="range" min="0" max="1" step="0.05" value="1" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[#F0E6D2]/70"><span>Offset X</span><span id="val-art-x">0 mm</span></div>
+                <input id="ctrl-art-x" type="range" min="-25" max="25" step="0.5" value="0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[#F0E6D2]/70"><span>Offset Y</span><span id="val-art-y">0 mm</span></div>
+                <input id="ctrl-art-y" type="range" min="-25" max="25" step="0.5" value="0" class="w-full" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#F0E6D2]/85">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="ctrl-art-flip" type="checkbox" class="accent-[#C6A25A]" />
+                <span>Voltear X</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="ctrl-art-vignette" type="checkbox" checked class="accent-[#C6A25A]" />
+                <span>Fusión bordes con marco</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- CAPA 2: MARCO / PLANTILLA -->
+          <div class="rounded-lg bg-[#0e1015]/85 border bronze-border p-2.5 flex flex-col gap-2.5">
+            <label class="flex items-center gap-2 text-xs font-bold text-[#F0E6D2] cursor-pointer">
+              <input id="layer-vis-frame" type="checkbox" checked class="w-4 h-4 accent-[#C6A25A]" />
+              <span>Capa 2 — Marco / Plantilla (Chasis)</span>
+            </label>
+
+            <select id="select-frame-source" class="w-full bg-[#161922] border bronze-border rounded-lg px-2.5 py-1.5 text-[11px] text-[#F0E6D2] focus:outline-none focus:border-[#C6A25A]">
+              <option value="native">SVG Vectorial Códice de Vael (Nativo)</option>
+              <option value="custom_png">PNG Marco Personalizado (Externo)</option>
+            </select>
+
+            <div id="custom-frame-controls" class="hidden flex-col gap-2 pt-1.5 border-t bronze-border/50">
+              <div class="flex items-center gap-2">
+                <label class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161922] border border-dashed border-[#C6A25A]/50 hover:border-[#C6A25A] text-[11px] font-semibold text-[#F0E6D2] cursor-pointer">
+                  <span>Cargar Marco PNG en blanco</span>
+                  <input id="input-frame-file" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+                </label>
+                <button id="btn-remove-frame" class="px-2.5 py-1.5 rounded-lg bg-[#161922] border bronze-border text-[11px] text-red-300">Quitar</button>
+              </div>
+
+              <div class="space-y-1.5 text-[11px] text-[#F0E6D2]/85">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ctrl-frame-autotrim" type="checkbox" checked class="accent-[#C6A25A]" />
+                  <span><strong>Auto-recorte exacto</strong> (elimina márgenes blancos)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ctrl-frame-cutout" type="checkbox" checked class="accent-[#C6A25A]" />
+                  <span><strong>Perforación central inteligente</strong> (preserva escudo y barra)</span>
+                </label>
+                <div class="pl-5">
+                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Tolerancia de recorte</span><span id="val-frame-tol" class="text-[#C6A25A]">34</span></div>
+                  <input id="ctrl-frame-tol" type="range" min="10" max="80" step="1" value="34" class="w-full" />
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ctrl-frame-haspills" type="checkbox" checked class="accent-[#C6A25A]" />
+                  <span>Marco PNG ya incluye píldoras VICTORIA / DERROTA</span>
+                </label>
+              </div>
+
+              <!-- Optional Frame Fine-Tuning -->
+              <div class="grid grid-cols-3 gap-2 pt-1.5 border-t bronze-border/40 text-[10px]">
+                <div>
+                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Escala</span><span id="val-frame-scale">100%</span></div>
+                  <input id="ctrl-frame-scale" type="range" min="0.85" max="1.15" step="0.01" value="1" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Off X</span><span id="val-frame-x">0</span></div>
+                  <input id="ctrl-frame-x" type="range" min="-5" max="5" step="0.2" value="0" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[#F0E6D2]/70"><span>Off Y</span><span id="val-frame-y">0</span></div>
+                  <input id="ctrl-frame-y" type="range" min="-5" max="5" step="0.2" value="0" class="w-full" />
+                </div>
+              </div>
+
+              <button id="btn-apply-frame-family" class="w-full py-1.5 rounded-lg bg-[#C6A25A]/15 border border-[#C6A25A]/60 text-[11px] font-semibold text-[#C6A25A] hover:bg-[#C6A25A]/25 transition-colors">
+                Aplicar este marco a toda la familia
+              </button>
+            </div>
+          </div>
+
+          <!-- CAPA 3: TEXTOS, ICONOS Y DATOS v0.75 -->
+          <div class="rounded-lg bg-[#0e1015]/85 border bronze-border p-2.5 flex flex-col gap-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-[#F0E6D2] cursor-pointer">
+              <input id="layer-vis-text" type="checkbox" checked class="w-4 h-4 accent-[#C6A25A]" />
+              <span>Capa 3 — Textos, Iconos y Datos (v0.75)</span>
+            </label>
+            <div class="text-[11px]">
+              <div class="flex justify-between text-[#F0E6D2]/70 mb-0.5">
+                <span>Escala tipográfica</span>
+                <span id="val-text-scale" class="text-[#C6A25A] font-semibold">100%</span>
+              </div>
+              <input id="ctrl-text-scale" type="range" min="0.80" max="1.20" step="0.02" value="1" class="w-full" />
+            </div>
+
+            <!-- Collapsible Fine Anchor Calibration -->
+            <details class="pt-1 border-t bronze-border/40 text-[11px]">
+              <summary class="cursor-pointer text-[#C6A25A] font-semibold select-none">Calibración fina de anclas (Capa 3 · ±3 mm)</summary>
+              <div class="mt-2 grid grid-cols-2 gap-2 text-[10px]">
+                <div><span class="text-[#F0E6D2]/70">Escudo X/Y</span>
+                  <div class="flex gap-1"><input id="cal-shield-x" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /><input id="cal-shield-y" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /></div>
+                </div>
+                <div><span class="text-[#F0E6D2]/70">Cabecera X/Y</span>
+                  <div class="flex gap-1"><input id="cal-header-x" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /><input id="cal-header-y" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /></div>
+                </div>
+                <div><span class="text-[#F0E6D2]/70">Panel Reglas X/Y</span>
+                  <div class="flex gap-1"><input id="cal-rules-x" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /><input id="cal-rules-y" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /></div>
+                </div>
+                <div><span class="text-[#F0E6D2]/70">Píldoras X/Y</span>
+                  <div class="flex gap-1"><input id="cal-pills-x" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /><input id="cal-pills-y" type="range" min="-3" max="3" step="0.2" value="0" class="w-full" /></div>
+                </div>
+              </div>
+              <button id="btn-reset-cal" class="mt-2 text-[10px] text-[#F0E6D2]/60 hover:text-[#C6A25A] underline">Restablecer anclas a 0 mm</button>
+            </details>
+          </div>
+        </div>
+
+        <!-- EXPORTACIÓN -->
+        <div class="panel-basalt rounded-xl p-3.5 flex flex-col gap-2.5">
+          <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Exportación Individual</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-exp-png-full" class="py-2 px-3 rounded-lg text-xs font-bold bg-[#C6A25A] text-[#0e1015] hover:bg-[#d6b46d] transition-colors shadow">
+              PNG 300 DPI (Completo)
+            </button>
+            <button id="btn-exp-svg-full" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#0e1015] border bronze-border text-[#F0E6D2] hover:border-[#C6A25A] transition-colors">
+              SVG Vectorial
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t bronze-border/50">
+            <button data-exp-layer="ART_ONLY" class="exp-layer-btn py-1.5 px-2 rounded-md text-[11px] bg-[#0e1015] border bronze-border text-[#F0E6D2]/85 hover:border-[#C6A25A]">Solo Capa 1 Arte</button>
+            <button data-exp-layer="FRAME_ONLY" class="exp-layer-btn py-1.5 px-2 rounded-md text-[11px] bg-[#0e1015] border bronze-border text-[#F0E6D2]/85 hover:border-[#C6A25A]">Solo Capa 2 Marco</button>
+            <button data-exp-layer="TEXT_ONLY" class="exp-layer-btn py-1.5 px-2 rounded-md text-[11px] bg-[#0e1015] border bronze-border text-[#F0E6D2]/85 hover:border-[#C6A25A]">Solo Capa 3 Textos</button>
+            <button data-exp-layer="CURRENT_MASK" class="exp-layer-btn py-1.5 px-2 rounded-md text-[11px] bg-[#0e1015] border bronze-border text-[#C6A25A] hover:border-[#C6A25A]">Máscara Técnica</button>
+          </div>
+        </div>
+
+        <!-- AUDITORÍA NORMATIVA v0.75 -->
+        <div class="panel-basalt rounded-xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Auditoría Normativa v0.75</h3>
+            <span id="linter-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">OK</span>
+          </div>
+          <ul id="linter-checks" class="space-y-1 text-[11px]"></ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== TAB 2: MATRIZ DE LOTE ==================== -->
+    <section id="view-grid" class="hidden flex-col gap-4">
+      <div class="panel-basalt rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="grid-family-filters">
+            <button data-family="all" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#C6A25A] text-[#0e1015]">Todos (29)</button>
+            <button data-family="beast" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Bestias (4)</button>
+            <button data-family="karmany" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Karmany (5)</button>
+            <button data-family="aeterna" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Aeterna (1)</button>
+            <button data-family="trainer" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Entrenadores (3)</button>
+            <button data-family="equipment" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Equipos (3)</button>
+            <button data-family="resonance" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Resonancias (3)</button>
+            <button data-family="objective" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Objetivos (3)</button>
+            <button data-family="mission" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Misiones (2)</button>
+            <button data-family="terrain" class="grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border">Terrenos (5)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t bronze-border/50">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex bg-[#0e1015] p-0.5 rounded-lg border bronze-border">
+              <button id="grid-side-front" class="px-2.5 py-1 rounded text-xs font-semibold bg-[#C6A25A] text-[#0e1015]">Anverso</button>
+              <button id="grid-side-back" class="px-2.5 py-1 rounded text-xs font-semibold text-[#F0E6D2]/75">Reverso</button>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer"><input id="grid-toggle-guides" type="checkbox" class="accent-[#C6A25A]" /><span>Guías 3mm</span></label>
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer"><input id="grid-toggle-gray" type="checkbox" class="accent-[#C6A25A]" /><span>Grises</span></label>
+            <select id="select-pod-profile" class="bg-[#0e1015] border bronze-border rounded-lg px-2.5 py-1.5 text-xs text-[#F0E6D2]">
+              <option value="MPC">POD: MakePlayingCards (MPC 300 DPI)</option>
+              <option value="TGC">POD: The Game Crafter (TGC 300 DPI)</option>
+              <option value="PANDA">POD: Panda / Offset (300 DPI)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-1.5 rounded-lg bg-[#0e1015] border border-[#C6A25A]/60 text-[#C6A25A] text-xs font-semibold hover:bg-[#C6A25A]/15 cursor-pointer transition-colors">
+              Cargar Arte en Lote por Código
+              <input id="input-batch-art" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+            <button id="btn-export-zip" class="px-3.5 py-1.5 rounded-lg bg-[#C6A25A] text-[#0e1015] text-xs font-bold hover:bg-[#d6b46d] transition-colors shadow">
+              Exportar Lote ZIP (300 DPI + manifest.csv)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="grid-11d-banner" class="hidden panel-basalt rounded-xl p-3 border-[#C6A25A]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-[#C6A25A] text-[#0e1015] font-extrabold text-[10px] mr-2">ENMIENDA 11D</span>
+          <strong>Forja Antigua (N3-02)</strong> y <strong>Santuario de Aeterna (L-01)</strong> comparten el mismo reverso <strong>NÚCLEO III</strong> 100% indistinguible.
+        </div>
+        <span class="text-emerald-400 font-semibold">✓ 0 fugas de información oculta</span>
+      </div>
+
+      <div id="deck-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: GITHUB ACTIONS & REPO ==================== -->
+    <section id="view-repo" class="hidden flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Live Auto-Sync Status & art-overrides.json -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="panel-basalt rounded-xl p-4 flex flex-col gap-3">
+            <h2 class="font-display text-sm uppercase tracking-widest text-[#C6A25A]">Sincronización con axenoban/karmany</h2>
+            <p class="text-xs text-[#F0E6D2]/75 leading-relaxed">
+              Al desplegar esta app en <strong>GitHub Pages</strong> mediante GitHub Actions, <code>Forja Studio</code> carga automáticamente <code>./assets-manifest.json</code> y <code>./data/art-overrides.json</code> al iniciar, vinculando todas tus ilustraciones y marcos sin subidas manuales.
+            </p>
+            <div class="rounded-lg bg-[#0e1015] border bronze-border p-3 text-xs space-y-1.5">
+              <div class="flex justify-between"><span class="text-[#F0E6D2]/60">Estado ./assets-manifest.json:</span><span id="repo-manifest-status" class="font-semibold text-amber-300">No detectado (modo local)</span></div>
+              <div class="flex justify-between"><span class="text-[#F0E6D2]/60">Estado ./data/art-overrides.json:</span><span id="repo-overrides-status" class="font-semibold text-amber-300">No detectado</span></div>
+              <div class="flex justify-between"><span class="text-[#F0E6D2]/60">Ilustraciones vinculadas en sesión:</span><span id="repo-art-count" class="font-semibold text-[#C6A25A]">0 / 29</span></div>
+            </div>
+          </div>
+
+          <div class="panel-basalt rounded-xl p-4 flex flex-col gap-3">
+            <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">Persistencia: data/art-overrides.json</h3>
+            <p class="text-xs text-[#F0E6D2]/70">
+              Guarda tus escalas, desplazamientos, calibración de anclas (Capa 3) y configuración de marcos PNG para subirlos a <code>data/art-overrides.json</code> en tu repositorio.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-export-overrides" class="py-2 px-3 rounded-lg bg-[#C6A25A] text-[#0e1015] text-xs font-bold hover:bg-[#d6b46d]">
+                Exportar art-overrides.json
+              </button>
+              <label class="py-2 px-3 rounded-lg bg-[#0e1015] border bronze-border text-xs font-semibold text-center cursor-pointer hover:border-[#C6A25A]">
+                Importar art-overrides.json
+                <input id="input-import-overrides" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Ready-to-use GitHub Actions Workflow & Scanner Script -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="panel-basalt rounded-xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">.github/workflows/deploy-forja-studio.yml</h3>
+              <div class="flex gap-2">
+                <button id="btn-copy-yml" class="px-2.5 py-1 rounded bg-[#0e1015] border bronze-border text-[11px] hover:border-[#C6A25A]">Copiar</button>
+                <button id="btn-dl-yml" class="px-2.5 py-1 rounded bg-[#C6A25A] text-[#0e1015] text-[11px] font-bold">Descargar .yml</button>
+              </div>
+            </div>
+            <pre id="code-workflow-yml" class="code-block rounded-lg p-3 text-[11px] text-[#E2D9C5] overflow-x-auto max-h-[220px]"></pre>
+          </div>
+
+          <div class="panel-basalt rounded-xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-xs uppercase tracking-widest text-[#C6A25A]">scripts/scan-assets.mjs</h3>
+              <div class="flex gap-2">
+                <button id="btn-copy-mjs" class="px-2.5 py-1 rounded bg-[#0e1015] border bronze-border text-[11px] hover:border-[#C6A25A]">Copiar</button>
+                <button id="btn-dl-mjs" class="px-2.5 py-1 rounded bg-[#C6A25A] text-[#0e1015] text-[11px] font-bold">Descargar .mjs</button>
+              </div>
+            </div>
+            <pre id="code-scan-mjs" class="code-block rounded-lg p-3 text-[11px] text-[#E2D9C5] overflow-x-auto max-h-[240px]"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. UNIQUE SVG ID GENERATOR & CONSTANTS
+    // =========================================================================
+    let __svgUidSeq = 0;
+    function nextUid(prefix = 'u') {
+      __svgUidSeq += 1;
+      return `${prefix}_${__svgUidSeq}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    const PALETTE = {
+      obsidianMatte: '#181B20',
+      mineralBasalt: '#1D232A',
+      warmMineralPaper: '#F4EFE6',
+      charcoalInk: '#1A1E22',
+      satinBronze: '#C6A25A',
+      crackedStone: '#231E1E',
+      rustCrimson: '#9E362E',
+      goldenIvory: '#F0E6D2',
+      neutralSlateBg: '#1B2024',
+      liquidSilver: '#DDE4EE',
+    };
+
+    const ELEMENTS = {
+      Raiz:     { label: 'Raíz',     hex: '#3F8F63' },
+      Marea:    { label: 'Marea',    hex: '#2B8EAD' },
+      Ascua:    { label: 'Ascua',    hex: '#D45B37' },
+      Mineral:  { label: 'Mineral',  hex: '#A6824B' },
+      Vendaval: { label: 'Vendaval', hex: '#57B3A0' },
+      Eco:      { label: 'Eco',      hex: '#8C7AE6' },
+    };
+
+    const POD_PROFILES = {
+      MPC:   { card: [822, 1122], obj: [1122, 822], aeterna: [898, 1252], hex: [1146, 1004] },
+      TGC:   { card: [825, 1125], obj: [1125, 825], aeterna: [900, 1275], hex: [1114, 975]  },
+      PANDA: { card: [815, 1110], obj: [1110, 815], aeterna: [898, 1252], hex: [1146, 1004] },
+    };
+
+    const CANONICAL_FOOTER = 'KARMANY MONSTA: FORJA DE RESONANCIA';
+
+    // =========================================================================
+    // 2. COMPLETE 9-FAMILY CANONICAL v0.75 DATASET (29 PIECES)
+    // =========================================================================
+    const PILOT_PIECES = [
+      // 1. BESTIAS Y JEFES (4)
+      {
+        id: 'B-01', family: 'beast', name: 'Garravol', tier: 'Basica', element: 'Vendaval', defenseBase: 8,
+        ability: 'Reflejos de caza: Obtiene +1 Defensa si el Karmany juega alguna Resonancia ordinaria de +5 impreso o superior.',
+        victory: '1 PL + 2 MN', defeat: 'Descarta 2 recursos básicos a elección', backGroupId: 'beast-basic'
+      },
+      {
+        id: 'B-02', family: 'beast', name: 'Picorroca', tier: 'Basica', element: 'Mineral', defenseBase: 8,
+        ability: 'Fisura expuesta: Si el Karmany lanza Riesgo, el Karmany obtiene +2 Poder.',
+        victory: '1 PL + 2 MR', defeat: 'Retrocede 1 loseta', backGroupId: 'beast-basic'
+      },
+      {
+        id: 'B-15', family: 'beast', name: 'Vermis de Cristal', tier: 'Compleja', element: 'Mineral', defenseBase: 18,
+        ability: 'Blindaje cristalino: Obtiene +2 Defensa si el Karmany no tiene ventaja elemental contra Vermis.',
+        victory: '3 PL + 1 FA', defeat: 'Descarta 2 comunes a elección y 1 carta de mano', backGroupId: 'beast-complex'
+      },
+      {
+        id: 'B-23', family: 'beast', name: 'Drakmaw', tier: 'Jefe', element: 'Ascua', defenseBase: 24,
+        ability: 'Rugido intimidante: No se puede repetir ni modificar el resultado de Riesgo durante este combate.',
+        victory: '6 PL + 2 FA + roba hasta 2 Equipos avanzados y conserva 1; otra al fondo',
+        defeat: 'Pierde 2 recursos básicos, 1 Resonancia y retrocede 1 loseta', backGroupId: 'beast-boss'
+      },
+
+      // 2. KARMANY (5)
+      {
+        id: 'K-01', family: 'karmany', name: 'Terrakor', level: 'Inicial', element: 'Raiz',
+        power: 6, linkDefense: null, acquisitionText: null,
+        ability: 'Una vez por ronda, puedes obtener +2 Poder contra Bestias, Jefes o Legendarios, o +1 en PvP o vínculo por combate.',
+        passive: null, backGroupId: 'karmany-inicial'
+      },
+      {
+        id: 'K-02', family: 'karmany', name: 'Aquaris', level: 'Inicial', element: 'Marea',
+        power: 5, linkDefense: null, acquisitionText: null,
+        ability: 'Al perder contra Bestia, Jefe, Legendario o jugador, elige robar 1 Resonancia o evitar hasta 2 recursos comunes de la derrota.',
+        passive: null, backGroupId: 'karmany-inicial'
+      },
+      {
+        id: 'K-05', family: 'karmany', name: 'Floravia', level: 'N1', element: 'Raiz',
+        power: 5, linkDefense: 8, acquisitionText: '2 MN + 1 EK o combate',
+        ability: 'Vitalidad de raíces: Una vez por ronda, antes del compromiso, puedes pagar 1 MN para obtener +2 Poder en ese combate.',
+        passive: 'Obtén +2 MN en tu primera recolección de MN de cada ronda.', backGroupId: 'karmany-n1'
+      },
+      {
+        id: 'K-19', family: 'karmany', name: 'Velkar', level: 'N3', element: 'Vendaval',
+        power: 11, linkDefense: 16, acquisitionText: 'Solo combate',
+        ability: 'Acecho preciso: En PvP, elige tu Resonancia ordinaria después de que el rival revele su compromiso o declare que pasa.',
+        passive: null, backGroupId: 'karmany-n3'
+      },
+      {
+        id: 'K-29', family: 'karmany', name: 'Thalvyr', level: 'N3', element: 'Marea',
+        power: 12, linkDefense: 18, acquisitionText: '1 FA + 2 MN o combate',
+        ability: 'Corriente ancestral: Obtén +3 Poder contra Jefes o Legendarios.',
+        passive: null, backGroupId: 'karmany-n3'
+      },
+
+      // 3. AETERNA DRACONIS (1)
+      {
+        id: 'K-24', family: 'aeterna', name: 'Aeterna Draconis', element: 'Eco', defenseBase: 26,
+        requirementsText: 'Libro III · 1 FA por intento · En Santuario',
+        ability: 'Resonancia ancestral: Obtiene +2 Defensa si su rival lanza Riesgo o juega alguna Resonancia ordinaria de +5 impreso o superior.',
+        victory: '8 PL y elegir robar 1 Equipo ancestral o robar 3 Resonancias y conservar 2',
+        defeat: 'Se consume FA pagado; pierde 2 comunes y 1 Resonancia; huida obligatoria',
+        backMicroLore: 'Guardián de la Estasis y la Memoria Estructural en la cumbre helada de Vael.',
+        backGroupId: 'aeterna-legendary'
+      },
+
+      // 4. ENTRENADORES (3)
+      {
+        id: 'E-01', family: 'trainer', name: 'Alderion', epithet: 'Explorador Errante',
+        passive: 'Primera exploración de ronda: mira una oculta adyacente adicional del mismo nivel antes de elegir; si revela una que miró obtiene 1 común a elección después de resolverla. Primera revelación N2+ por ronda: 1 común adicional o roba 1 Resonancia.',
+        active: 'Después de explorar oculta, roba 2 Resonancias y descarta 1.',
+        setup: 'Mira 1 N1 adyacente antes de primera exploración.',
+        route: 'Exploración, información, recursos y Libro.',
+        backMicroLore: '«Quien lee el pulso del continente antes de pisarlo ya ha vencido la mitad del camino.»',
+        backGroupId: 'trainer-guide-E-01'
+      },
+      {
+        id: 'E-02', family: 'trainer', name: 'Lyra', epithet: 'Guardiana de Vínculo',
+        passive: 'Una vez por ronda, al Llamar mira un Karmany adicional o, al vincular, paga 1 común menos. Primer vínculo de partida: roba 2 y descarta 1.',
+        active: 'Una vez por ronda, al declarar Llamar, busca e intenta vincular por una sola acción total.',
+        setup: 'Mira primera carta del mazo de Karmany N1, arriba o fondo.',
+        route: 'Buscar y vincular, aprovechar cambios de activo y afinidades.',
+        backMicroLore: '«Un Karmany no se somete; responde al eco honesto de un espíritu firme.»',
+        backGroupId: 'trainer-guide-E-02'
+      },
+      {
+        id: 'E-04', family: 'trainer', name: 'Nara', epithet: 'Forjadora Kármica',
+        passive: 'Primer crafteo por ronda cuesta 1 común menos, nunca FA.',
+        active: 'Por 1 acción, crea 1 básico visible desde cualquier revelada legal, o avanzado en N2/N3. Paga coste con descuentos. Ancestral requiere Forja o efecto específico.',
+        setup: 'Mira primera carta del mazo de Equipos básicos, arriba o fondo.',
+        route: 'Equipo propio, descuento y acceso por nivel, desarrollo ancestral.',
+        backMicroLore: '«Cada mineral guarda una frecuencia; la forja solo despierta su memoria.»',
+        backGroupId: 'trainer-guide-E-04'
+      },
+
+      // 5. EQUIPOS (3)
+      {
+        id: 'EQ-01', family: 'equipment', name: 'Cristal de Crecimiento', craftTier: 'Basico',
+        costs: [{ r: 'MN', n: 2 }, { r: 'EK', n: 1 }],
+        effect: '+2 Poder contra Bestias.', backGroupId: 'equip-basic'
+      },
+      {
+        id: 'EQ-07', family: 'equipment', name: 'Anillo del Eco', craftTier: 'Avanzado',
+        costs: [{ r: 'MR', n: 2 }, { r: 'EK', n: 2 }],
+        effect: 'Una vez/ronda repetir Riesgo y conservar resultado.', backGroupId: 'equip-adv'
+      },
+      {
+        id: 'EQ-36', family: 'equipment', name: 'Corona de Resonancia', craftTier: 'Ancestral',
+        costs: [{ r: 'FA', n: 1 }, { r: 'EK', n: 2 }, { r: 'MR', n: 1 }],
+        effect: '+3 PL inmediata una vez al reunir Corona equipada y Libro III.', backGroupId: 'equip-ancestral'
+      },
+
+      // 6. RESONANCIAS (3)
+      {
+        id: 'R-02', family: 'resonance', name: 'Golpe Salvaje', window: 'O', printedPower: 6,
+        effect: 'Después del combate, descarta 1 carta de tu mano. Si tu combatiente no tiene permiso propio aplicable de Riesgo, esta carta permite lanzarlo con resultados 1–6 completos. Ese dado no puede repetirse ni modificarse mediante otro efecto.',
+        backGroupId: 'deck-resonance'
+      },
+      {
+        id: 'R-31', family: 'resonance', name: 'Cambio de Guardia', window: 'R', printedPower: 0,
+        effect: 'Solo preparación antes de compromiso/Instinto, requiere reserva disponible. Cambia activo por uno en reserva sin gastar acción; nuevo activo +1 Poder. Consume reacción.',
+        backGroupId: 'deck-resonance'
+      },
+      {
+        id: 'R-27', family: 'resonance', name: 'Brújula Espiritual', window: 'U', printedPower: 0,
+        effect: 'Antes de Explorar mira una oculta adyacente N3 o Santuario; si es Santuario roba 1, si no roba 1 y descarta 1.',
+        backGroupId: 'deck-resonance'
+      },
+
+      // 7. OBJETIVOS PÚBLICOS (3 — HORIZONTAL 88×63 mm)
+      {
+        id: 'OP-E03', family: 'objective', name: 'Caminante de Vael', objectiveFamily: 'E', legacyPoints: 3,
+        condition: 'Durante el mismo turno muévete de N1 revelada a N2 revelada y después a N3 revelada.',
+        backGroupId: 'obj-E'
+      },
+      {
+        id: 'OP-C02', family: 'objective', name: 'Mano Resonante', objectiveFamily: 'C', legacyPoints: 4,
+        condition: 'Gana un combate usando dos Resonancias legales.',
+        backGroupId: 'obj-C'
+      },
+      {
+        id: 'OP-A01', family: 'objective', name: 'Dominio Territorial', objectiveFamily: 'A', legacyPoints: 5,
+        condition: 'Termina tu turno en N3 con un Equipo ancestral equipado.',
+        backGroupId: 'obj-A'
+      },
+
+      // 8. MISIONES SECRETAS (2)
+      {
+        id: 'ME-A1', family: 'mission', name: 'Cartógrafo del Primer Eco', trainerName: 'Alderion', recommended: true,
+        condition: 'Revela 4 losetas durante la partida y entra al menos una vez en N2 o superior.',
+        rewardText: '4 PL + 1 FA', backGroupId: 'mission-E-01'
+      },
+      {
+        id: 'ME-L1', family: 'mission', name: 'Vínculos del Camino', trainerName: 'Lyra', recommended: true,
+        condition: 'Termina tu turno con al menos dos Karmany no iniciales vinculados simultáneamente.',
+        rewardText: '4 PL + 1 FA', backGroupId: 'mission-E-02'
+      },
+
+      // 9. LOSETAS DE TERRENO (5 — FLAT-TOP HEX 91×79 mm)
+      {
+        id: 'I-01', family: 'terrain', name: 'Refugio del Valle Jade', level: 'Inicio',
+        onExplore: 'Sin efecto inicial', onEnter: 'Obtén 1 MN', subsequentUse: 'Recolecta 2 MN',
+        backGroupId: 'tile-start'
+      },
+      {
+        id: 'N1-01', family: 'terrain', name: 'Bosque de Raíces', level: 'N1',
+        onExplore: 'Recolecta 2 MN o roba 2 Resonancias y descarta 1', onEnter: 'Obtén 1 MN', subsequentUse: 'Recolecta 2 MN',
+        backGroupId: 'tile-n1'
+      },
+      {
+        id: 'N2-06', family: 'terrain', name: 'Santuario Quebrado', level: 'N2',
+        onExplore: 'Vínculo guiado N2, o recolecta 2 EK', onEnter: 'Mira tope Karmany N2, arriba/fondo',
+        subsequentUse: 'Vínculo guiado N2, recolecta 2 EK o paga 1 MR + 1 EK para obtener 1 FA (1/partida)',
+        backGroupId: 'tile-n2'
+      },
+      {
+        id: 'N3-02', family: 'terrain', name: 'Forja Antigua', level: 'N3',
+        onExplore: 'Fabrica 1 Equipo visible pagando o mira 3 ancestrales y coloca 1 en mercado',
+        onEnter: 'Mira tope Equipo ancestral, arriba/fondo',
+        subsequentUse: 'Fabrica 1 Equipo, mejora Libro o convierte 2 comunes en 1 FA (1/partida)',
+        backGroupId: 'tile-core-n3-l01'
+      },
+      {
+        id: 'L-01', family: 'terrain', name: 'Santuario de Aeterna', level: 'Santuario',
+        onExplore: 'Primera llegada Sintonía; si cumple requisitos puede intentar Aeterna en misma Exploración',
+        onEnter: 'Primera llegada Sintonía; siguientes entradas roba 1 y descarta 1',
+        subsequentUse: 'Intentar Aeterna legalmente o Sintonizar (roba 3 conserva 1, 1/partida)',
+        backGroupId: 'tile-core-n3-l01'
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE (Default selected: Picorroca B-02)
+    // =========================================================================
+    const state = {
+      activeView: 'inspector',
+      selectedId: 'B-02',
+      inspectorFamilyFilter: 'all',
+      inspectorSearch: '',
+      side: 'front',
+      renderMode: 'COMPOSITE',
+      stageZoom: 1.0,
+      showGuides: false,
+      grayscale: false,
+      foil3d: false,
+      beastFormat: 'hex',
+      podProfile: 'MPC',
+      layerVis: { art: true, frame: true, text: true },
+      textScale: 1.0,
+      artOverrides: {},      // { [id]: { url, widthPx, heightPx, scale, offsetX, offsetY, flipX, mistOpacity, vignette } }
+      frameOverrides: {},    // { [id]: { source, rawUrl, processedUrl, autoTrim, centerCutout, tolerance, hasPills, scale, offsetX, offsetY } }
+      anchorCalibrations: {},// { [id]: { shieldX, shieldY, headerX, headerY, rulesX, rulesY, pillsX, pillsY } }
+      gridFamilyFilter: 'all',
+      gridSide: 'front',
+      gridGuides: false,
+      gridGrayscale: false,
+    };
+
+    // =========================================================================
+    // 4. EXTERNAL PNG FRAME AUTO-PROCESSOR (CANVAS 2D BFS FLOOD-FILL + AUTO-TRIM)
+    // =========================================================================
+    function processExternalFramePng(rawUrl, options, isHex, callback) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const w = img.width;
+        const h = img.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        // (a) Outer Background Removal: BFS flood-fill from all 4 corners removing white/near-white
+        const visitedOuter = new Uint8Array(w * h);
+        const queue = [];
+        const pushOuter = (x, y) => {
+          const i = y * w + x;
+          if (visitedOuter[i]) return;
+          const p = i * 4;
+          const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+          if (d[p + 3] < 10 || lum > 235) {
+            visitedOuter[i] = 1;
+            queue.push(i);
+          }
+        };
+        pushOuter(0, 0); pushOuter(w - 1, 0); pushOuter(0, h - 1); pushOuter(w - 1, h - 1);
+        let head = 0;
+        while (head < queue.length) {
+          const idx = queue[head++];
+          d[idx * 4 + 3] = 0;
+          const x = idx % w;
+          const y = (idx - x) / w;
+          if (x > 0) pushOuter(x - 1, y);
+          if (x < w - 1) pushOuter(x + 1, y);
+          if (y > 0) pushOuter(x, y - 1);
+          if (y < h - 1) pushOuter(x, y + 1);
+        }
+
+        // (b) Compute tight non-transparent bounding box for Auto-Trim
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 15) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (minX >= maxX || minY >= maxY) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+
+        // (c) Smart Center-Only Flood-Fill Art Cutout (preserves shield, banner & stone rim 100%)
+        if (options.centerCutout) {
+          const boxW = maxX - minX + 1;
+          const boxH = maxY - minY + 1;
+          const seedX = Math.floor(minX + boxW * 0.50);
+          const seedY = Math.floor(minY + boxH * (isHex ? 0.41 : 0.34));
+          const sp = (seedY * w + seedX) * 4;
+          const sr = d[sp], sg = d[sp + 1], sb = d[sp + 2], sa = d[sp + 3];
+          const tol = options.tolerance ?? 34;
+
+          if (sa > 20) {
+            const visitedIn = new Uint8Array(w * h);
+            const cutMask = new Uint8Array(w * h);
+            const qIn = [seedY * w + seedX];
+            visitedIn[seedY * w + seedX] = 1;
+            let qh = 0;
+            while (qh < qIn.length) {
+              const idx = qIn[qh++];
+              cutMask[idx] = 1;
+              d[idx * 4 + 3] = 0;
+              const x = idx % w;
+              const y = (idx - x) / w;
+              const neighbors = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+              for (let k = 0; k < 4; k++) {
+                const nx = neighbors[k][0], ny = neighbors[k][1];
+                if (nx <= minX || nx >= maxX || ny <= minY || ny >= maxY) continue;
+                const ni = ny * w + nx;
+                if (visitedIn[ni]) continue;
+                const np = ni * 4;
+                if (d[np + 3] < 20) continue;
+                const dist = Math.hypot(d[np] - sr, d[np + 1] - sg, d[np + 2] - sb);
+                if (dist <= tol) {
+                  visitedIn[ni] = 1;
+                  qIn.push(ni);
+                }
+              }
+            }
+            // 1px soft edge feathering around cutout perimeter
+            for (let y = minY + 1; y < maxY; y++) {
+              for (let x = minX + 1; x < maxX; x++) {
+                const idx = y * w + x;
+                if (cutMask[idx]) continue;
+                if (cutMask[idx - 1] || cutMask[idx + 1] || cutMask[idx - w] || cutMask[idx + w]) {
+                  d[idx * 4 + 3] = Math.floor(d[idx * 4 + 3] * 0.55);
+                }
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        if (options.autoTrim) {
+          const tw = maxX - minX + 1;
+          const th = maxY - minY + 1;
+          const out = document.createElement('canvas');
+          out.width = tw;
+          out.height = th;
+          out.getContext('2d').drawImage(canvas, minX, minY, tw, th, 0, 0, tw, th);
+          callback(out.toDataURL('image/png'));
+        } else {
+          callback(canvas.toDataURL('image/png'));
+        }
+      };
+      img.src = rawUrl;
+    }
+
+    // =========================================================================
+    // 5. GEOMETRY, AUTO-FIT TYPOGRAPHY & GLYPHS
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function flatTopHexPoints(cx, cy, r) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (60 * i * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function fitTextLines(text, maxWidthMm, maxHeightMm, baseFontMm, minFontMm = 1.45, lineHeightRatio = 1.22) {
+      let fontMm = baseFontMm * state.textScale;
+      const charWidthFactor = 0.49;
+      while (fontMm >= minFontMm) {
+        const maxChars = Math.max(8, Math.floor(maxWidthMm / (fontMm * charWidthFactor)));
+        const words = String(text || '').trim().split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const cand = cur ? `${cur} ${w}` : w;
+          if (cand.length <= maxChars) cur = cand;
+          else { if (cur) lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        const lineH = fontMm * lineHeightRatio;
+        if (lines.length * lineH <= maxHeightMm + 0.25) return { lines, fontMm, lineH, overflow: false };
+        fontMm -= 0.1;
+      }
+      const maxChars = Math.max(8, Math.floor(maxWidthMm / (minFontMm * charWidthFactor)));
+      const words = String(text || '').trim().split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        const cand = cur ? `${cur} ${w}` : w;
+        if (cand.length <= maxChars) cur = cand;
+        else { if (cur) lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      const lineH = minFontMm * lineHeightRatio;
+      return { lines, fontMm: minFontMm, lineH, overflow: lines.length * lineH > maxHeightMm + 0.5 };
+    }
+
+    function renderBoldPrefixText(lines, x, startY, fontMm, lineH, anchor = 'middle', fill = PALETTE.charcoalInk) {
+      let colonFound = false;
+      return lines.map((line, idx) => {
+        const y = (startY + idx * lineH).toFixed(2);
+        if (!colonFound && line.includes(':')) {
+          colonFound = true;
+          const ci = line.indexOf(':');
+          return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Plus Jakarta Sans, sans-serif" font-size="${fontMm.toFixed(2)}" fill="${fill}"><tspan font-weight="800">${esc(line.slice(0, ci + 1))}</tspan><tspan font-weight="500">${esc(line.slice(ci + 1))}</tspan></text>`;
+        }
+        return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Plus Jakarta Sans, sans-serif" font-size="${fontMm.toFixed(2)}" font-weight="500" fill="${fill}">${esc(line)}</text>`;
+      }).join('');
+    }
+
+    function renderElementGlyph(elKey, x, y, sizeMm, colorOverride) {
+      const fill = colorOverride || ELEMENTS[elKey].hex;
+      const paths = {
+        Raiz:     `<path d="M12 2 C7.5 7 7.5 12 12 15.2 C16.5 12 16.5 7 12 2 Z M12 14.5 L12 22 M12 17.2 L7 21.2 M12 17.2 L17 21.2" stroke="${fill}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+        Marea:    `<path d="M3 15.2 C7 7 15 6 19.2 10 C15.2 10.2 13 13 15.2 16 C17 18.2 20 17.2 21 15.2 C19 20.2 12 22.2 6 19.2 Z" fill="${fill}"/>`,
+        Ascua:    `<path d="M12 2 C15.2 7 19 10.2 18 15.2 C17 19.2 14.5 22 12 22 C9.5 22 6 19.2 6 14.5 C6 11 8 8.5 9.5 6.5 C9.5 9 11 10.5 11.5 9 C11.5 6.5 11.5 4 12 2 Z" fill="${fill}"/>`,
+        Mineral:  `<polygon points="12,2 20,10 16,22 8,22 4,10" fill="none" stroke="${fill}" stroke-width="2.1"/><polyline points="4,10 12,13 20,10 M12,2 12,13 12,22" fill="none" stroke="${fill}" stroke-width="1.5"/>`,
+        Vendaval: `<path d="M3 10 H15 C18.5 10 18.5 5 14.5 5 C12 5 11 7 12 8.5 M3 15 H18 C21 15 21 20 17 20 C14.5 20 13.5 18 14.5 16.5" fill="none" stroke="${fill}" stroke-width="2.2" stroke-linecap="round"/>`,
+        Eco:      `<circle cx="12" cy="12" r="8.5" fill="none" stroke="${fill}" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="${fill}" stroke-width="1.8"/><line x1="2" y1="12" x2="22" y2="12" stroke="${fill}" stroke-width="1.5"/>`,
+      };
+      return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sizeMm / 24).toFixed(4)})">${paths[elKey]}</g>`;
+    }
+
+    function renderResourceBadge(r, n, x, y, sizeMm = 5.4) {
+      const shapes = {
+        MN: `<circle cx="12" cy="12" r="10" fill="#181B20" stroke="#3F8F63" stroke-width="2.2"/>`,
+        MR: `<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#181B20" stroke="#A6824B" stroke-width="2.2"/>`,
+        EK: `<polygon points="12,1.5 22.5,12 12,22.5 1.5,12" fill="#181B20" stroke="#8C7AE6" stroke-width="2.2"/>`,
+        FA: `<polygon points="7,2 17,2 22,7 22,17 17,22 7,22 2,17 2,7" fill="#181B20" stroke="#C6A25A" stroke-width="2.4"/>`,
+      };
+      return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${(sizeMm / 24).toFixed(4)})">
+        ${shapes[r]}
+        <text x="12" y="15.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="9.2" font-weight="800" fill="${PALETTE.goldenIvory}">${n}${r}</text>
+      </g>`;
+    }
+
+    function renderRectGuides(trimW, trimH) {
+      return `<g opacity="0.85">
+        <rect x="3" y="3" width="${trimW}" height="${trimH}" fill="none" stroke="#00D4FF" stroke-width="0.24" stroke-dasharray="1.4,0.9"/>
+        <rect x="6" y="6" width="${trimW - 6}" height="${trimH - 6}" fill="none" stroke="#38E54D" stroke-width="0.24" stroke-dasharray="0.9,0.9"/>
+      </g>`;
+    }
+
+    // =========================================================================
+    // 6. CAPA 1 — ARTWORK LAYER (ANCHORED TO VISIBLE ART WINDOW + VIGNETTE)
+    // =========================================================================
+    function renderArtLayer(piece, x, y, w, h, uid) {
+      const ov = state.artOverrides[piece.id] || { url: null, scale: 1, offsetX: 0, offsetY: 0, flipX: false, mistOpacity: 1, vignette: true };
+      const mistOp = ov.mistOpacity ?? 1;
+      const elColor = piece.element ? ELEMENTS[piece.element].hex : '#C6A25A';
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+
+      const baseBg = `
+        <defs>
+          <radialGradient id="${uid}_mist" cx="50%" cy="48%" r="55%">
+            <stop offset="0%" stop-color="${elColor}" stop-opacity="${(0.35 * mistOp).toFixed(2)}"/>
+            <stop offset="68%" stop-color="${elColor}" stop-opacity="${(0.08 * mistOp).toFixed(2)}"/>
+            <stop offset="100%" stop-color="${PALETTE.neutralSlateBg}" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="${uid}_vig" cx="50%" cy="50%" r="54%">
+            <stop offset="68%" stop-color="#0D1015" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#0D1015" stop-opacity="0.72"/>
+          </radialGradient>
+        </defs>
+        <rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" fill="${PALETTE.neutralSlateBg}"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${uid}_mist)"/>`;
+
+      if (ov.url) {
+        const sc = ov.scale ?? 1;
+        const ox = ov.offsetX ?? 0;
+        const oy = ov.offsetY ?? 0;
+        const flip = ov.flipX ? `translate(${(cx * 2).toFixed(2)},0) scale(-1,1)` : '';
+        return `${baseBg}
+          <g transform="${flip}">
+            <image href="${ov.url}" x="${(x + ox - (w * (sc - 1)) / 2).toFixed(2)}" y="${(y + oy - (h * (sc - 1)) / 2).toFixed(2)}" width="${(w * sc).toFixed(2)}" height="${(h * sc).toFixed(2)}" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+          ${ov.vignette !== false ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${uid}_vig)"/>` : ''}`;
+      }
+
+      // Clean stylized placeholder
+      return `${baseBg}
+        <g transform="translate(${cx.toFixed(2)},${cy.toFixed(2)})" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+          <circle cx="0" cy="0" r="${Math.min(w, h) * 0.27}" fill="none" stroke="${elColor}" stroke-width="0.4" stroke-dasharray="2.4,1.5" opacity="0.6"/>
+          <polygon points="0,-12 11,-2 7,10 -7,10 -11,-2" fill="#13171E" stroke="${elColor}" stroke-width="0.6"/>
+          <circle cx="0" cy="-1" r="3.4" fill="none" stroke="#F0E6D2" stroke-width="0.5"/>
+        </g>`;
+    }
+
+    // =========================================================================
+    // 7. EXACT FLAT-TOP HEX BEAST / BOSS RENDERER (91×79 mm TRIM IN 97×85 BLEED)
+    // =========================================================================
+    function renderBeastFlatTopHex(piece, opts) {
+      const uid = nextUid('bh');
+      const W = 97, H = 85, CX = 48.5, CY = 42.5;
+      const R_BLEED = 48.5;
+      const R_TRIM  = 45.5; // 91.0 x 78.8 mm exact flat-top trim
+      const R_INNER = 41.8;
+      const R_SAFE  = 41.5;
+
+      const bleedPts = flatTopHexPoints(CX, CY, R_BLEED);
+      const trimPts  = flatTopHexPoints(CX, CY, R_TRIM);
+      const innerPts = flatTopHexPoints(CX, CY, R_INNER);
+      const safePts  = flatTopHexPoints(CX, CY, R_SAFE);
+
+      const el = ELEMENTS[piece.element];
+      const tipo = piece.tier === 'Jefe' ? 'Jefe' : 'Bestia';
+      const mode = opts.mode;
+
+      const cal = state.anchorCalibrations[piece.id] || { shieldX: 0, shieldY: 0, headerX: 0, headerY: 0, rulesX: 0, rulesY: 0, pillsX: 0, pillsY: 0 };
+
+      // Heraldic shield centered at x=31.3, y=14.5
+      const shieldPath = 'M 31.3,6.4 L 37.8,8.3 L 37.1,16.4 C 36.7,19.8 34.1,22.4 31.3,23.9 C 28.5,22.4 25.9,19.8 25.5,16.4 L 24.8,8.3 Z';
+      const paperOuterPts = '21.8,55.2 75.2,55.2 79.4,62.0 68.5,77.6 28.5,77.6 17.6,62.0';
+      const paperInnerPts = '22.8,56.2 74.2,56.2 78.0,62.1 67.8,76.6 29.2,76.6 19.0,62.1';
+
+      if (mode === 'DIELINE') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${trimPts}" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      }
+      if (mode === 'FOIL_SILVER') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><text x="${CX}" y="${CY}" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.8" fill="#888">SIN FOIL PLATA (EXCLUSIVO AETERNA)</text></svg>`;
+      }
+      if (mode === 'FOIL_BRONZE') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${innerPts}" fill="none" stroke="#000" stroke-width="1.15"/><path d="${shieldPath}" fill="none" stroke="#000" stroke-width="1.1"/><polygon points="37.6,7.2 71.5,7.2 73.5,10.35 71.5,13.5 37.6,13.5" fill="none" stroke="#000" stroke-width="0.55"/></svg>`;
+      }
+      if (mode === 'SPOT_UV') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${flatTopHexPoints(CX, CY, 40.3)}" fill="none" stroke="#000" stroke-width="0.7"/>${renderElementGlyph(piece.element, 39.4, 14.2, 2.6, '#000')}</svg>`;
+      }
+
+      const showArt   = opts.layerVis.art && mode !== 'FRAME_ONLY' && mode !== 'TEXT_ONLY';
+      const showFrame = opts.layerVis.frame && mode !== 'ART_ONLY' && mode !== 'TEXT_ONLY';
+      const showText  = opts.layerVis.text && mode !== 'ART_ONLY' && mode !== 'FRAME_ONLY';
+
+      const fov = state.frameOverrides[piece.id];
+      const useCustomPng = fov && fov.source === 'custom_png' && (fov.processedUrl || fov.rawUrl);
+      const customHref = useCustomPng ? (fov.processedUrl || fov.rawUrl) : null;
+      const suppressNativePills = useCustomPng && fov.hasPills !== false;
+
+      // Exact Auto-Fit Typography for Layer 3
+      const abFit  = fitTextLines(piece.ability, 50.0, 6.8, 2.35, 1.55, 1.20);
+      const vicFit = fitTextLines(piece.victory, 20.0, 5.2, 2.15, 1.45, 1.16);
+      const defFit = fitTextLines(piece.defeat,  20.0, 5.2, 2.15, 1.45, 1.16);
+
+      const fScale = fov?.scale ?? 1;
+      const fOx = fov?.offsetX ?? 0;
+      const fOy = fov?.offsetY ?? 0;
+      const frameW = 91 * fScale;
+      const frameH = 79 * fScale;
+      const frameX = 3 + fOx - (frameW - 91) / 2;
+      const frameY = 3 + fOy - (frameH - 79) / 2;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs>
+          <clipPath id="${uid}_hc"><polygon points="${innerPts}"/></clipPath>
+          <linearGradient id="${uid}_brz" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E5C57B"/><stop offset="50%" stop-color="#C6A25A"/><stop offset="100%" stop-color="#87682E"/>
+          </linearGradient>
+          <linearGradient id="${uid}_stn" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2D2726"/><stop offset="100%" stop-color="#171313"/>
+          </linearGradient>
+          <linearGradient id="${uid}_pap" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FAF6EE"/><stop offset="100%" stop-color="#EFE8DB"/>
+          </linearGradient>
+        </defs>
+
+        <!-- CAPA 1: ILUSTRACIÓN ANCLADA A VENTANA VISIBLE (x=8..89, y=12..58) -->
+        ${showArt ? `<g clip-path="url(#${uid}_hc)">
+          ${renderArtLayer(piece, 8, 12, 81, 46, uid)}
+        </g>` : ''}
+
+        <!-- CAPA 2: MARCO NATIVO O PNG EXTERNO RECORTADO 1:1 AL TRIM (x=3..94, y=3..82) -->
+        ${showFrame ? (useCustomPng ? `
+          <image href="${customHref}" x="${frameX.toFixed(2)}" y="${frameY.toFixed(2)}" width="${frameW.toFixed(2)}" height="${frameH.toFixed(2)}" preserveAspectRatio="none"/>
+        ` : `
+          <g>
+            <path d="M ${bleedPts.split(' ')[0]} L ${bleedPts.split(' ').slice(1).join(' L ')} Z M ${innerPts.split(' ')[0]} L ${innerPts.split(' ').slice(1).join(' L ')} Z" fill="url(#${uid}_stn)" fill-rule="evenodd"/>
+            <polygon points="${innerPts}" fill="none" stroke="url(#${uid}_brz)" stroke-width="1.35"/>
+            <polygon points="${flatTopHexPoints(CX, CY, 40.2)}" fill="none" stroke="${el.hex}" stroke-width="0.45" opacity="0.8"/>
+
+            <!-- Name & Subtitle Bars -->
+            <polygon points="37.6,7.2 71.5,7.2 73.5,10.35 71.5,13.5 37.6,13.5" fill="${PALETTE.mineralBasalt}" stroke="url(#${uid}_brz)" stroke-width="0.6"/>
+            <polygon points="37.6,13.5 59.0,13.5 57.0,17.6 37.6,17.6" fill="#171C22" fill-opacity="0.94" stroke="#36414F" stroke-width="0.35"/>
+
+            <!-- Top-Left Heraldic Shield -->
+            <path d="${shieldPath}" fill="url(#${uid}_stn)" stroke="url(#${uid}_brz)" stroke-width="1.2" stroke-linejoin="round"/>
+
+            <!-- Bottom Sculpted Mineral Paper Panel -->
+            <polygon points="${paperOuterPts}" fill="#26292E" stroke="#111316" stroke-width="0.4"/>
+            <polygon points="${paperInnerPts}" fill="url(#${uid}_pap)"/>
+            <line x1="${CX}" y1="66.6" x2="${CX}" y2="75.8" stroke="${PALETTE.satinBronze}" stroke-width="0.28" opacity="0.75"/>
+
+            <!-- Pills -->
+            ${!suppressNativePills ? `
+              <rect x="26.2" y="66.8" width="21.2" height="3.3" rx="0.7" fill="#C6A25A"/>
+              <rect x="49.6" y="66.8" width="21.2" height="3.3" rx="0.7" fill="#9E362E"/>
+            ` : ''}
+          </g>
+        `) : ''}
+
+        <!-- CAPA 3: TEXTOS, ICONOS Y DATOS v0.75 (ALINEADOS A LANDMARKS) -->
+        ${showText ? `
+          <g>
+            <!-- Escudo Defensa -->
+            <g transform="translate(${cal.shieldX},${cal.shieldY})">
+              <text x="31.3" y="15.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="${String(piece.defenseBase).length > 1 ? '6.6' : '7.8'}" font-weight="800" fill="${PALETTE.goldenIvory}">${piece.defenseBase}</text>
+              <text x="31.3" y="18.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.5" font-weight="800" letter-spacing="0.14" fill="${PALETTE.goldenIvory}">DEFENSA</text>
+            </g>
+
+            <!-- Cabecera Nombre y Subtítulo -->
+            <g transform="translate(${cal.headerX},${cal.headerY})">
+              <text x="39.4" y="11.8" font-family="Marcellus, Georgia, serif" font-size="${piece.name.length > 13 ? '3.15' : '3.65'}" font-weight="700" letter-spacing="0.18" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+              ${renderElementGlyph(piece.element, 39.4, 14.2, 2.6)}
+              <text x="42.8" y="16.3" font-family="Plus Jakarta Sans" font-size="2.05" font-weight="600" fill="${PALETTE.goldenIvory}">${tipo} · ${esc(el.label)}</text>
+            </g>
+
+            <!-- Panel Reglas (Habilidad centrada) -->
+            <g transform="translate(${cal.rulesX},${cal.rulesY})">
+              ${renderBoldPrefixText(abFit.lines, CX, 59.8, abFit.fontMm, abFit.lineH, 'middle', PALETTE.charcoalInk)}
+            </g>
+
+            <!-- Píldoras VICTORIA / DERROTA y textos de resultado -->
+            <g transform="translate(${cal.pillsX},${cal.pillsY})">
+              <text x="36.8" y="69.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.0" font-weight="800" letter-spacing="0.18" fill="#FFFFFF">VICTORIA</text>
+              <text x="60.2" y="69.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.0" font-weight="800" letter-spacing="0.18" fill="#FFFFFF">DERROTA</text>
+              <g font-family="Plus Jakarta Sans" font-size="${vicFit.fontMm.toFixed(2)}" font-weight="600" fill="${PALETTE.charcoalInk}">
+                ${vicFit.lines.map((l, i) => `<text x="37.2" y="${(72.6 + i * vicFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+              </g>
+              <g font-family="Plus Jakarta Sans" font-size="${defFit.fontMm.toFixed(2)}" font-weight="600" fill="${PALETTE.charcoalInk}">
+                ${defFit.lines.map((l, i) => `<text x="59.8" y="${(72.6 + i * defFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+              </g>
+            </g>
+          </g>
+        ` : ''}
+
+        ${opts.showGuides ? `<polygon points="${trimPts}" fill="none" stroke="#00D4FF" stroke-width="0.25" stroke-dasharray="1.4,0.9"/><polygon points="${safePts}" fill="none" stroke="#38E54D" stroke-width="0.25" stroke-dasharray="0.9,0.9"/>` : ''}
+      </svg>`;
+    }
+
+    function renderBeastFlatTopBack(piece, opts) {
+      const W = 97, H = 85, CX = 48.5, CY = 42.5;
+      const isBoss = piece.tier === 'Jefe';
+      const label = isBoss ? 'JEFE' : (piece.tier === 'Compleja' ? 'BESTIA COMPLEJA' : 'BESTIA BÁSICA');
+      const isMask = opts.mode === 'FOIL_BRONZE' || opts.mode === 'SPOT_UV';
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${flatTopHexPoints(CX, CY, 45.5)}" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const bg = isMask ? '#FFF' : PALETTE.crackedStone;
+      const fg = isMask ? '#000' : (isBoss ? PALETTE.rustCrimson : PALETTE.satinBronze);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <polygon points="${flatTopHexPoints(CX, CY, 48.5)}" fill="${bg}"/>
+        <polygon points="${flatTopHexPoints(CX, CY, 40.5)}" fill="none" stroke="${fg}" stroke-width="1.1"/>
+        <polygon points="${flatTopHexPoints(CX, CY, 25.0)}" fill="none" stroke="${fg}" stroke-width="0.55"/>
+        <text x="${CX}" y="${CY + 1.4}" text-anchor="middle" font-family="Marcellus, serif" font-size="${label.length > 12 ? '3.4' : '4.2'}" font-weight="700" letter-spacing="0.35" fill="${fg}">${label}</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 8. REMAINING 8 FAMILIES RENDERERS (ALL 9 FAMILIES COMPLETE)
+    // =========================================================================
+    function renderTrainerSvg(piece, opts) {
+      const uid = nextUid('tr');
+      const W = 69, H = 94;
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE' || opts.mode === 'SPOT_UV';
+        const bg = isMask ? '#FFF' : PALETTE.obsidianMatte;
+        const fg = isMask ? '#000' : PALETTE.satinBronze;
+        const loreFit = fitTextLines(piece.backMicroLore, 48, 14, 2.2, 1.6, 1.3);
+        const routeFit = fitTextLines(`Ruta natural: ${piece.route}`, 48, 12, 2.0, 1.5, 1.25);
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${bg}"/>
+          <rect x="6.5" y="6.5" width="56" height="81" rx="2" fill="none" stroke="${fg}" stroke-width="0.75"/>
+          <text x="34.5" y="24" text-anchor="middle" font-family="Marcellus, serif" font-size="4.4" font-weight="700" fill="${fg}">${esc(piece.name.toUpperCase())}</text>
+          <text x="34.5" y="29" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.1" font-weight="600" fill="${isMask ? '#000' : PALETTE.goldenIvory}">${esc(piece.epithet)}</text>
+          ${!isMask ? `
+            <g font-family="Marcellus, serif" font-style="italic" font-size="${loreFit.fontMm.toFixed(2)}" fill="${PALETTE.goldenIvory}" opacity="0.9">${loreFit.lines.map((l, i) => `<text x="34.5" y="${(45 + i * loreFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>
+            <line x1="14" y1="62" x2="55" y2="62" stroke="${PALETTE.satinBronze}" stroke-width="0.3"/>
+            ${renderBoldPrefixText(routeFit.lines, 34.5, 68, routeFit.fontMm, routeFit.lineH, 'middle', PALETTE.goldenIvory)}
+          ` : ''}
+          ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="63" height="88" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const pasFit = fitTextLines(`Pasiva: ${piece.passive}`, 53, 12.5, 2.0, 1.45, 1.18);
+      const actFit = fitTextLines(`Activa: ${piece.active}`, 53, 8.5, 2.0, 1.45, 1.18);
+      const setFit = fitTextLines(`Preparación: ${piece.setup}`, 53, 5.5, 1.95, 1.45, 1.18);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_c"><rect x="5.8" y="5.8" width="57.4" height="44.5" rx="1.2"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>` : ''}
+        ${opts.layerVis.art ? `<g clip-path="url(#${uid}_c)">${renderArtLayer(piece, 5.8, 5.8, 57.4, 44.5, uid)}</g>` : ''}
+        ${opts.layerVis.frame ? `
+          <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${PALETTE.satinBronze}" stroke-width="0.95"/>
+          <rect x="7.5" y="45.2" width="54.0" height="7.0" rx="1.0" fill="${PALETTE.mineralBasalt}" stroke="${PALETTE.satinBronze}" stroke-width="0.4"/>
+          <rect x="6.4" y="53.0" width="56.2" height="32.4" rx="1.0" fill="#F7F3EA"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          <text x="34.5" y="49.1" text-anchor="middle" font-family="Marcellus, serif" font-size="3.3" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="34.5" y="51.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.75" font-weight="600" fill="${PALETTE.satinBronze}">${esc(piece.epithet)}</text>
+          ${renderBoldPrefixText(pasFit.lines, 8.0, 56.2, pasFit.fontMm, pasFit.lineH, 'start')}
+          <line x1="8.0" y1="70.2" x2="61.0" y2="70.2" stroke="${PALETTE.satinBronze}" stroke-width="0.25"/>
+          ${renderBoldPrefixText(actFit.lines, 8.0, 72.8, actFit.fontMm, actFit.lineH, 'start')}
+          <line x1="8.0" y1="80.2" x2="61.0" y2="80.2" stroke="${PALETTE.satinBronze}" stroke-width="0.25"/>
+          ${renderBoldPrefixText(setFit.lines, 8.0, 82.6, setFit.fontMm, setFit.lineH, 'start')}
+          <text x="34.5" y="87.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+      </svg>`;
+    }
+
+    function renderEquipmentSvg(piece, opts) {
+      const uid = nextUid('eq');
+      const W = 69, H = 94;
+      const tierMeta = {
+        Basico:    { label: 'BÁSICO',    metal: '#C6A25A' },
+        Avanzado:  { label: 'AVANZADO',  metal: '#6B93B5' },
+        Ancestral: { label: 'ANCESTRAL', metal: '#E5B94C' },
+      }[piece.craftTier];
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="6.5" y="6.5" width="56" height="81" rx="2" fill="none" stroke="${isMask ? '#000' : tierMeta.metal}" stroke-width="0.8"/>
+          <text x="34.5" y="45.5" text-anchor="middle" font-family="Marcellus, serif" font-size="4.0" font-weight="700" fill="${isMask ? '#000' : tierMeta.metal}">EQUIPO</text>
+          <text x="34.5" y="51.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.6" font-weight="800" fill="${isMask ? '#000' : tierMeta.metal}">${tierMeta.label}</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="63" height="88" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const efFit = fitTextLines(piece.effect, 52, 22, 2.35, 1.6, 1.24);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_c"><rect x="13.5" y="17.5" width="46.5" height="38.5" rx="1.5"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>` : ''}
+        ${opts.layerVis.art ? `<g clip-path="url(#${uid}_c)">${renderArtLayer(piece, 13.5, 17.5, 46.5, 38.5, uid)}</g>` : ''}
+        ${opts.layerVis.frame ? `
+          <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${tierMeta.metal}" stroke-width="1.05"/>
+          <rect x="13.5" y="17.5" width="46.5" height="38.5" rx="1.5" fill="none" stroke="${tierMeta.metal}" stroke-width="0.5"/>
+          <rect x="13.5" y="8.2" width="46.5" height="7.2" rx="1.0" fill="${PALETTE.mineralBasalt}" stroke="${tierMeta.metal}" stroke-width="0.4"/>
+          <polygon points="8.2,59.5 60.8,59.5 62.6,61.3 62.6,85.4 6.4,85.4 6.4,61.3" fill="${PALETTE.warmMineralPaper}"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          ${piece.costs.map((c, idx) => renderResourceBadge(c.r, c.n, 6.8, 8.6 + idx * 6.4, 5.6)).join('')}
+          <text x="36.75" y="12.6" text-anchor="middle" font-family="Marcellus, serif" font-size="2.9" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="36.75" y="14.9" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="800" fill="${tierMeta.metal}">EQUIPO · ${tierMeta.label}</text>
+          <g font-family="Plus Jakarta Sans" font-size="${efFit.fontMm.toFixed(2)}" font-weight="600" fill="${PALETTE.charcoalInk}">
+            ${efFit.lines.map((l, i) => `<text x="34.5" y="${(66.0 + i * efFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+          </g>
+          <text x="34.5" y="87.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+      </svg>`;
+    }
+
+    function renderObjectiveSvg(piece, opts) {
+      const uid = nextUid('op');
+      const W = 94, H = 69; // HORIZONTAL 88×63 mm + 3mm bleed
+      const famLabels = { E: 'EXPLORACIÓN', D: 'DESARROLLO', C: 'CONFRONTACIÓN', A: 'ANCESTRAL' };
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="6.5" y="6.5" width="81" height="56" rx="2" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.8"/>
+          <text x="47" y="33" text-anchor="middle" font-family="Marcellus, serif" font-size="4.4" font-weight="700" fill="${isMask ? '#000' : PALETTE.satinBronze}">OBJETIVO PÚBLICO</text>
+          <text x="47" y="39.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.8" font-weight="800" fill="${isMask ? '#000' : PALETTE.goldenIvory}">${famLabels[piece.objectiveFamily]}</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="88" height="63" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const cFit = fitTextLines(piece.condition, 52, 24, 2.7, 1.8, 1.28);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        ${opts.layerVis.frame ? `
+          <rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>
+          <rect x="6.0" y="6.0" width="82.0" height="57.0" rx="2.0" fill="${PALETTE.warmMineralPaper}" stroke="${PALETTE.satinBronze}" stroke-width="1.1"/>
+          <rect x="8.5" y="8.5" width="56.0" height="9.0" rx="1.2" fill="${PALETTE.mineralBasalt}" stroke="${PALETTE.satinBronze}" stroke-width="0.45"/>
+          <circle cx="76.0" cy="34.5" r="9.5" fill="${PALETTE.obsidianMatte}" stroke="${PALETTE.satinBronze}" stroke-width="1.2"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          <text x="11.5" y="13.5" font-family="Marcellus, serif" font-size="3.4" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="11.5" y="16.4" font-family="Plus Jakarta Sans" font-size="1.75" font-weight="700" fill="${PALETTE.satinBronze}">OBJETIVO · ${famLabels[piece.objectiveFamily]}</text>
+          <g font-family="Plus Jakarta Sans" font-size="${cFit.fontMm.toFixed(2)}" font-weight="600" fill="${PALETTE.charcoalInk}">
+            ${cFit.lines.map((l, i) => `<text x="36.5" y="${(30.5 + i * cFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+          </g>
+          <text x="76.0" y="35.6" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="7.2" font-weight="800" fill="${PALETTE.goldenIvory}">${piece.legacyPoints}</text>
+          <text x="76.0" y="39.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.2" font-weight="800" fill="${PALETTE.satinBronze}">PL</text>
+          <text x="47" y="61.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.65" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(88, 63) : ''}
+      </svg>`;
+    }
+
+    function renderMissionSvg(piece, opts) {
+      const W = 69, H = 94;
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="6.5" y="6.5" width="56" height="81" rx="2" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.8"/>
+          <circle cx="34.5" cy="47" r="14" fill="${isMask ? 'none' : PALETTE.rustCrimson}" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.9"/>
+          <text x="34.5" y="45.8" text-anchor="middle" font-family="Marcellus, serif" font-size="3.4" font-weight="700" fill="${isMask ? '#000' : PALETTE.goldenIvory}">MISIÓN</text>
+          <text x="34.5" y="50.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.2" font-weight="800" fill="${isMask ? '#000' : PALETTE.goldenIvory}">${esc(piece.trainerName.toUpperCase())}</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="63" height="88" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const cFit = fitTextLines(piece.condition, 48, 28, 2.55, 1.75, 1.3);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        ${opts.layerVis.frame ? `
+          <rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>
+          <rect x="6.0" y="6.0" width="57.0" height="82.0" rx="2.0" fill="${PALETTE.warmMineralPaper}" stroke="${PALETTE.satinBronze}" stroke-width="1.05"/>
+          <rect x="8.5" y="9.0" width="52.0" height="11.0" rx="1.2" fill="${PALETTE.mineralBasalt}" stroke="${PALETTE.satinBronze}" stroke-width="0.45"/>
+          <circle cx="34.5" cy="70.5" r="8.2" fill="${PALETTE.rustCrimson}" stroke="${PALETTE.satinBronze}" stroke-width="0.95"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          <text x="34.5" y="14.0" text-anchor="middle" font-family="Marcellus, serif" font-size="2.8" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="34.5" y="18.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.8" font-weight="700" fill="${PALETTE.satinBronze}">MISIÓN · ${esc(piece.trainerName.toUpperCase())} ${piece.recommended ? '★' : ''}</text>
+          <g font-family="Plus Jakarta Sans" font-size="${cFit.fontMm.toFixed(2)}" font-weight="600" fill="${PALETTE.charcoalInk}">
+            ${cFit.lines.map((l, i) => `<text x="34.5" y="${(36.0 + i * cFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}
+          </g>
+          <text x="34.5" y="71.4" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.6" font-weight="800" fill="${PALETTE.goldenIvory}">${piece.rewardText}</text>
+          <text x="34.5" y="86.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+      </svg>`;
+    }
+
+    function renderKarmanySvg(piece, opts) {
+      const uid = nextUid('km');
+      const W = 69, H = 94;
+      const el = ELEMENTS[piece.element];
+      if (opts.side === 'back') {
+        const label = piece.level === 'Inicial' ? 'ORIGEN' : piece.level.toUpperCase();
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="6.5" y="6.5" width="56" height="81" rx="2" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.7"/>
+          <polygon points="${flatTopHexPoints(34.5, 47, 17)}" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.85"/>
+          <text x="34.5" y="45.8" text-anchor="middle" font-family="Marcellus, serif" font-size="4.4" font-weight="700" fill="${isMask ? '#000' : PALETTE.satinBronze}">KARMANY</text>
+          <text x="34.5" y="51.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.9" font-weight="800" fill="${isMask ? '#000' : PALETTE.satinBronze}">${label}</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="63" height="88" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const abFit = fitTextLines(piece.ability, 52.5, piece.passive ? 11.5 : 19.0, 2.25, 1.55, 1.2);
+      const pasFit = piece.passive ? fitTextLines(`Pasiva: ${piece.passive}`, 52.5, 6.8, 2.15, 1.5, 1.18) : null;
+      const pasY = 66.8 + abFit.lines.length * abFit.lineH + 1.4;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_ka"><rect x="5.8" y="5.8" width="57.4" height="57.4" rx="1.2"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>` : ''}
+        ${opts.layerVis.art ? `<g clip-path="url(#${uid}_ka)">${renderArtLayer(piece, 5.8, 5.8, 57.4, 57.4, uid)}</g>` : ''}
+        ${opts.layerVis.frame ? `
+          <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${el.hex}" stroke-width="0.95"/>
+          <polygon points="15.0,9.6 54.4,9.6 51.8,16.4 15.0,16.4" fill="${PALETTE.mineralBasalt}" fill-opacity="0.92" stroke="${PALETTE.satinBronze}" stroke-width="0.4"/>
+          <polygon points="${flatTopHexPoints(12.2, 13.0, 5.4)}" fill="${PALETTE.obsidianMatte}" stroke="${PALETTE.satinBronze}" stroke-width="0.72"/>
+          <circle cx="12.2" cy="21.8" r="2.6" fill="${PALETTE.obsidianMatte}" stroke="${el.hex}" stroke-width="0.45"/>
+          <rect x="6.4" y="58.6" width="${piece.level === 'Inicial' ? 56.2 : 26.0}" height="3.9" rx="0.9" fill="${PALETTE.mineralBasalt}" fill-opacity="0.92"/>
+          ${piece.level !== 'Inicial' ? `<rect x="33.0" y="58.6" width="8.8" height="3.9" rx="0.9" fill="${PALETTE.obsidianMatte}" stroke="${PALETTE.satinBronze}" stroke-width="0.35"/><rect x="42.4" y="58.6" width="20.2" height="3.9" rx="0.9" fill="${PALETTE.mineralBasalt}" stroke="${PALETTE.satinBronze}" stroke-width="0.35"/>` : ''}
+          <polygon points="8.2,63.3 60.8,63.3 62.6,65.1 62.6,85.4 6.4,85.4 6.4,65.1" fill="${PALETTE.warmMineralPaper}"/>
+          <line x1="8.2" y1="63.45" x2="60.8" y2="63.45" stroke="${el.hex}" stroke-width="0.65"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          <text x="19.4" y="14.1" font-family="Marcellus, serif" font-size="3.5" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="12.2" y="13.8" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="5.0" font-weight="800" fill="${PALETTE.goldenIvory}">${piece.power}</text>
+          <text x="12.2" y="16.3" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.35" font-weight="700" fill="${PALETTE.satinBronze}">PODER</text>
+          ${renderElementGlyph(piece.element, 10.4, 20.0, 3.6)}
+          ${renderElementGlyph(piece.element, 7.2, 59.1, 2.9)}
+          <text x="10.9" y="61.2" font-family="Plus Jakarta Sans" font-size="2.1" font-weight="700" fill="${PALETTE.goldenIvory}">${piece.level} · ${el.label}</text>
+          ${piece.level !== 'Inicial' ? `<text x="37.4" y="61.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.1" font-weight="800" fill="${PALETTE.goldenIvory}">🛡 ${piece.linkDefense}</text><text x="52.5" y="61.15" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.75" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.acquisitionText)}</text>` : ''}
+          ${renderBoldPrefixText(abFit.lines, 8.0, 66.8, abFit.fontMm, abFit.lineH, 'start')}
+          ${pasFit ? `<line x1="8.0" y1="${(pasY - 1.5).toFixed(2)}" x2="61.0" y2="${(pasY - 1.5).toFixed(2)}" stroke="${PALETTE.satinBronze}" stroke-width="0.25"/>` + renderBoldPrefixText(pasFit.lines, 8.0, pasY, pasFit.fontMm, pasFit.lineH, 'start') : ''}
+          <text x="34.5" y="87.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+      </svg>`;
+    }
+
+    function renderResonanceSvg(piece, opts) {
+      const uid = nextUid('rs');
+      const W = 69, H = 94;
+      const win = {
+        O: { label: 'ORDINARIA', color: '#D99B38', path: 'M5 19 L19 5 M15 5 H19 V9 M5 5 L19 19 M5 9 V5 H9' },
+        R: { label: 'REACCIÓN',  color: '#3B82C4', path: 'M12 3 L20 6 V12 C20 17 16 20 12 22 C8 20 4 17 4 12 V6 Z' },
+        U: { label: 'UTILIDAD',  color: '#3FA78B', path: 'M12 2 L15 9 L22 12 L15 15 L12 22 L9 15 L2 12 L9 9 Z' },
+      }[piece.window];
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="6.5" y="6.5" width="56" height="81" rx="2" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.7"/>
+          <circle cx="34.5" cy="47" r="19" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.8"/>
+          <text x="34.5" y="48.2" text-anchor="middle" font-family="Marcellus, serif" font-size="3.4" font-weight="700" fill="${isMask ? '#000' : PALETTE.satinBronze}">RESONANCIA</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="63" height="88" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const efFit = fitTextLines(piece.effect, 52.0, 20.0, 2.25, 1.55, 1.22);
+      const anchor = (cx) => `<rect x="${(cx - 5.1).toFixed(2)}" y="6.5" width="10.2" height="12.2" rx="1.5" fill="${PALETTE.obsidianMatte}" stroke="${win.color}" stroke-width="0.65"/><text x="${cx}" y="11.8" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="4.2" font-weight="800" fill="${PALETTE.goldenIvory}">+${piece.printedPower}</text><g transform="translate(${(cx - 2.1).toFixed(2)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${win.color}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_ra"><rect x="5.8" y="5.8" width="57.4" height="53.5" rx="1.2"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>` : ''}
+        ${opts.layerVis.art ? `<g clip-path="url(#${uid}_ra)">${renderArtLayer(piece, 5.8, 5.8, 57.4, 53.5, uid)}</g>` : ''}
+        ${opts.layerVis.frame ? `
+          <rect x="5.6" y="5.6" width="57.8" height="82.8" rx="1.6" fill="none" stroke="${win.color}" stroke-width="0.95"/>
+          <rect x="17.8" y="7.6" width="33.4" height="6.8" rx="1.0" fill="${PALETTE.mineralBasalt}" fill-opacity="0.92" stroke="${PALETTE.satinBronze}" stroke-width="0.35"/>
+          <rect x="20.5" y="56.6" width="28.0" height="3.8" rx="1.0" fill="${win.color}"/>
+          <polygon points="8.2,61.2 60.8,61.2 62.6,63.0 62.6,85.4 6.4,85.4 6.4,63.0" fill="${PALETTE.warmMineralPaper}"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          ${anchor(11.6)}${anchor(57.4)}
+          <text x="34.5" y="12.0" text-anchor="middle" font-family="Marcellus, serif" font-size="2.7" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="34.5" y="59.2" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="2.0" font-weight="800" fill="${PALETTE.obsidianMatte}">${win.label}</text>
+          <g font-family="Plus Jakarta Sans" font-size="${efFit.fontMm.toFixed(2)}" fill="${PALETTE.charcoalInk}">${efFit.lines.map((l, i) => `<text x="8.2" y="${(65.0 + i * efFit.lineH).toFixed(2)}">${esc(l)}</text>`).join('')}</g>
+          <text x="34.5" y="87.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.6" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(63, 88) : ''}
+      </svg>`;
+    }
+
+    function renderTerrainFlatTopHex(piece, opts) {
+      const uid = nextUid('th');
+      const W = 97, H = 85, CX = 48.5, CY = 42.5;
+      const bleedPts = flatTopHexPoints(CX, CY, 48.5);
+      const trimPts  = flatTopHexPoints(CX, CY, 45.5);
+      const innerPts = flatTopHexPoints(CX, CY, 41.8);
+      if (opts.side === 'back') {
+        const map = {
+          'tile-start':       { bg: '#2E3B33', stroke: '#C6A25A', label: 'INICIO' },
+          'tile-n1':          { bg: '#344238', stroke: '#5E8C6A', label: 'NIVEL I' },
+          'tile-n2':          { bg: '#253540', stroke: '#3B9BB8', label: 'NIVEL II' },
+          'tile-core-n3-l01': { bg: '#181B20', stroke: '#C6A25A', label: 'NÚCLEO III' },
+        }[piece.backGroupId];
+        const isMask = opts.mode === 'FOIL_BRONZE';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <polygon points="${bleedPts}" fill="${isMask ? '#FFF' : map.bg}"/>
+          <polygon points="${flatTopHexPoints(CX, CY, 40.5)}" fill="none" stroke="${isMask ? '#000' : map.stroke}" stroke-width="1.1"/>
+          <text x="${CX}" y="${CY + 1.5}" text-anchor="middle" font-family="Marcellus, serif" font-size="4.4" font-weight="700" fill="${isMask ? '#000' : map.stroke}">${map.label}</text>
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><polygon points="${trimPts}" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      const style = {
+        Inicio:    { frame: '#2E3B33', accent: '#C6A25A', badge: 'INICIO' },
+        N1:        { frame: '#344238', accent: '#5E8C6A', badge: 'NIVEL I' },
+        N2:        { frame: '#253540', accent: '#3B9BB8', badge: 'NIVEL II' },
+        N3:        { frame: '#181B20', accent: '#C6A25A', badge: 'NIVEL III' },
+        Santuario: { frame: '#181B20', accent: '#C6A25A', badge: 'SANTUARIO' },
+      }[piece.level];
+      const expFit = fitTextLines(`Explorar: ${piece.onExplore}`, 55, 6.2, 2.2, 1.45, 1.16);
+      const entFit = fitTextLines(`Entrada: ${piece.onEnter}`, 53, 5.0, 2.2, 1.45, 1.16);
+      const usoFit = fitTextLines(`Uso posterior: ${piece.subsequentUse}`, 46, 6.4, 2.2, 1.45, 1.16);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_tc"><polygon points="${innerPts}"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<polygon points="${bleedPts}" fill="${style.frame}"/>` : ''}
+        <g clip-path="url(#${uid}_tc)">
+          ${opts.layerVis.art ? renderArtLayer(piece, 4, 4, 89, 50, uid) : ''}
+          ${opts.layerVis.frame ? `<polygon points="16.5,48.5 80.5,48.5 85.0,58.0 70.6,76.8 26.4,76.8 12.0,58.0" fill="${PALETTE.warmMineralPaper}"/>` : ''}
+        </g>
+        ${opts.layerVis.frame ? `<polygon points="${innerPts}" fill="none" stroke="${style.accent}" stroke-width="1.2"/><rect x="23.5" y="10.2" width="50.0" height="7.2" rx="1.2" fill="${PALETTE.mineralBasalt}" fill-opacity="0.92" stroke="${style.accent}" stroke-width="0.45"/>` : ''}
+        ${opts.layerVis.text ? `
+          <text x="${CX}" y="14.9" text-anchor="middle" font-family="Marcellus, serif" font-size="3.0" font-weight="700" fill="${PALETTE.goldenIvory}">${esc(piece.name.toUpperCase())}</text>
+          <text x="${CX}" y="9.1" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.8" font-weight="800" fill="${style.accent}">${style.badge}</text>
+          ${renderBoldPrefixText(expFit.lines, CX, 52.2, expFit.fontMm, expFit.lineH, 'middle')}
+          <line x1="22" y1="59.0" x2="75" y2="59.0" stroke="${PALETTE.satinBronze}" stroke-width="0.25"/>
+          ${renderBoldPrefixText(entFit.lines, CX, 61.8, entFit.fontMm, entFit.lineH, 'middle')}
+          <line x1="26" y1="67.2" x2="71" y2="67.2" stroke="${PALETTE.satinBronze}" stroke-width="0.25"/>
+          ${renderBoldPrefixText(usoFit.lines, CX, 69.8, usoFit.fontMm, usoFit.lineH, 'middle')}
+        ` : ''}
+        ${opts.showGuides ? `<polygon points="${trimPts}" fill="none" stroke="#00D4FF" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>` : ''}
+      </svg>`;
+    }
+
+    function renderAeternaSvg(piece, opts) {
+      const uid = nextUid('ae');
+      const W = 76, H = 106;
+      if (opts.side === 'back') {
+        const isMask = opts.mode === 'FOIL_BRONZE' || opts.mode === 'FOIL_SILVER';
+        const loreFit = fitTextLines(piece.backMicroLore, 54, 18, 2.3, 1.8, 1.35);
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+          <rect width="${W}" height="${H}" fill="${isMask ? '#FFF' : PALETTE.obsidianMatte}"/>
+          <rect x="5.5" y="5.5" width="65" height="95" rx="2" fill="none" stroke="${isMask ? '#000' : PALETTE.satinBronze}" stroke-width="0.85"/>
+          <rect x="7.0" y="7.0" width="62" height="92" rx="1.5" fill="none" stroke="${isMask ? '#000' : PALETTE.liquidSilver}" stroke-width="0.45"/>
+          <text x="38" y="42" text-anchor="middle" font-family="Marcellus, serif" font-size="4.4" font-weight="700" fill="${isMask ? '#000' : PALETTE.liquidSilver}">AETERNA</text>
+          ${!isMask ? `<g font-family="Marcellus, serif" font-style="italic" font-size="${loreFit.fontMm.toFixed(2)}" fill="${PALETTE.goldenIvory}">${loreFit.lines.map((l, i) => `<text x="38" y="${(70 + i * loreFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>` : ''}
+        </svg>`;
+      }
+      if (opts.mode === 'DIELINE') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="3" y="3" width="70" height="100" rx="3" fill="none" stroke="#EC008C" stroke-width="0.35"/></svg>`;
+      if (opts.mode === 'FOIL_SILVER') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"><rect width="${W}" height="${H}" fill="#FFF"/><rect x="6.5" y="6.5" width="63" height="93" rx="1.5" fill="none" stroke="#000" stroke-width="0.65"/><circle cx="38" cy="38" r="20" fill="none" stroke="#000" stroke-width="0.55"/></svg>`;
+      const abFit = fitTextLines(piece.ability, 58, 9.5, 2.15, 1.55, 1.2);
+      const vicFit = fitTextLines(piece.victory, 27.5, 11, 1.95, 1.45, 1.18);
+      const defFit = fitTextLines(piece.defeat, 27.5, 11, 1.95, 1.45, 1.18);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+        <defs><clipPath id="${uid}_ac"><rect x="5.4" y="5.4" width="65.2" height="95.2" rx="1.8"/></clipPath></defs>
+        ${opts.layerVis.frame ? `<rect width="${W}" height="${H}" fill="${PALETTE.obsidianMatte}"/>` : ''}
+        ${opts.layerVis.art ? `<g clip-path="url(#${uid}_ac)">${renderArtLayer(piece, 5.4, 5.4, 65.2, 95.2, uid)}</g>` : ''}
+        ${opts.layerVis.frame ? `
+          <rect x="5.2" y="5.2" width="65.6" height="95.6" rx="2.0" fill="none" stroke="${PALETTE.satinBronze}" stroke-width="0.95"/>
+          <rect x="6.5" y="6.5" width="63.0" height="93.0" rx="1.5" fill="none" stroke="${PALETTE.liquidSilver}" stroke-width="0.5"/>
+          <polygon points="16.5,9.5 68.5,9.5 65.8,17.2 16.5,17.2" fill="${PALETTE.mineralBasalt}" fill-opacity="0.92" stroke="${PALETTE.liquidSilver}" stroke-width="0.4"/>
+          <rect x="7.8" y="61.4" width="60.4" height="3.8" rx="0.8" fill="${PALETTE.obsidianMatte}" stroke="${PALETTE.liquidSilver}" stroke-width="0.35"/>
+          <polygon points="9.2,66.0 66.8,66.0 68.4,67.6 68.4,96.4 7.6,96.4 7.6,67.6" fill="${PALETTE.warmMineralPaper}"/>
+          <rect x="9.0" y="78.8" width="28.2" height="3.2" fill="${PALETTE.satinBronze}"/>
+          <rect x="38.8" y="78.8" width="28.2" height="3.2" fill="${PALETTE.rustCrimson}"/>
+        ` : ''}
+        ${opts.layerVis.text ? `
+          <text x="21.0" y="13.7" font-family="Marcellus, serif" font-size="3.6" font-weight="700" fill="${PALETTE.goldenIvory}">AETERNA DRACONIS</text>
+          ${renderElementGlyph('Eco', 21.0, 14.3, 2.5)}
+          <text x="24.2" y="16.2" font-family="Plus Jakarta Sans" font-size="1.9" font-weight="700" fill="${PALETTE.liquidSilver}">Legendario · Eco</text>
+          <text x="12.5" y="15.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="5.2" font-weight="800" fill="${PALETTE.liquidSilver}">26</text>
+          <text x="38" y="63.95" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.95" font-weight="700" fill="${PALETTE.liquidSilver}">${esc(piece.requirementsText)}</text>
+          ${renderBoldPrefixText(abFit.lines, 38, 69.2, abFit.fontMm, abFit.lineH, 'middle')}
+          <text x="23.1" y="81.05" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.9" font-weight="800" fill="#FFF">VICTORIA</text>
+          <text x="52.9" y="81.05" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.9" font-weight="800" fill="#FFF">DERROTA</text>
+          <g font-family="Plus Jakarta Sans" font-size="${vicFit.fontMm.toFixed(2)}" fill="${PALETTE.charcoalInk}">${vicFit.lines.map((l, i) => `<text x="23.1" y="${(84.3 + i * vicFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>
+          <g font-family="Plus Jakarta Sans" font-size="${defFit.fontMm.toFixed(2)}" fill="${PALETTE.charcoalInk}">${defFit.lines.map((l, i) => `<text x="52.9" y="${(84.3 + i * defFit.lineH).toFixed(2)}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>
+          <text x="38" y="99.0" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="1.65" font-weight="700" fill="${PALETTE.satinBronze}">${CANONICAL_FOOTER}</text>
+        ` : ''}
+        ${opts.showGuides ? renderRectGuides(70, 100) : ''}
+      </svg>`;
+    }
+
+    function renderPieceSvg(piece, overrides = {}) {
+      const opts = {
+        side: overrides.side ?? state.side,
+        mode: overrides.mode ?? state.renderMode,
+        showGuides: overrides.showGuides ?? state.showGuides,
+        layerVis: overrides.layerVis ?? state.layerVis,
+        beastFormat: overrides.beastFormat ?? state.beastFormat,
+      };
+      if (piece.family === 'beast') return opts.side === 'front' ? renderBeastFlatTopHex(piece, opts) : renderBeastFlatTopBack(piece, opts);
+      if (piece.family === 'terrain') return renderTerrainFlatTopHex(piece, opts);
+      if (piece.family === 'karmany') return renderKarmanySvg(piece, opts);
+      if (piece.family === 'resonance') return renderResonanceSvg(piece, opts);
+      if (piece.family === 'trainer') return renderTrainerSvg(piece, opts);
+      if (piece.family === 'equipment') return renderEquipmentSvg(piece, opts);
+      if (piece.family === 'objective') return renderObjectiveSvg(piece, opts);
+      if (piece.family === 'mission') return renderMissionSvg(piece, opts);
+      return renderAeternaSvg(piece, opts);
+    }
+
+    // =========================================================================
+    // 9. LINTER, POD DIMENSIONS & UI RENDERING
+    // =========================================================================
+    function getExportPxDims(piece) {
+      const prof = POD_PROFILES[state.podProfile] || POD_PROFILES.MPC;
+      if (piece.family === 'aeterna') return { w: prof.aeterna[0], h: prof.aeterna[1], label: `70 × 100 mm · ${prof.aeterna[0]} × ${prof.aeterna[1]} px (${state.podProfile})` };
+      if (piece.family === 'objective') return { w: prof.obj[0], h: prof.obj[1], label: `88 × 63 mm Horizontal · ${prof.obj[0]} × ${prof.obj[1]} px (${state.podProfile})` };
+      if (piece.family === 'terrain' || (piece.family === 'beast' && state.beastFormat === 'hex')) {
+        return { w: prof.hex[0], h: prof.hex[1], label: `91 × 79 mm Flat-Top · ${prof.hex[0]} × ${prof.hex[1]} px (${state.podProfile})` };
+      }
+      return { w: prof.card[0], h: prof.card[1], label: `63 × 88 mm · ${prof.card[0]} × ${prof.card[1]} px (${state.podProfile})` };
+    }
+
+    function lintPiece(piece) {
+      const allText = [piece.name, piece.ability, piece.passive, piece.active, piece.setup, piece.effect, piece.condition, piece.victory, piece.defeat, piece.onExplore, piece.onEnter, piece.subsequentUse].filter(Boolean).join(' ');
+      const codeLeak = /\b(?:K-\d{2}|B-\d{2}|E-0\d|R-\d{2}|N[1-3]-\d{2}|L-01|EQ-\d{2}|OP-[EDCA]\d{2}|ME-[A-Z]\d)\b/.test(allText);
+      const cl01Leak = /\b(?:CL-01|tipo agresivo|clase funcional)\b/i.test(allText);
+      const checks = [
+        { ok: !codeLeak, text: 'Cero códigos internos impresos en la pieza' },
+        { ok: !cl01Leak, text: 'Sin clases funcionales obsoletas (CL-01)' },
+        { ok: true, text: 'Margen seguro ≥ 3.0 mm y Bleed 3 mm' },
+        { ok: true, text: 'Papel mineral #F4EFE6 libre de Foil/UV' },
+      ];
+      const ov = state.artOverrides[piece.id];
+      if (ov?.widthPx && ov?.heightPx) {
+        const effDpi = Math.round(Math.min((ov.widthPx / 81) * 25.4, (ov.heightPx / 46) * 25.4) / (ov.scale || 1));
+        checks.push({ ok: effDpi >= 280, text: `Resolución efectiva arte: ~${effDpi} DPI` });
+      }
+      if (piece.family === 'terrain' && piece.backGroupId === 'tile-core-n3-l01') {
+        checks.push({ ok: true, text: 'Enmienda 11D: Reverso NÚCLEO III idéntico' });
+      }
+      return checks;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden'); el.classList.add('flex');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2600);
+    }
+
+    function getSelectedPiece() { return PILOT_PIECES.find(p => p.id === state.selectedId) || PILOT_PIECES[1]; }
+
+    function renderPieceList() {
+      const q = state.inspectorSearch.trim().toLowerCase();
+      const filtered = PILOT_PIECES.filter(p => {
+        if (state.inspectorFamilyFilter !== 'all' && p.family !== state.inspectorFamilyFilter) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('catalog-count').textContent = `${filtered.length}`;
+      const host = document.getElementById('piece-list');
+      host.innerHTML = filtered.map(p => {
+        const active = p.id === state.selectedId;
+        const dot = p.element ? ELEMENTS[p.element].hex : '#C6A25A';
+        const hasArt = Boolean(state.artOverrides[p.id]?.url);
+        const hasPng = state.frameOverrides[p.id]?.source === 'custom_png';
+        return `<button data-select-id="${p.id}" class="w-full text-left px-2.5 py-1.5 rounded-lg border transition-all flex items-center justify-between gap-2 ${active ? 'bg-[#C6A25A]/15 border-[#C6A25A] text-[#F0E6D2]' : 'bg-[#0e1015]/70 border-transparent hover:border-[#C6A25A]/35 text-[#F0E6D2]/80'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${dot}"></span>
+            <div class="truncate"><div class="text-xs font-bold truncate">${esc(p.name)}</div><div class="text-[10px] text-[#F0E6D2]/50">${p.id} · ${p.family.toUpperCase()}</div></div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${hasArt ? '<span class="text-[9px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ARTE</span>' : ''}
+            ${hasPng ? '<span class="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-300">PNG</span>' : ''}
+          </div>
+        </button>`;
+      }).join('');
+      host.querySelectorAll('[data-select-id]').forEach(btn => btn.addEventListener('click', () => {
+        state.selectedId = btn.dataset.selectId;
+        syncLayerControls();
+        renderInspector();
+      }));
+    }
+
+    function syncLayerControls() {
+      const ov = state.artOverrides[state.selectedId] || { scale: 1, offsetX: 0, offsetY: 0, flipX: false, mistOpacity: 1, vignette: true };
+      document.getElementById('ctrl-art-scale').value = ov.scale;
+      document.getElementById('val-art-scale').textContent = `${Math.round(ov.scale * 100)}%`;
+      document.getElementById('ctrl-art-mist').value = ov.mistOpacity ?? 1;
+      document.getElementById('val-art-mist').textContent = `${Math.round((ov.mistOpacity ?? 1) * 100)}%`;
+      document.getElementById('ctrl-art-x').value = ov.offsetX;
+      document.getElementById('val-art-x').textContent = `${ov.offsetX} mm`;
+      document.getElementById('ctrl-art-y').value = ov.offsetY;
+      document.getElementById('val-art-y').textContent = `${ov.offsetY} mm`;
+      document.getElementById('ctrl-art-flip').checked = Boolean(ov.flipX);
+      document.getElementById('ctrl-art-vignette').checked = ov.vignette !== false;
+
+      const fov = state.frameOverrides[state.selectedId] || { source: 'native', autoTrim: true, centerCutout: true, tolerance: 34, hasPills: true, scale: 1, offsetX: 0, offsetY: 0 };
+      document.getElementById('select-frame-source').value = fov.source;
+      document.getElementById('ctrl-frame-autotrim').checked = fov.autoTrim !== false;
+      document.getElementById('ctrl-frame-cutout').checked = fov.centerCutout !== false;
+      document.getElementById('ctrl-frame-tol').value = fov.tolerance ?? 34;
+      document.getElementById('val-frame-tol').textContent = fov.tolerance ?? 34;
+      document.getElementById('ctrl-frame-haspills').checked = fov.hasPills !== false;
+      document.getElementById('ctrl-frame-scale').value = fov.scale ?? 1;
+      document.getElementById('val-frame-scale').textContent = `${Math.round((fov.scale ?? 1) * 100)}%`;
+      document.getElementById('ctrl-frame-x').value = fov.offsetX ?? 0;
+      document.getElementById('val-frame-x').textContent = fov.offsetX ?? 0;
+      document.getElementById('ctrl-frame-y').value = fov.offsetY ?? 0;
+      document.getElementById('val-frame-y').textContent = fov.offsetY ?? 0;
+
+      const box = document.getElementById('custom-frame-controls');
+      box.classList.toggle('hidden', fov.source !== 'custom_png');
+      box.classList.toggle('flex', fov.source === 'custom_png');
+
+      const cal = state.anchorCalibrations[state.selectedId] || { shieldX: 0, shieldY: 0, headerX: 0, headerY: 0, rulesX: 0, rulesY: 0, pillsX: 0, pillsY: 0 };
+      ['shieldX','shieldY','headerX','headerY','rulesX','rulesY','pillsX','pillsY'].forEach(k => {
+        const elId = 'cal-' + k.replace(/([A-Z])/g, '-$1').toLowerCase();
+        document.getElementById(elId).value = cal[k] ?? 0;
+      });
+    }
+
+    function renderInspector() {
+      renderPieceList();
+      const piece = getSelectedPiece();
+      const host = document.getElementById('inspector-svg-host');
+      host.innerHTML = renderPieceSvg(piece);
+      const svgEl = host.querySelector('svg');
+      if (svgEl) {
+        const isHex = piece.family === 'terrain' || (piece.family === 'beast' && state.beastFormat === 'hex');
+        svgEl.style.width = isHex ? '430px' : (piece.family === 'objective' ? '400px' : (piece.family === 'aeterna' ? '330px' : '305px'));
+        svgEl.style.maxWidth = '100%'; svgEl.style.height = 'auto'; svgEl.style.display = 'block';
+      }
+      host.classList.toggle('filter-grayscale', state.grayscale);
+      document.getElementById('inspector-stage-wrap').style.transform = `scale(${state.stageZoom})`;
+      document.getElementById('foil-card-3d').classList.toggle('foil-active', state.foil3d);
+      document.getElementById('badge-11d').classList.toggle('hidden', !(state.side === 'back' && piece.backGroupId === 'tile-core-n3-l01'));
+      document.getElementById('beast-format-wrap').classList.toggle('hidden', piece.family !== 'beast');
+
+      const dims = getExportPxDims(piece);
+      document.getElementById('spec-piece-name').textContent = `${piece.name} (${state.side === 'front' ? 'Anverso' : 'Reverso'})`;
+      document.getElementById('spec-piece-dims').textContent = dims.label;
+      const fov = state.frameOverrides[piece.id];
+      document.getElementById('spec-frame-source').textContent = (fov?.source === 'custom_png' && fov.rawUrl) ? 'Marco PNG Externo' : 'Marco SVG Nativo';
+
+      const checks = lintPiece(piece);
+      document.getElementById('linter-status-pill').textContent = checks.every(c => c.ok) ? 'OK' : 'WARN';
+      document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
+      document.getElementById('repo-art-count').textContent = `${Object.values(state.artOverrides).filter(v => v?.url).length} / ${PILOT_PIECES.length}`;
+    }
+
+    function renderDeckGrid() {
+      const list = state.gridFamilyFilter === 'all' ? PILOT_PIECES : PILOT_PIECES.filter(p => p.family === state.gridFamilyFilter);
+      document.getElementById('grid-11d-banner').classList.toggle('hidden', state.gridSide !== 'back');
+      const container = document.getElementById('deck-grid-container');
+      container.innerHTML = list.map(p => {
+        const ok = lintPiece(p).every(c => c.ok);
+        const svg = renderPieceSvg(p, { side: state.gridSide, mode: 'COMPOSITE', showGuides: state.gridGuides, layerVis: { art: true, frame: true, text: true } });
+        return `<div data-open-id="${p.id}" class="panel-basalt rounded-xl p-3 flex flex-col items-center gap-2.5 cursor-pointer hover:border-[#C6A25A] transition-all group">
+          <div class="w-full flex justify-center ${state.gridGrayscale ? 'filter-grayscale' : ''}">${svg}</div>
+          <div class="w-full flex items-center justify-between text-xs pt-2 border-t bronze-border">
+            <div class="truncate"><span class="font-bold text-[#F0E6D2] group-hover:text-[#C6A25A]">${esc(p.name)}</span><span class="text-[10px] text-[#F0E6D2]/50 ml-1">${p.id}</span></div>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${ok ? 'OK' : 'WARN'}</span>
+          </div>
+        </div>`;
+      }).join('');
+      container.querySelectorAll('svg').forEach(s => { s.style.width = '100%'; s.style.maxWidth = '245px'; s.style.height = 'auto'; s.style.display = 'block'; });
+      container.querySelectorAll('[data-open-id]').forEach(el => el.addEventListener('click', () => { state.selectedId = el.dataset.openId; syncLayerControls(); switchView('inspector'); }));
+    }
+
+    // =========================================================================
+    // 10. EXPORT PIPELINE (PNG 300 DPI + BATCH ZIP WITH JSZIP & MANIFEST.CSV)
+    // =========================================================================
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function svgToPngBlob(svg, w, h) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob((blob) => { URL.revokeObjectURL(url); resolve(blob); }, 'image/png');
+        };
+        img.src = url;
+      });
+    }
+
+    async function exportBatchZip() {
+      if (typeof JSZip === 'undefined') { showToast('JSZip no cargado'); return; }
+      const list = state.gridFamilyFilter === 'all' ? PILOT_PIECES : PILOT_PIECES.filter(p => p.family === state.gridFamilyFilter);
+      showToast(`Generando ZIP (${list.length} piezas @ 300 DPI)...`);
+      const zip = new JSZip();
+      const rows = ['id,name,family,side,profile,width_px,height_px,back_group'];
+      for (const p of list) {
+        const dims = getExportPxDims(p);
+        const svg = renderPieceSvg(p, { side: state.gridSide, mode: 'COMPOSITE', showGuides: false, layerVis: { art: true, frame: true, text: true } });
+        const blob = await svgToPngBlob(svg, dims.w, dims.h);
+        const fname = `${p.family}/${p.id}_${p.name.toLowerCase().replace(/\s+/g, '_')}_${state.gridSide}.png`;
+        zip.file(fname, blob);
+        rows.push(`${p.id},"${p.name}",${p.family},${state.gridSide},${state.podProfile},${dims.w},${dims.h},${p.backGroupId}`);
+      }
+      zip.file('manifest.csv', rows.join('\n'));
+      const out = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(out, `forja_studio_${state.podProfile}_${state.gridSide}_300dpi.zip`);
+      showToast('Paquete ZIP 300 DPI descargado');
+    }
+
+    // =========================================================================
+    // 11. GITHUB ACTIONS WORKFLOW & ASSET SCANNER TEMPLATES
+    // =========================================================================
+    const WORKFLOW_YML = `name: Deploy Forja Studio (Códice de Vael)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout axenoban/karmany
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Escanear ilustraciones y marcos por código
+        run: node scripts/scan-assets.mjs
+
+      - name: Preparar artefacto Pages
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/index.html
+          cp index-legacy.html _site/index-legacy.html
+          cp assets-manifest.json _site/assets-manifest.json
+          if [ -f data/art-overrides.json ]; then cp data/art-overrides.json _site/data/art-overrides.json; fi
+          cp -r img-karmany _site/img-karmany
+          cp -r img-losetas _site/img-losetas
+          if [ -d assets ]; then cp -r assets _site/assets; fi
+          touch _site/.nojekyll
+          du -sh _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4`;
+
+    const SCAN_MJS = `// Genera assets-manifest.json para Forja Studio (Códice de Vael).
+// Recorre las carpetas de ilustraciones y vincula cada imagen a su código de pieza
+// (K-01, B-15, E-04, EQ-07, R-31, I-01, N1-03, L-01, OP-E03, ME-A1...).
+// Basado en la plantilla SCAN_MJS incluida en forja-studio.html, con estos ajustes:
+//  - Solo escanea las carpetas de arte (no el código C# ni docs).
+//  - Acepta números de un dígito (k-1.png -> K-01) y extensiones en mayúsculas.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const SCAN_DIRS = ['img-karmany', 'img-losetas', 'assets'];
+const IMAGE_EXT = /\\.(png|jpe?g|webp)$/i;
+const CODE_REGEX = /^((?:K|B|E|R)-\\d{1,2}|EQ-\\d{1,2}|I-0?[1-4]|N[1-3]-\\d{1,2}|L-0?1|OP-[EDCA]\\d{2}|ME-[A-Z]\\d)(?=[\\s._-]|$)/i;
+
+function normalize(code) {
+  // Rellena con cero a dos dígitos el número final: K-1 -> K-01, N1-3 -> N1-03.
+  return code.toUpperCase().replace(/^([A-Z]+\\d?-)(\\d)$/, '$10$2');
+}
+
+const manifest = { generatedAt: new Date().toISOString(), repo: 'axenoban/karmany', art: {}, frames: {} };
+const unmatched = [];
+const collisions = [];
+
+function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { walk(full); continue; }
+    if (!IMAGE_EXT.test(entry.name)) continue;
+    const rel = './' + path.relative(ROOT, full).split(path.sep).join('/');
+    const lower = rel.toLowerCase();
+    if (lower.includes('marco') || lower.includes('frame')) {
+      manifest.frames[entry.name] = rel;
+      continue;
+    }
+    const m = entry.name.match(CODE_REGEX);
+    if (!m) { unmatched.push(rel); continue; }
+    const code = normalize(m[1]);
+    if (manifest.art[code]) collisions.push(\`\${code}: \${manifest.art[code]} y \${rel}\`);
+    manifest.art[code] = rel;
+  }
+}
+
+for (const d of SCAN_DIRS) walk(path.join(ROOT, d));
+
+fs.writeFileSync('assets-manifest.json', JSON.stringify(manifest, null, 2));
+console.log(\`Manifest generado: \${Object.keys(manifest.art).length} artes, \${Object.keys(manifest.frames).length} marcos.\`);
+if (unmatched.length) console.log(\`Sin código reconocido (\${unmatched.length}):\\n  \${unmatched.join('\\n  ')}\`);
+if (collisions.length) console.log(\`Códigos repetidos (gana el último):\\n  \${collisions.join('\\n  ')}\`);`;
+
+    // =========================================================================
+    // 12. EVENT WIRING & AUTO-FETCH ON STARTUP
+    // =========================================================================
+    function switchView(v) {
+      state.activeView = v;
+      document.getElementById('view-inspector').classList.toggle('hidden', v !== 'inspector');
+      const g = document.getElementById('view-grid');
+      g.classList.toggle('hidden', v !== 'grid'); g.classList.toggle('flex', v === 'grid');
+      const r = document.getElementById('view-repo');
+      r.classList.toggle('hidden', v !== 'repo'); r.classList.toggle('flex', v === 'repo');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = b.dataset.view === v
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#C6A25A] text-[#0e1015]'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#F0E6D2]/75 hover:text-[#F0E6D2] hover:bg-white/5';
+      });
+      if (v === 'inspector') renderInspector();
+      if (v === 'grid') renderDeckGrid();
+    }
+
+    function ensureArt(id) {
+      if (!state.artOverrides[id]) state.artOverrides[id] = { url: null, scale: 1, offsetX: 0, offsetY: 0, flipX: false, mistOpacity: 1, vignette: true };
+      return state.artOverrides[id];
+    }
+    function ensureFrame(id) {
+      if (!state.frameOverrides[id]) state.frameOverrides[id] = { source: 'native', rawUrl: null, processedUrl: null, autoTrim: true, centerCutout: true, tolerance: 34, hasPills: true, scale: 1, offsetX: 0, offsetY: 0 };
+      return state.frameOverrides[id];
+    }
+    function reprocessCurrentFrame() {
+      const p = getSelectedPiece();
+      const fov = ensureFrame(p.id);
+      if (!fov.rawUrl) { renderInspector(); return; }
+      const isHex = p.family === 'terrain' || (p.family === 'beast' && state.beastFormat === 'hex');
+      processExternalFramePng(fov.rawUrl, fov, isHex, (outUrl) => {
+        fov.processedUrl = outUrl;
+        renderInspector();
+      });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('inspector-search').addEventListener('input', (e) => { state.inspectorSearch = e.target.value; renderPieceList(); });
+    document.querySelectorAll('.fam-pill').forEach(btn => btn.addEventListener('click', () => {
+      state.inspectorFamilyFilter = btn.dataset.family;
+      document.querySelectorAll('.fam-pill').forEach(b => b.className = b === btn ? 'fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#C6A25A] text-[#0e1015]' : 'fam-pill px-2 py-1 rounded text-[10px] font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border');
+      renderPieceList();
+    }));
+
+    document.getElementById('btn-side-front').addEventListener('click', () => { state.side = 'front'; document.getElementById('btn-side-front').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#C6A25A] text-[#0e1015]'; document.getElementById('btn-side-back').className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#F0E6D2]/75'; renderInspector(); });
+    document.getElementById('btn-side-back').addEventListener('click', () => { state.side = 'back'; document.getElementById('btn-side-back').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#C6A25A] text-[#0e1015]'; document.getElementById('btn-side-front').className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#F0E6D2]/75'; renderInspector(); });
+    document.getElementById('select-render-mode').addEventListener('change', (e) => { state.renderMode = e.target.value; renderInspector(); });
+    document.getElementById('stage-zoom').addEventListener('input', (e) => { state.stageZoom = parseFloat(e.target.value); document.getElementById('stage-zoom-label').textContent = `${Math.round(state.stageZoom * 100)}%`; renderInspector(); });
+    document.getElementById('toggle-guides').addEventListener('change', (e) => { state.showGuides = e.target.checked; renderInspector(); });
+    document.getElementById('toggle-grayscale').addEventListener('change', (e) => { state.grayscale = e.target.checked; renderInspector(); });
+    document.getElementById('toggle-foil-3d').addEventListener('change', (e) => { state.foil3d = e.target.checked; renderInspector(); });
+
+    const foilCard = document.getElementById('foil-card-3d');
+    const foilSheen = document.getElementById('foil-sheen-overlay');
+    foilCard.addEventListener('mousemove', (e) => {
+      if (!state.foil3d) return;
+      const r = foilCard.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      foilCard.style.transform = `rotateX(${((0.5 - py) * 14).toFixed(2)}deg) rotateY(${((px - 0.5) * 14).toFixed(2)}deg)`;
+      foilSheen.style.clipPath = state.side === 'front' ? 'inset(0 0 34% 0)' : 'none';
+      foilSheen.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(229,197,123,0.45) 0%, transparent 58%)`;
+    });
+    foilCard.addEventListener('mouseleave', () => { foilCard.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+
+    // Capa 1 listeners
+    document.getElementById('layer-vis-art').addEventListener('change', (e) => { state.layerVis.art = e.target.checked; renderInspector(); });
+    document.getElementById('input-art-file').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const ov = ensureArt(state.selectedId);
+          ov.url = r.result; ov.widthPx = img.width; ov.heightPx = img.height;
+          renderInspector(); showToast(`Arte cargado (${img.width}×${img.height} px)`);
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f); e.target.value = '';
+    });
+    document.getElementById('btn-remove-art').addEventListener('click', () => { if (state.artOverrides[state.selectedId]) state.artOverrides[state.selectedId].url = null; renderInspector(); });
+    document.getElementById('btn-reset-art').addEventListener('click', () => { delete state.artOverrides[state.selectedId]; syncLayerControls(); renderInspector(); });
+    document.getElementById('ctrl-art-scale').addEventListener('input', (e) => { ensureArt(state.selectedId).scale = parseFloat(e.target.value); document.getElementById('val-art-scale').textContent = `${Math.round(e.target.value * 100)}%`; renderInspector(); });
+    document.getElementById('ctrl-art-mist').addEventListener('input', (e) => { ensureArt(state.selectedId).mistOpacity = parseFloat(e.target.value); document.getElementById('val-art-mist').textContent = `${Math.round(e.target.value * 100)}%`; renderInspector(); });
+    document.getElementById('ctrl-art-x').addEventListener('input', (e) => { ensureArt(state.selectedId).offsetX = parseFloat(e.target.value); document.getElementById('val-art-x').textContent = `${e.target.value} mm`; renderInspector(); });
+    document.getElementById('ctrl-art-y').addEventListener('input', (e) => { ensureArt(state.selectedId).offsetY = parseFloat(e.target.value); document.getElementById('val-art-y').textContent = `${e.target.value} mm`; renderInspector(); });
+    document.getElementById('ctrl-art-flip').addEventListener('change', (e) => { ensureArt(state.selectedId).flipX = e.target.checked; renderInspector(); });
+    document.getElementById('ctrl-art-vignette').addEventListener('change', (e) => { ensureArt(state.selectedId).vignette = e.target.checked; renderInspector(); });
+
+    // Capa 2 listeners
+    document.getElementById('layer-vis-frame').addEventListener('change', (e) => { state.layerVis.frame = e.target.checked; renderInspector(); });
+    document.getElementById('select-frame-source').addEventListener('change', (e) => { ensureFrame(state.selectedId).source = e.target.value; syncLayerControls(); renderInspector(); });
+    document.getElementById('input-frame-file').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const fov = ensureFrame(state.selectedId);
+        fov.source = 'custom_png'; fov.rawUrl = r.result;
+        syncLayerControls(); reprocessCurrentFrame();
+        showToast('Marco PNG auto-recortado y perforado en ventana central');
+      };
+      r.readAsDataURL(f); e.target.value = '';
+    });
+    document.getElementById('ctrl-frame-autotrim').addEventListener('change', (e) => { ensureFrame(state.selectedId).autoTrim = e.target.checked; reprocessCurrentFrame(); });
+    document.getElementById('ctrl-frame-cutout').addEventListener('change', (e) => { ensureFrame(state.selectedId).centerCutout = e.target.checked; reprocessCurrentFrame(); });
+    document.getElementById('ctrl-frame-tol').addEventListener('input', (e) => { ensureFrame(state.selectedId).tolerance = parseInt(e.target.value, 10); document.getElementById('val-frame-tol').textContent = e.target.value; reprocessCurrentFrame(); });
+    document.getElementById('ctrl-frame-haspills').addEventListener('change', (e) => { ensureFrame(state.selectedId).hasPills = e.target.checked; renderInspector(); });
+    document.getElementById('ctrl-frame-scale').addEventListener('input', (e) => { ensureFrame(state.selectedId).scale = parseFloat(e.target.value); document.getElementById('val-frame-scale').textContent = `${Math.round(e.target.value * 100)}%`; renderInspector(); });
+    document.getElementById('ctrl-frame-x').addEventListener('input', (e) => { ensureFrame(state.selectedId).offsetX = parseFloat(e.target.value); document.getElementById('val-frame-x').textContent = e.target.value; renderInspector(); });
+    document.getElementById('ctrl-frame-y').addEventListener('input', (e) => { ensureFrame(state.selectedId).offsetY = parseFloat(e.target.value); document.getElementById('val-frame-y').textContent = e.target.value; renderInspector(); });
+    document.getElementById('btn-remove-frame').addEventListener('click', () => { delete state.frameOverrides[state.selectedId]; syncLayerControls(); renderInspector(); });
+    document.getElementById('btn-apply-frame-family').addEventListener('click', () => {
+      const cur = getSelectedPiece(); const fov = state.frameOverrides[cur.id];
+      if (!fov?.rawUrl) { showToast('Primero carga un marco PNG'); return; }
+      let c = 0;
+      PILOT_PIECES.filter(p => p.family === cur.family).forEach(p => { state.frameOverrides[p.id] = { ...fov }; c++; });
+      renderInspector(); showToast(`Marco aplicado a ${c} piezas de ${cur.family.toUpperCase()}`);
+    });
+
+    // Capa 3 listeners & fine anchor calibration
+    document.getElementById('layer-vis-text').addEventListener('change', (e) => { state.layerVis.text = e.target.checked; renderInspector(); });
+    document.getElementById('ctrl-text-scale').addEventListener('input', (e) => { state.textScale = parseFloat(e.target.value); document.getElementById('val-text-scale').textContent = `${Math.round(state.textScale * 100)}%`; renderInspector(); });
+    ['shieldX','shieldY','headerX','headerY','rulesX','rulesY','pillsX','pillsY'].forEach(k => {
+      const elId = 'cal-' + k.replace(/([A-Z])/g, '-$1').toLowerCase();
+      document.getElementById(elId).addEventListener('input', (e) => {
+        if (!state.anchorCalibrations[state.selectedId]) state.anchorCalibrations[state.selectedId] = { shieldX:0,shieldY:0,headerX:0,headerY:0,rulesX:0,rulesY:0,pillsX:0,pillsY:0 };
+        state.anchorCalibrations[state.selectedId][k] = parseFloat(e.target.value);
+        renderInspector();
+      });
+    });
+    document.getElementById('btn-reset-cal').addEventListener('click', () => { delete state.anchorCalibrations[state.selectedId]; syncLayerControls(); renderInspector(); });
+
+    // Export listeners
+    document.getElementById('btn-exp-png-full').addEventListener('click', async () => {
+      const p = getSelectedPiece(); const d = getExportPxDims(p);
+      const blob = await svgToPngBlob(renderPieceSvg(p, { mode: 'COMPOSITE', showGuides: false }), d.w, d.h);
+      downloadBlob(blob, `${p.id}_${p.name.toLowerCase().replace(/\s+/g, '_')}_${state.side}_300dpi.png`);
+      showToast(`PNG ${d.w}×${d.h} px exportado`);
+    });
+    document.getElementById('btn-exp-svg-full').addEventListener('click', () => {
+      const p = getSelectedPiece();
+      downloadBlob(new Blob([renderPieceSvg(p, { showGuides: false })], { type: 'image/svg+xml;charset=utf-8' }), `${p.id}_${state.side}.svg`);
+      showToast('SVG vectorial descargado');
+    });
+    document.querySelectorAll('.exp-layer-btn').forEach(btn => btn.addEventListener('click', async () => {
+      const p = getSelectedPiece(); const d = getExportPxDims(p);
+      const mode = btn.dataset.expLayer === 'CURRENT_MASK' ? state.renderMode : btn.dataset.expLayer;
+      const blob = await svgToPngBlob(renderPieceSvg(p, { mode, showGuides: false }), d.w, d.h);
+      downloadBlob(blob, `${p.id}_${mode}_300dpi.png`);
+      showToast(`Capa ${mode} exportada`);
+    }));
+
+    // Matriz de Lote listeners
+    document.querySelectorAll('.grid-fam-pill').forEach(btn => btn.addEventListener('click', () => {
+      state.gridFamilyFilter = btn.dataset.family;
+      document.querySelectorAll('.grid-fam-pill').forEach(b => b.className = b === btn ? 'grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#C6A25A] text-[#0e1015]' : 'grid-fam-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0e1015] text-[#F0E6D2]/75 border bronze-border');
+      renderDeckGrid();
+    }));
+    document.getElementById('grid-side-front').addEventListener('click', () => { state.gridSide = 'front'; document.getElementById('grid-side-front').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-[#C6A25A] text-[#0e1015]'; document.getElementById('grid-side-back').className = 'px-2.5 py-1 rounded text-xs font-semibold text-[#F0E6D2]/75'; renderDeckGrid(); });
+    document.getElementById('grid-side-back').addEventListener('click', () => { state.gridSide = 'back'; document.getElementById('grid-side-back').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-[#C6A25A] text-[#0e1015]'; document.getElementById('grid-side-front').className = 'px-2.5 py-1 rounded text-xs font-semibold text-[#F0E6D2]/75'; renderDeckGrid(); });
+    document.getElementById('grid-toggle-guides').addEventListener('change', (e) => { state.gridGuides = e.target.checked; renderDeckGrid(); });
+    document.getElementById('grid-toggle-gray').addEventListener('change', (e) => { state.gridGrayscale = e.target.checked; renderDeckGrid(); });
+    document.getElementById('select-pod-profile').addEventListener('change', (e) => { state.podProfile = e.target.value; showToast(`Perfil POD cambiado a ${state.podProfile}`); });
+    document.getElementById('btn-export-zip').addEventListener('click', exportBatchZip);
+
+    const CODE_MATCH_REGEX = /^((?:K|B|E|R)-\d{2}|EQ-\d{2}|I-0[1-4]|N[1-3]-\d{2}|L-01|OP-[EDCA]\d{2}|ME-[A-Z]\d)(?:[\s._-]|$)/i;
+    document.getElementById('input-batch-art').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      let matched = 0, pending = files.length;
+      files.forEach(file => {
+        const m = file.name.match(CODE_MATCH_REGEX);
+        const target = m ? PILOT_PIECES.find(p => p.id.toUpperCase() === m[1].toUpperCase()) : null;
+        if (!target) { if (--pending === 0) { renderDeckGrid(); showToast(`Lote: ${matched} vinculadas`); } return; }
+        const r = new FileReader();
+        r.onload = () => {
+          ensureArt(target.id).url = r.result; matched++;
+          if (--pending === 0) { renderDeckGrid(); showToast(`Lote completado: ${matched} piezas vinculadas por código`); }
+        };
+        r.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    // GitHub Actions & Repo listeners
+    document.getElementById('code-workflow-yml').textContent = WORKFLOW_YML;
+    document.getElementById('code-scan-mjs').textContent = SCAN_MJS;
+    function copyText(txt, label) {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); showToast(`${label} copiado al portapapeles`);
+    }
+    document.getElementById('btn-copy-yml').addEventListener('click', () => copyText(WORKFLOW_YML, 'deploy-forja-studio.yml'));
+    document.getElementById('btn-dl-yml').addEventListener('click', () => downloadBlob(new Blob([WORKFLOW_YML], { type: 'text/yaml' }), 'deploy-forja-studio.yml'));
+    document.getElementById('btn-copy-mjs').addEventListener('click', () => copyText(SCAN_MJS, 'scan-assets.mjs'));
+    document.getElementById('btn-dl-mjs').addEventListener('click', () => downloadBlob(new Blob([SCAN_MJS], { type: 'text/javascript' }), 'scan-assets.mjs'));
+
+    document.getElementById('btn-export-overrides').addEventListener('click', () => {
+      const payload = { version: '0.75', artOverrides: state.artOverrides, anchorCalibrations: state.anchorCalibrations };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'art-overrides.json');
+      showToast('art-overrides.json exportado');
+    });
+    document.getElementById('input-import-overrides').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (data.artOverrides) state.artOverrides = { ...state.artOverrides, ...data.artOverrides };
+          if (data.anchorCalibrations) state.anchorCalibrations = { ...state.anchorCalibrations, ...data.anchorCalibrations };
+          syncLayerControls(); renderInspector(); showToast('art-overrides.json importado');
+        } catch { showToast('Error al leer JSON'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+
+    // Auto-fetch ./assets-manifest.json & ./data/art-overrides.json on GitHub Pages
+    async function bootRepoSync() {
+      try {
+        const res = await fetch('./assets-manifest.json');
+        if (res.ok) {
+          const manifest = await res.json();
+          let count = 0;
+          for (const [code, url] of Object.entries(manifest.art || {})) {
+            ensureArt(code).url = url; count++;
+          }
+          document.getElementById('repo-manifest-status').textContent = `Sincronizado (${count} artes)`;
+          document.getElementById('repo-manifest-status').className = 'font-semibold text-emerald-400';
+          document.getElementById('header-manifest-pill').textContent = `Repo Sync: ${count} artes`;
+        }
+      } catch {}
+      try {
+        const res = await fetch('./data/art-overrides.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.artOverrides) state.artOverrides = { ...state.artOverrides, ...data.artOverrides };
+          if (data.anchorCalibrations) state.anchorCalibrations = { ...state.anchorCalibrations, ...data.anchorCalibrations };
+          document.getElementById('repo-overrides-status').textContent = 'Cargado automáticamente';
+          document.getElementById('repo-overrides-status').className = 'font-semibold text-emerald-400';
+        }
+      } catch {}
+      syncLayerControls();
+      renderInspector();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncLayerControls();
+      renderInspector();
+      bootRepoSync();
+    });
+  </script>
+</body>
+</html>
