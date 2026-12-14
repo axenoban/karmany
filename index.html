@@ -1171,9 +1171,12 @@
       best.overflow = overflow;
       best.ts = ts;
       best.xShift = xShift;
+      best.wscale = ws;
       return best;
     }
     const fitBlock = (text, box, o) => fitStack([text], box, o);
+    // Separadores entre secciones de un bloque: siguen el ancho calibrado de la caja.
+    const fitDividers = (fit, cx, half, color) => fit.dividers.map((y) => `<line x1="${f2(cx - half * fit.wscale)}" y1="${f2(y)}" x2="${f2(cx + half * fit.wscale)}" y2="${f2(y)}" stroke="${color}" stroke-width="0.25"/>`).join('');
 
     // Escribe un bloque ajustado. anchor: 'start' (x = borde izquierdo) o 'middle' (x = centro).
     function drawStack(fit, x, { anchor = 'start', fill, fillFn, ts } = {}) {
@@ -1251,6 +1254,14 @@
       const p = (x, y) => ({ dx: c[x] || 0, dy: c[y] || 0, s: 1, w: 1, h: 1 });
       return { front: { shield: p('shieldX', 'shieldY'), header: p('headerX', 'headerY'), rules: p('rulesX', 'rulesY'), results: p('pillsX', 'pillsY') } };
     }
+    // El antiguo bloque «Poder y elemento» de Karmany (stats) se dividió en «Poder» y «Elemento»:
+    // sus X/Y y tamaño pasan a los dos bloques nuevos.
+    function migrateKarmanyBlocks(blocks) {
+      if (!blocks?.stats) return blocks;
+      const { stats, ...rest } = blocks;
+      const g = { dx: stats.dx || 0, dy: stats.dy || 0, s: stats.s ?? 1, w: 1, h: 1 };
+      return { power: rest.power || g, element: rest.element || { ...g }, ...rest };
+    }
     function calFor(piece, side) {
       const tpl = state.templateCalibrations[templateKey(piece, side)] || {};
       const own = (migrateCalibration(state.anchorCalibrations[piece.id]) || {})[side === 'back' ? 'back' : 'front'] || {};
@@ -1260,6 +1271,13 @@
       };
     }
     const blk = (k, content) => (k.dx || k.dy ? `<g transform="translate(${f2(k.dx)},${f2(k.dy)})">${content}</g>` : content);
+    // Bloques de icono (poder, elemento, defensa, costes…): «Tamaño» escala todo el grupo
+    // (cifra, rótulo e icono) alrededor de su centro (cx, cy) y luego aplica X/Y.
+    const scaleAbout = (cx, cy, s) => (s === 1 ? '' : `translate(${f2(cx * (1 - s))},${f2(cy * (1 - s))}) scale(${s.toFixed(4)})`);
+    function blkAt(k, cx, cy, content) {
+      const t = `${k.dx || k.dy ? `translate(${f2(k.dx)},${f2(k.dy)}) ` : ''}${scaleAbout(cx, cy, k.s ?? 1)}`.trim();
+      return t ? `<g transform="${t}">${content}</g>` : content;
+    }
 
     // =========================================================================
     // 5d. GEOMETRÍA, GLIFOS E ICONOS
@@ -1398,8 +1416,12 @@
     // =========================================================================
     // 7. BESTIAS Y JEFES: HEXÁGONO FLAT-TOP (91 × 79 mm DE CORTE, 97 × 85 CON SANGRADO)
     // =========================================================================
+    // Pie impreso («KARMANY MONSTA: …») retirado de cartas, tableros y ayuda rápida.
+    // Para recuperarlo basta con poner SHOW_FOOTER = true: vuelve también su bloque de calibración.
+    const SHOW_FOOTER = false;
     const FOOTER_STYLE = { base: 1.6, ls: 0.22 };
     function cardFooter(P, k, cx, y, maxW = 54) {
+      if (!SHOW_FOOTER) return '';
       return blk(k, textLine(cx, y, CANONICAL_FOOTER, TS.condSemi, { base: FOOTER_STYLE.base * k.s, ls: FOOTER_STYLE.ls, maxW, anchor: 'middle', fill: P.c(PALETTE.satinBronze) }));
     }
 
@@ -1516,13 +1538,13 @@
 
         <!-- CAPA 3: TEXTOS, ICONOS Y DATOS -->
         ${lv.text ? `
-          ${blk(kSh, `
-            ${textLine(31.3, 15.2, String(piece.defenseBase), TS.condBold, { base: String(piece.defenseBase).length > 1 ? 7.4 : 8.6, scale: kSh.s, wscale: kSh.w, hscale: kSh.h, maxW: 11, anchor: 'middle', fill: ivory })}
-            ${textLine(31.3, 18.4, 'DEFENSA', TS.condBold, { base: 1.6, scale: kSh.s, wscale: kSh.w, hscale: kSh.h, ls: 0.12, maxW: 10.5, anchor: 'middle', fill: ivory })}`)}
+          ${blkAt(kSh, 31.3, 15.0, `
+            ${textLine(31.3, 15.2, String(piece.defenseBase), TS.condBold, { base: String(piece.defenseBase).length > 1 ? 7.4 : 8.6, maxW: 11, anchor: 'middle', fill: ivory })}
+            ${textLine(31.3, 18.4, 'DEFENSA', TS.condBold, { base: 1.6, ls: 0.12, maxW: 10.5, anchor: 'middle', fill: ivory })}`)}
           ${blk(kHd, `
-            ${textLine(39.4, 11.85, piece.name.toUpperCase(), TS.title, { base: 3.6, scale: kHd.s, wscale: kHd.w, hscale: kHd.h, ls: 0.12, maxW: 31.5, fill: ivory })}
-            ${renderElementGlyph(piece.element, 39.4, 14.2, 2.6, P.mask ? P.c('#000', 'uv') : null)}
-            ${textLine(42.8, 16.45, `${tipo} · ${el.label}`, TS.condSemi, { base: 2.2, scale: kHd.s, wscale: kHd.w, hscale: kHd.h, maxW: 14.5, fill: ivory })}`)}
+            ${textLine(39.4, 11.85, piece.name.toUpperCase(), TS.title, { base: 3.6, scale: kHd.s, wscale: kHd.w, ls: 0.12, maxW: 31.5, fill: ivory })}
+            ${renderElementGlyph(piece.element, 39.4, 16.45 - 2.25 * kHd.s, 2.6 * kHd.s, P.mask ? P.c('#000', 'uv') : null)}
+            ${textLine(39.4 + 3.4 * kHd.s, 16.45, `${tipo} · ${el.label}`, TS.condSemi, { base: 2.2, scale: kHd.s, wscale: kHd.w, maxW: 14.5, fill: ivory })}`)}
           ${blk(kRu, drawStack(abFit, CX, { anchor: 'middle', fill: ink }))}
           ${blk(kRs, `
             ${textLine(36.8, 69.3, 'VICTORIA', TS.condBold, { base: 2.1, scale: kRs.s, wscale: kRs.w, hscale: kRs.h, ls: 0.16, maxW: 19.5, anchor: 'middle', fill: P.c('#FFFFFF') })}
@@ -1619,7 +1641,7 @@
         ${lv.text ? `
           ${blk(kH, `${textLine(34.5, 49.0, piece.name.toUpperCase(), TS.title, { base: 3.4, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.15, maxW: 50, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
             ${textLine(34.5, 51.55, piece.epithet, TS.condSemi, { base: 1.9, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.05, maxW: 50, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}`)}
-          ${blk(kR, drawStack(fit, 8.0, { anchor: 'start', fill: ink }) + fit.dividers.map((y) => `<line x1="8.0" y1="${f2(y)}" x2="61.0" y2="${f2(y)}" stroke="${P.c(PALETTE.satinBronze)}" stroke-width="0.25"/>`).join(''))}
+          ${blk(kR, drawStack(fit, 8.0, { anchor: 'start', fill: ink }) + fitDividers(fit, 34.5, 26.5, P.c(PALETTE.satinBronze)))}
           ${cardFooter(P, kF, 34.5, 87.55)}
         ` : ''}
         ${opts.showGuides ? renderRectGuides(63, 88) : ''}
@@ -1654,7 +1676,7 @@
           <polygon points="8.2,59.5 60.8,59.5 62.6,61.3 62.6,85.4 6.4,85.4 6.4,61.3" fill="${P.c(PALETTE.warmMineralPaper)}"/>
         ` : ''}
         ${lv.text ? `
-          ${blk(kC, piece.costs.map((c, idx) => renderResourceBadge(c.r, c.n, 6.8 - (kC.s - 1) * 2.8, 8.6 + idx * 6.4 * Math.max(1, kC.s), 5.6 * kC.s, P)).join(''))}
+          ${blkAt(kC, 9.6, 8.6, piece.costs.map((c, idx) => renderResourceBadge(c.r, c.n, 6.8, 8.6 + idx * 6.4, 5.6, P)).join(''))}
           ${blk(kH, `${textLine(36.75, 12.55, piece.name.toUpperCase(), TS.title, { base: 2.9, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.1, maxW: 44, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
             ${textLine(36.75, 14.95, `EQUIPO · ${tier.label}`, TS.condBold, { base: 1.65, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.15, maxW: 44, anchor: 'middle', fill: P.c(tier.metal) })}`)}
           ${blk(kR, drawStack(efFit, 34.5, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }))}
@@ -1695,8 +1717,8 @@
           ${blk(kH, `${textLine(11.5, 13.5, piece.name.toUpperCase(), TS.title, { base: 3.4, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.12, maxW: 51, fill: P.c(PALETTE.goldenIvory) })}
             ${textLine(11.5, 16.4, `OBJETIVO · ${OBJ_FAMILY[piece.objectiveFamily]}`, TS.condBold, { base: 1.8, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.15, maxW: 51, fill: P.c(PALETTE.satinBronze) })}`)}
           ${blk(kR, drawStack(cFit, 37.0, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }))}
-          ${blk(kP, `${textLine(76.0, 36.9, String(piece.legacyPoints), TS.condBold, { base: 8.4, scale: kP.s, wscale: kP.w, hscale: kP.h, maxW: 14, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
-            ${textLine(76.0, 40.6, 'PL', TS.condBold, { base: 2.4, scale: kP.s, wscale: kP.w, hscale: kP.h, ls: 0.2, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}`)}
+          ${blkAt(kP, 76.0, 34.5, `${textLine(76.0, 36.9, String(piece.legacyPoints), TS.condBold, { base: 8.4, maxW: 14, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
+            ${textLine(76.0, 40.6, 'PL', TS.condBold, { base: 2.4, ls: 0.2, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}`)}
           ${cardFooter(P, kF, 47, 61.0, 70)}
         ` : ''}
         ${opts.showGuides ? renderRectGuides(88, 63) : ''}
@@ -1732,7 +1754,7 @@
             ${textLine(34.5 - (piece.recommended ? 1.4 : 0), 18.2, sub, TS.condBold, { base: 1.85, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.12, maxW: 44, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}
             ${piece.recommended ? starIcon(34.5 - 1.4 + Math.min(subW, 44) / 2 + 1.8, 17.55, 1.05 * kH.s, P.c(PALETTE.satinBronze, 'bronze')) : ''}`)}
           ${blk(kR, drawStack(cFit, 34.5, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }))}
-          ${blk(kW, textLine(34.5, 71.5, piece.rewardText, TS.condBold, { base: 2.9, scale: kW.s, wscale: kW.w, hscale: kW.h, maxW: 14.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }))}
+          ${blkAt(kW, 34.5, 70.5, textLine(34.5, 71.5, piece.rewardText, TS.condBold, { base: 2.9, maxW: 14.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) }))}
           ${cardFooter(P, kF, 34.5, 86.0, 52)}
         ` : ''}
         ${opts.showGuides ? renderRectGuides(63, 88) : ''}
@@ -1754,8 +1776,13 @@
       const cf = customFrameHref(piece, P);
       const AB = (cf && customArtBox(piece, 63, 88)) || { x: 5.8, y: 5.8, w: 57.4, h: 57.4 };
       const K = calFor(piece, 'front');
-      const kH = K('header'), kS = K('stats'), kI = K('info'), kR = K('rules'), kF = K('footer');
+      const kH = K('header'), kP = K('power'), kE = K('element'), kI = K('info'), kR = K('rules'), kF = K('footer');
       const ivory = P.c(PALETTE.goldenIvory);
+      // Franja de nivel y vínculo: «ancho» acerca o separa los tres tramos respecto al centro
+      // de la franja; «tamaño» agranda letras e iconos sin mover sus anclas.
+      const SX = (x) => 34.5 + (x - 34.5) * kI.w;
+      const SY = (y) => 60.55 + (y - 60.55) * kI.s;
+      const glyphC = SX(8.65), shieldC = SX(35.0);
       const fit = fitStack([
         { text: piece.ability },
         piece.passive ? { text: `Pasiva: ${piece.passive}` } : null,
@@ -1777,15 +1804,15 @@
         ` : ''}
         ${lv.text ? `
           ${blk(kH, textLine(19.4, 14.15, piece.name.toUpperCase(), TS.title, { base: 3.5, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.12, maxW: 31.5, fill: ivory }))}
-          ${blk(kS, `${textLine(12.2, 14.0, String(piece.power), TS.condBold, { base: 5.6, scale: kS.s, wscale: kS.w, hscale: kS.h, maxW: 8, anchor: 'middle', fill: ivory })}
-            ${textLine(12.2, 16.55, 'PODER', TS.condBold, { base: 1.4, scale: kS.s, wscale: kS.w, hscale: kS.h, ls: 0.1, maxW: 8, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}
-            ${renderElementGlyph(piece.element, 10.4, 20.0, 3.6, P.mask ? P.c('#000', 'uv') : null)}`)}
-          ${blk(kI, `${renderElementGlyph(piece.element, 7.2, 59.1, 2.9, P.mask ? P.c('#000', 'uv') : null)}
-            ${textLine(10.9, 61.35, `${piece.level} · ${el.label}`, TS.condSemi, { base: 2.3, scale: kI.s, wscale: kI.w, hscale: kI.h, maxW: notInitial ? 20.8 : 50, fill: ivory })}
-            ${notInitial ? `${shieldIcon(33.6, 59.15, 2.8, P.c(PALETTE.satinBronze, 'bronze'))}
-              ${textLine(38.9, 61.4, String(piece.linkDefense), TS.condBold, { base: 2.45, scale: kI.s, wscale: kI.w, hscale: kI.h, maxW: 5, anchor: 'middle', fill: ivory })}
-              ${textLine(52.5, 61.3, piece.acquisitionText || '', TS.condSemi, { base: 1.9, scale: kI.s, wscale: kI.w, hscale: kI.h, maxW: 18.8, anchor: 'middle', fill: ivory })}` : ''}`)}
-          ${blk(kR, drawStack(fit, 8.0, { anchor: 'start', fill: P.c(PALETTE.charcoalInk) }) + fit.dividers.map((y) => `<line x1="8.0" y1="${f2(y)}" x2="61.0" y2="${f2(y)}" stroke="${P.c(PALETTE.satinBronze)}" stroke-width="0.25"/>`).join(''))}
+          ${blkAt(kP, 12.2, 13.0, `${textLine(12.2, 14.0, String(piece.power), TS.condBold, { base: 5.6, maxW: 8, anchor: 'middle', fill: ivory })}
+            ${textLine(12.2, 16.55, 'PODER', TS.condBold, { base: 1.4, ls: 0.1, maxW: 8, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })}`)}
+          ${blkAt(kE, 12.2, 21.8, renderElementGlyph(piece.element, 10.4, 20.0, 3.6, P.mask ? P.c('#000', 'uv') : null))}
+          ${blk(kI, `${renderElementGlyph(piece.element, glyphC - 1.45 * kI.s, 60.55 - 1.45 * kI.s, 2.9 * kI.s, P.mask ? P.c('#000', 'uv') : null)}
+            ${textLine(glyphC + 2.25 * kI.s, SY(61.35), `${piece.level} · ${el.label}`, TS.condSemi, { base: 2.3, scale: kI.s, wscale: kI.w, maxW: notInitial ? 20.8 : 50, fill: ivory })}
+            ${notInitial ? `${shieldIcon(shieldC - 1.4 * kI.s, 60.55 - 1.4 * kI.s, 2.8 * kI.s, P.c(PALETTE.satinBronze, 'bronze'))}
+              ${textLine(SX(38.9), SY(61.4), String(piece.linkDefense), TS.condBold, { base: 2.45, scale: kI.s, wscale: kI.w, maxW: 5, anchor: 'middle', fill: ivory })}
+              ${textLine(SX(52.5), SY(61.3), piece.acquisitionText || '', TS.condSemi, { base: 1.9, scale: kI.s, wscale: kI.w, maxW: 18.8, anchor: 'middle', fill: ivory })}` : ''}`)}
+          ${blk(kR, drawStack(fit, 8.0, { anchor: 'start', fill: P.c(PALETTE.charcoalInk) }) + fitDividers(fit, 34.5, 26.5, P.c(PALETTE.satinBronze)))}
           ${cardFooter(P, kF, 34.5, 87.55)}
         ` : ''}
         ${opts.showGuides ? renderRectGuides(63, 88) : ''}
@@ -1814,9 +1841,9 @@
       const K = calFor(piece, 'front');
       const kH = K('header'), kP = K('power'), kW = K('window'), kR = K('rules'), kF = K('footer');
       const efFit = fitBlock(piece.effect, { x: 8.2, y: 62.2, w: 52.6, h: 22.8 }, { ts: TS.body, base: 2.45, min: 1.5, lh: 1.2, boldPrefix: true, scale: kR.s, wscale: kR.w, hscale: kR.h, tag: `${piece.id}:rules` });
-      const anchor = (cx) => `<rect x="${f2(cx - 5.1)}" y="6.5" width="10.2" height="12.2" rx="1.5" fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(win.color, 'uv')}" stroke-width="0.65"/>
-        ${textLine(cx, 12.1, `+${piece.printedPower}`, TS.condBold, { base: 4.8, scale: kP.s, wscale: kP.w, hscale: kP.h, maxW: 9, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
-        <g transform="translate(${f2(cx - 2.1)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+      const anchor = (cx) => blkAt({ dx: 0, dy: 0, s: kP.s }, cx, 12.6, `<rect x="${f2(cx - 5.1)}" y="6.5" width="10.2" height="12.2" rx="1.5" fill="${P.c(PALETTE.obsidianMatte)}" stroke="${P.c(win.color, 'uv')}" stroke-width="0.65"/>
+        ${textLine(cx, 12.1, `+${piece.printedPower}`, TS.condBold, { base: 4.8, maxW: 9, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
+        <g transform="translate(${f2(cx - 2.1)},13.2) scale(0.175)"><path d="${win.path}" fill="none" stroke="${P.c(win.color, 'uv')}" stroke-width="2.4" stroke-linecap="round"/></g>`);
       return `${svgOpen(W, H)}
         <defs><clipPath id="${uid}_ra">${artClipRect(AB, 1.2)}</clipPath></defs>
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.obsidianMatte)}"/>` : ''}
@@ -1893,7 +1920,7 @@
         ${lv.text ? `
           ${blk(kH, `${textLine(CX, 14.95, piece.name.toUpperCase(), TS.title, { base: 3.1, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.1, maxW: 47.5, anchor: 'middle', fill: P.c(PALETTE.goldenIvory) })}
             ${textLine(CX, 9.15, style.badge, TS.condBold, { base: 1.95, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.3, maxW: 30, anchor: 'middle', fill: P.c(style.accent) })}`)}
-          ${blk(kR, drawStack(fit, CX, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }) + fit.dividers.map((y) => `<line x1="${f2(CX - 22)}" y1="${f2(y)}" x2="${f2(CX + 22)}" y2="${f2(y)}" stroke="${P.c(PALETTE.satinBronze)}" stroke-width="0.25"/>`).join(''))}
+          ${blk(kR, drawStack(fit, CX, { anchor: 'middle', fill: P.c(PALETTE.charcoalInk) }) + fitDividers(fit, CX, 22, P.c(PALETTE.satinBronze)))}
         ` : ''}
         ${opts.showGuides ? `<polygon points="${trimPts}" fill="none" stroke="#00D4FF" stroke-width="0.25" stroke-dasharray="1.4,0.9"/>` : ''}
       </svg>`;
@@ -1940,9 +1967,9 @@
         ` : ''}
         ${lv.text ? `
           ${blk(kH, `${textLine(21.0, 13.75, piece.name.toUpperCase(), TS.title, { base: 3.6, scale: kH.s, wscale: kH.w, hscale: kH.h, ls: 0.12, maxW: 44, fill: P.c(PALETTE.goldenIvory) })}
-            ${renderElementGlyph(piece.element || 'Eco', 21.0, 14.3, 2.5, P.mask ? P.c('#000', 'uv') : null)}
-            ${textLine(24.2, 16.4, `Legendario · ${ELEMENTS[piece.element || 'Eco'].label}`, TS.condSemi, { base: 2.05, scale: kH.s, wscale: kH.w, hscale: kH.h, maxW: 38, fill: P.c(PALETTE.liquidSilver, 'silver') })}`)}
-          ${blk(kS, `${textLine(12.5, 15.3, String(piece.defenseBase), TS.condBold, { base: 6.0, scale: kS.s, wscale: kS.w, hscale: kS.h, maxW: 8.5, anchor: 'middle', fill: P.c(PALETTE.liquidSilver, 'silver') })}`)}
+            ${renderElementGlyph(piece.element || 'Eco', 21.0, 16.4 - 2.1 * kH.s, 2.5 * kH.s, P.mask ? P.c('#000', 'uv') : null)}
+            ${textLine(21.0 + 3.2 * kH.s, 16.4, `Legendario · ${ELEMENTS[piece.element || 'Eco'].label}`, TS.condSemi, { base: 2.05, scale: kH.s, wscale: kH.w, hscale: kH.h, maxW: 38, fill: P.c(PALETTE.liquidSilver, 'silver') })}`)}
+          ${blkAt(kS, 12.5, 13.2, textLine(12.5, 15.3, String(piece.defenseBase), TS.condBold, { base: 6.0, maxW: 8.5, anchor: 'middle', fill: P.c(PALETTE.liquidSilver, 'silver') }))}
           ${blk(kQ, textLine(38, 64.05, piece.requirementsText, TS.condSemi, { base: 2.15, scale: kQ.s, wscale: kQ.w, hscale: kQ.h, maxW: 57, anchor: 'middle', fill: P.c(PALETTE.liquidSilver) }))}
           ${blk(kR, drawStack(abFit, 38, { anchor: 'middle', fill: ink }))}
           ${blk(kX, `${textLine(23.1, 81.1, 'VICTORIA', TS.condBold, { base: 2.0, scale: kX.s, wscale: kX.w, hscale: kX.h, ls: 0.16, maxW: 26, anchor: 'middle', fill: P.c('#FFFFFF') })}
@@ -2062,7 +2089,7 @@
           parts.push(blk(kB, drawStack(f, x + bw / 2, { anchor: 'middle', fillFn: (si) => P.c(si === 0 ? PALETTE.goldenIvory : PALETTE.satinBronze) })));
         }
       });
-      if (lv.text) parts.push(blk(kT, textLine(O + TW / 2, O + 264.4, piece.footer || CANONICAL_FOOTER, TS.condSemi, { base: 2.2, scale: kT.s, wscale: kT.w, hscale: kT.h, ls: 0.6, maxW: 200, anchor: 'middle', fill: P.c(PALETTE.satinBronze, 'bronze') })));
+      if (lv.text && SHOW_FOOTER) parts.push(blk(kT, textLine(O + TW / 2, O + 264.4, piece.footer || CANONICAL_FOOTER, TS.condSemi, { base: 2.2, scale: kT.s, wscale: kT.w, hscale: kT.h, ls: 0.6, maxW: 200, anchor: 'middle', fill: P.c(PALETTE.satinBronze, 'bronze') })));
       if (opts.showGuides) parts.push(renderRectGuides(TW, TH));
       return `${svgOpen(W, H)}${parts.join('')}</svg>`;
     }
@@ -2368,8 +2395,8 @@
         ${lv.frame || P.mask ? `<rect width="${W}" height="${H}" fill="${P.c(PALETTE.warmMineralPaper)}"/>` : ''}
         ${lv.frame ? `<rect x="${O + 2.2}" y="${O + 2.2}" width="${TW - 4.4}" height="${TH - 4.4}" rx="2" fill="none" stroke="${P.c(PALETTE.satinBronze, 'bronze')}" stroke-width="0.5"/>
           <line x1="${O + half}" y1="${O + 2.2}" x2="${O + half}" y2="${O + TH - 2.2}" stroke="${P.c(PALETTE.satinBronze)}" stroke-width="0.25" stroke-dasharray="1.2,1.6" opacity="${P.op(0.6)}"/>` : ''}
-        ${lv.text ? panels.map((pn, i) => renderReferencePanel(piece, pn, O + i * half + (i === 0 ? m : foldGap), O + m, half - m - foldGap, TH - 2 * m - 3.2, P, K, `${piece.id}:${side}:${i}`)).join('') : ''}
-        ${lv.text ? blk(K('titles'), textLine(O + TW / 2, O + TH - 4.2, piece.footer || CANONICAL_FOOTER, TS.condSemi, { base: 1.9, scale: 1, ls: 0.4, maxW: 120, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })) : ''}
+        ${lv.text ? panels.map((pn, i) => renderReferencePanel(piece, pn, O + i * half + (i === 0 ? m : foldGap), O + m, half - m - foldGap, TH - 2 * m - (SHOW_FOOTER ? 3.2 : 0), P, K, `${piece.id}:${side}:${i}`)).join('') : ''}
+        ${lv.text && SHOW_FOOTER ? blk(K('titles'), textLine(O + TW / 2, O + TH - 4.2, piece.footer || CANONICAL_FOOTER, TS.condSemi, { base: 1.9, scale: 1, ls: 0.4, maxW: 120, anchor: 'middle', fill: P.c(PALETTE.satinBronze) })) : ''}
         ${opts.showGuides ? `${renderRectGuides(TW, TH)}<line x1="${O + half}" y1="0" x2="${O + half}" y2="${H}" stroke="#FF00FF" stroke-width="0.2" stroke-dasharray="1,1"/>` : ''}
       </svg>`;
     }
@@ -2459,33 +2486,39 @@
       return renderAeternaSvg(piece, opts);
     }
 
-    // Bloques calibrables por tipo de componente (anverso y reverso).
+    // Bloques calibrables por tipo de componente (anverso y reverso): [clave, nombre, clase].
+    // La clase decide qué controles tiene sentido mostrar:
+    //   box   → párrafos ajustados a una caja: X/Y, tamaño de letra, ancho y alto de caja.
+    //   line  → líneas sueltas (nombres, rótulos): X/Y, tamaño de letra y ancho máximo.
+    //   strip → fila de varios datos (franja de nivel): X/Y, tamaño de letras e iconos y ancho de la franja.
+    //   group → icono con cifra (poder, elemento, defensa…): X/Y y tamaño del conjunto.
     const CAL_BLOCKS = {
-      beast: [['shield', 'Escudo de Defensa'], ['header', 'Cabecera'], ['rules', 'Habilidad'], ['results', 'Victoria / Derrota']],
-      terrain: [['header', 'Cabecera y nivel'], ['rules', 'Textos de loseta']],
-      karmany: [['header', 'Nombre'], ['stats', 'Poder y elemento'], ['info', 'Franja de nivel y vínculo'], ['rules', 'Habilidad y pasiva'], ['footer', 'Pie']],
-      aeterna: [['header', 'Cabecera'], ['stats', 'Defensa'], ['req', 'Requisitos'], ['rules', 'Habilidad'], ['results', 'Victoria / Derrota'], ['footer', 'Pie']],
-      trainer: [['header', 'Nombre y epíteto'], ['rules', 'Pasiva, activa y preparación'], ['footer', 'Pie']],
-      equipment: [['header', 'Nombre'], ['costs', 'Costes'], ['rules', 'Efecto'], ['footer', 'Pie']],
-      resonance: [['header', 'Nombre'], ['power', 'Poder impreso'], ['window', 'Ventana'], ['rules', 'Efecto'], ['footer', 'Pie']],
-      objective: [['header', 'Cabecera'], ['rules', 'Condición'], ['points', 'Puntos PL'], ['footer', 'Pie']],
-      mission: [['header', 'Cabecera'], ['rules', 'Condición'], ['reward', 'Recompensa'], ['footer', 'Pie']],
-      'trainer:back': [['header', 'Nombre y epíteto'], ['lore', 'Micro-lore'], ['route', 'Ruta natural']],
-      'aeterna:back': [['label', 'Rótulo'], ['lore', 'Micro-lore']],
-      'table:board-personal': [['titles', 'Títulos'], ['labels', 'Rótulos y cifras'], ['body', 'Textos pequeños']],
-      'table:board-central': [['titles', 'Títulos'], ['labels', 'Rótulos y cifras'], ['body', 'Textos pequeños']],
-      'table:standee': [['name', 'Nombre']],
-      'table:standee:back': [['name', 'Nombre']],
-      'table:token-resource': [['value', 'Valor'], ['code', 'Código']],
-      'table:marker': [['title', 'Título'], ['text', 'Texto']],
-      'table:marker:back': [['title', 'Título'], ['text', 'Texto']],
-      'table:dice-sheet': [['value', 'Resultado'], ['number', 'Número de cara']],
-      'table:reference': [['titles', 'Títulos'], ['body', 'Texto y tablas']],
-      'table:reference:back': [['titles', 'Títulos'], ['body', 'Texto y tablas']],
+      beast: [['shield', 'Escudo de Defensa', 'group'], ['header', 'Cabecera', 'line'], ['rules', 'Habilidad', 'box'], ['results', 'Victoria / Derrota', 'box']],
+      terrain: [['header', 'Cabecera y nivel', 'line'], ['rules', 'Textos de loseta', 'box']],
+      karmany: [['header', 'Nombre', 'line'], ['power', 'Poder', 'group'], ['element', 'Elemento', 'group'], ['info', 'Franja de nivel y vínculo', 'strip'], ['rules', 'Habilidad y pasiva', 'box'], ['footer', 'Pie', 'line']],
+      aeterna: [['header', 'Cabecera', 'line'], ['stats', 'Defensa', 'group'], ['req', 'Requisitos', 'line'], ['rules', 'Habilidad', 'box'], ['results', 'Victoria / Derrota', 'box'], ['footer', 'Pie', 'line']],
+      trainer: [['header', 'Nombre y epíteto', 'line'], ['rules', 'Pasiva, activa y preparación', 'box'], ['footer', 'Pie', 'line']],
+      equipment: [['header', 'Nombre', 'line'], ['costs', 'Costes', 'group'], ['rules', 'Efecto', 'box'], ['footer', 'Pie', 'line']],
+      resonance: [['header', 'Nombre', 'line'], ['power', 'Poder impreso', 'group'], ['window', 'Ventana', 'line'], ['rules', 'Efecto', 'box'], ['footer', 'Pie', 'line']],
+      objective: [['header', 'Cabecera', 'line'], ['rules', 'Condición', 'box'], ['points', 'Puntos PL', 'group'], ['footer', 'Pie', 'line']],
+      mission: [['header', 'Cabecera', 'line'], ['rules', 'Condición', 'box'], ['reward', 'Recompensa', 'group'], ['footer', 'Pie', 'line']],
+      'trainer:back': [['header', 'Nombre y epíteto', 'line'], ['lore', 'Micro-lore', 'box'], ['route', 'Ruta natural', 'box']],
+      'aeterna:back': [['label', 'Rótulo', 'line'], ['lore', 'Micro-lore', 'box']],
+      'table:board-personal': [['titles', 'Títulos', 'box'], ['labels', 'Rótulos y cifras', 'line'], ['body', 'Textos pequeños', 'box']],
+      'table:board-central': [['titles', 'Títulos', 'line'], ['labels', 'Rótulos y cifras', 'line'], ['body', 'Textos pequeños', 'box']],
+      'table:standee': [['name', 'Nombre', 'line']],
+      'table:standee:back': [['name', 'Nombre', 'line']],
+      'table:token-resource': [['value', 'Valor', 'line'], ['code', 'Código', 'line']],
+      'table:marker': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
+      'table:marker:back': [['title', 'Título', 'line'], ['text', 'Texto', 'box']],
+      'table:dice-sheet': [['value', 'Resultado', 'line'], ['number', 'Número de cara', 'line']],
+      'table:reference': [['titles', 'Títulos', 'line'], ['body', 'Texto y tablas', 'box']],
+      'table:reference:back': [['titles', 'Títulos', 'line'], ['body', 'Texto y tablas', 'box']],
     };
     function calBlocksFor(piece, side) {
       const key = templateKey(piece, side);
-      return CAL_BLOCKS[key] || (side === 'back' && piece.family !== 'table' ? [['label', 'Rótulo']] : []);
+      const list = CAL_BLOCKS[key] || (side === 'back' && piece.family !== 'table' ? [['label', 'Rótulo', 'line']] : []);
+      return list.filter(([k]) => SHOW_FOOTER || k !== 'footer');
     }
     const FAMILY_LABELS = { beast: 'Bestias', karmany: 'Karmany', aeterna: 'Aeterna', trainer: 'Entrenadores', equipment: 'Equipos', resonance: 'Resonancias', objective: 'Objetivos', mission: 'Misiones', terrain: 'Terrenos', table: 'Mesa' };
     const COMPONENT_LABELS = { 'board-personal': 'Tablero personal', 'board-central': 'Tablero central', standee: 'Standees', 'token-resource': 'Fichas de recurso', marker: 'Marcadores', 'dice-sheet': 'Hojas de dado', reference: 'Ayuda rápida' };
@@ -2642,7 +2675,22 @@
       const own = c?.[side === 'back' ? 'back' : 'front'];
       return Boolean(own && Object.values(own).some((v) => v && (v.dx || v.dy || (v.s ?? 1) !== 1 || (v.w ?? 1) !== 1 || (v.h ?? 1) !== 1)));
     }
-    const calReadout = (v) => `X ${(v.dx || 0).toFixed(1)} · Y ${(v.dy || 0).toFixed(1)} mm · cuerpo ${Math.round((v.s ?? 1) * 100)} % · caja ${Math.round((v.w ?? 1) * 100)}×${Math.round((v.h ?? 1) * 100)} %`;
+    // Controles por clase de bloque: solo se muestran los que tienen efecto en esa clase.
+    const CAL_KINDS = {
+      box:   { s: ['Tamaño de letra', 0.6, 1.6], w: ['Ancho de caja', 0.5, 1.5], h: ['Alto de caja', 0.5, 1.6] },
+      line:  { s: ['Tamaño de letra', 0.6, 1.6], w: ['Ancho máximo', 0.5, 1.5] },
+      strip: { s: ['Tamaño de letras e iconos', 0.6, 1.6], w: ['Ancho de la franja', 0.5, 1.5] },
+      group: { s: ['Tamaño', 0.5, 2.0] },
+    };
+    const CAL_MOVE = 12; // mm de desplazamiento máximo en X/Y
+    const pct = (x) => `${Math.round((x ?? 1) * 100)} %`;
+    function calReadout(v, kind = 'box') {
+      const xy = `X ${(v.dx || 0).toFixed(1)} · Y ${(v.dy || 0).toFixed(1)} mm`;
+      if (kind === 'group') return `${xy} · tamaño ${pct(v.s)}`;
+      if (kind === 'strip') return `${xy} · tamaño ${pct(v.s)} · ancho ${pct(v.w)}`;
+      if (kind === 'line') return `${xy} · letra ${pct(v.s)} · ancho ${pct(v.w)}`;
+      return `${xy} · letra ${pct(v.s)} · caja ${Math.round((v.w ?? 1) * 100)}×${Math.round((v.h ?? 1) * 100)} %`;
+    }
     function renderCalibrationPanel(force = false) {
       const piece = getSelectedPiece();
       const side = calSide(piece);
@@ -2662,17 +2710,20 @@
         : `Solo <strong>${esc(piece.name)}</strong> (${side === 'back' ? 'reverso' : 'anverso'}). Se suma a la calibración de su tipo.`;
       const blocks = calBlocksFor(piece, side);
       const target = calTarget(piece, side, false);
-      host.innerHTML = blocks.length ? blocks.map(([k, label]) => {
+      host.innerHTML = blocks.length ? blocks.map(([k, label, kind = 'box']) => {
         const v = { ...CAL_ZERO, ...(target[k] || {}) };
-        const slider = (prop, min, max, step, val, name) => `<label class="flex flex-col gap-0.5"><span class="text-[#F0E6D2]/55">${name}</span><input type="range" data-cal-block="${k}" data-cal-prop="${prop}" min="${min}" max="${max}" step="${step}" value="${val}" class="w-full" /></label>`;
+        const ctl = CAL_KINDS[kind] || CAL_KINDS.box;
+        const slider = (prop, min, max, step, val, name) => `<label class="flex flex-col gap-0.5"><span class="text-[#F0E6D2]/55">${name}</span><input type="range" data-cal-block="${k}" data-cal-kind="${kind}" data-cal-prop="${prop}" min="${min}" max="${max}" step="${step}" value="${val}" class="w-full" /></label>`;
+        const sizes = ['s', 'w', 'h'].filter((prop) => ctl[prop]).map((prop) => slider(prop, ctl[prop][1], ctl[prop][2], 0.01, v[prop], ctl[prop][0]));
         return `<div class="rounded-md bg-[#161922] border bronze-border p-1.5 text-[10px]">
-          <div class="flex flex-wrap justify-between gap-x-2 mb-0.5"><span class="font-semibold text-[#F0E6D2]/90">${esc(label)}</span><span class="text-[#C6A25A] tabular-nums" data-cal-readout="${k}">${calReadout(v)}</span></div>
+          <div class="flex flex-wrap items-center justify-between gap-x-2 mb-0.5">
+            <span class="font-semibold text-[#F0E6D2]/90">${esc(label)}</span>
+            <span class="flex items-center gap-2"><span class="text-[#C6A25A] tabular-nums" data-cal-readout="${k}">${calReadout(v, kind)}</span><button type="button" data-cal-reset="${k}" title="Restablecer este bloque" class="text-[#F0E6D2]/45 hover:text-[#C6A25A]">↺</button></span>
+          </div>
           <div class="grid grid-cols-2 gap-1.5">
-            ${slider('dx', -6, 6, 0.1, v.dx, 'Posición X (mm)')}${slider('dy', -6, 6, 0.1, v.dy, 'Posición Y (mm)')}
+            ${slider('dx', -CAL_MOVE, CAL_MOVE, 0.1, v.dx, 'Posición X (mm)')}${slider('dy', -CAL_MOVE, CAL_MOVE, 0.1, v.dy, 'Posición Y (mm)')}
           </div>
-          <div class="grid grid-cols-3 gap-1.5 mt-1">
-            ${slider('s', 0.6, 1.6, 0.02, v.s, 'Tamaño de letra')}${slider('w', 0.5, 1.3, 0.01, v.w, 'Ancho de caja')}${slider('h', 0.5, 1.6, 0.01, v.h, 'Alto de caja')}
-          </div>
+          <div class="grid grid-cols-${sizes.length} gap-1.5 mt-1">${sizes.join('')}</div>
         </div>`;
       }).join('') : '<p class="text-[10px] text-[#F0E6D2]/50">Esta cara no tiene bloques calibrables.</p>';
       host.querySelectorAll('[data-cal-block]').forEach((input) => input.addEventListener('input', () => {
@@ -2681,7 +2732,14 @@
         const t = calTarget(p, sd, true);
         const k = input.dataset.calBlock;
         t[k] = { ...CAL_ZERO, ...(t[k] || {}), [input.dataset.calProp]: parseFloat(input.value) };
-        host.querySelector(`[data-cal-readout="${k}"]`).textContent = calReadout(t[k]);
+        host.querySelector(`[data-cal-readout="${k}"]`).textContent = calReadout(t[k], input.dataset.calKind);
+        renderInspector();
+      }));
+      host.querySelectorAll('[data-cal-reset]').forEach((btn) => btn.addEventListener('click', () => {
+        const p = getSelectedPiece();
+        const t = calTarget(p, calSide(p), false);
+        delete t[btn.dataset.calReset];
+        renderCalibrationPanel(true);
         renderInspector();
       }));
     }
@@ -3399,9 +3457,17 @@ if (failed.length) {
           state.artOverrides[k] = { ...cur, ...v, url: v.url || cur.url || null };
         }
       }
-      if (data.templateCalibrations) state.templateCalibrations = { ...state.templateCalibrations, ...data.templateCalibrations };
+      if (data.templateCalibrations) {
+        const tc = { ...data.templateCalibrations };
+        if (tc.karmany) tc.karmany = migrateKarmanyBlocks(tc.karmany);
+        state.templateCalibrations = { ...state.templateCalibrations, ...tc };
+      }
       if (data.anchorCalibrations) {
-        for (const [k, v] of Object.entries(data.anchorCalibrations)) state.anchorCalibrations[k] = migrateCalibration(v);
+        for (const [k, v] of Object.entries(data.anchorCalibrations)) {
+          const c = migrateCalibration(v);
+          if (c?.front && PIECES.find((p) => p.id === k)?.family === 'karmany') c.front = migrateKarmanyBlocks(c.front);
+          state.anchorCalibrations[k] = c;
+        }
       }
       if (typeof data.textGrow === 'boolean') { state.textGrow = data.textGrow; document.getElementById('ctrl-text-grow').checked = data.textGrow; }
       if (typeof data.textScale === 'number') {

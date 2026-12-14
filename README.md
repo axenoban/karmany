@@ -50,14 +50,28 @@ Cada texto se mide con la fuente real y se ajusta a su caja: si sobra espacio cr
 
 ## Calibración fina (Capa 3)
 
-Cada tipo de componente (familia de cartas, cara y componente de mesa) tiene sus propios bloques: cabecera, reglas, escudo, pie, etc. Por bloque se ajustan la **posición X/Y**, el **tamaño de letra** y el **ancho y alto de la caja**.
+Cada tipo de componente (familia de cartas, cara y componente de mesa) tiene sus propios bloques: nombre, reglas, escudo, poder, elemento, etc. Todos se mueven en **X/Y** (±12 mm) y cada uno muestra solo los controles que le afectan:
+
+| Clase de bloque | Ejemplos | Controles |
+|---|---|---|
+| Párrafo en caja | Habilidad, efecto, condición, victoria/derrota | Tamaño de letra, ancho y alto de caja |
+| Línea | Nombre, rótulos, requisitos | Tamaño de letra y ancho máximo |
+| Franja | Nivel y vínculo de Karmany | Tamaño de letras e iconos y ancho de la franja (acerca o separa los tres tramos) |
+| Icono con cifra | Poder y elemento de Karmany, escudo de Bestias, costes, puntos PL | Tamaño del conjunto (cifra, rótulo e icono escalan juntos sobre su centro) |
 
 - **Todo el tipo** (por defecto): el ajuste se aplica a todas las piezas de ese tipo y esa cara. Nunca afecta a otro tipo: calibrar una loseta no cambia una carta.
 - **Solo esta pieza**: un ajuste propio que se suma al del tipo.
+- **↺** junto a cada bloque lo devuelve a cero en el ámbito activo.
+
+En Karmany, **Poder** y **Elemento** son bloques separados para encajarlos en el hexágono y el círculo de cada marco. Un `art-overrides.json` antiguo con el bloque conjunto «Poder y elemento» se reparte solo entre los dos al importarlo.
+
+Las piezas no imprimen pie («KARMANY MONSTA: …»). Para recuperarlo, `SHOW_FOOTER = true` en `index.html`; vuelve también su bloque de calibración.
 
 ## Marcos externos
 
 En **Capa 2** se puede cargar un marco propio en PNG, JPG o WebP para cualquier familia. La web quita el fondo blanco exterior, recorta los márgenes y perfora la ventana de arte; la ilustración llena exactamente esa ventana. **Aplicar este marco a todo el tipo** lo copia a todas las piezas del mismo tipo. Para encajar los textos en el nuevo marco se usa la calibración del tipo.
+
+Cada marco debe seguir la distribución de su familia: un marco de Karmany (hexágono de poder, círculo de elemento, banda de nivel y papel de reglas) no sirve para Entrenadores o Misiones, cuyo nombre y textos van en otras zonas. El texto de reglas es oscuro: si cae sobre el borde oscuro del marco no se lee, así que su caja tiene que quedar dentro del papel claro (normalmente con **Ancho de caja** en torno al 90 %).
 
 ## Componentes de mesa
 
