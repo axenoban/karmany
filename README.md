@@ -196,6 +196,14 @@ Tamaño de cada PNG de carta o loseta en píxeles, según el perfil de imprenta:
 
 Los componentes de mesa se exportan a 300 DPI exactos de su medida con sangrado (por ejemplo, el tablero personal a 4323 × 3260 px y la ayuda rápida a 2551 × 1819 px).
 
+### Calidad de las imágenes
+
+Subir una imagen no le quita calidad: se guarda el archivo original tal cual, en el autoguardado local y en el guardado en la nube. Un JPG ya trae su propia compresión, así que es mejor subir PNG.
+
+Al exportar a PNG, cada imagen que hay que reducir (ilustración, marco externo, emblema de la Capa 4) se reduce con un filtro Lanczos-3 a los píxeles exactos que ocupa a 300 DPI, alineada con la rejilla de píxeles. El navegador la pinta después 1:1, sin volver a filtrarla. Así se conserva el detalle fino (escamas, plumas, pelo) y no aparece moiré. Las imágenes más pequeñas que su hueco se dejan como están: ampliarlas no añade detalle. El SVG vectorial sigue llevando los originales.
+
+La lista de comprobación del Inspector muestra la **resolución efectiva del arte**: los DPI reales con que se imprimirá la ilustración en el hueco que ocupa de verdad. Ese hueco puede ser la ventana de la plantilla, la de un marco externo o la carta entera a sangre (Full Art), con la escala de la Capa 1. Por debajo de 280 DPI la pieza pasa a **WARN** e indica cuántos píxeles hacen falta para llegar a 300 DPI. El tamaño de cada ilustración se lee de los primeros bytes del archivo, sin descargarlo entero.
+
 ## Guardado del trabajo
 
 Lo que se ajusta en la web se guarda en dos niveles:
