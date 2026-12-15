@@ -230,10 +230,31 @@
     "B-21": {
       "front": {
         "header": {
-          "dx": -3.3,
-          "dy": 0,
+          "dx": -4,
+          "dy": 0.1,
+          "h": 1,
+          "s": 0.97,
+          "w": 1
+        },
+        "results": {
+          "dx": 1.4,
+          "dy": -0.2,
           "h": 1,
           "s": 1,
+          "w": 1
+        },
+        "rules": {
+          "dx": -0.1,
+          "dy": 0.2,
+          "h": 1.14,
+          "s": 1.15,
+          "w": 1.05
+        },
+        "shield": {
+          "dx": 0,
+          "dy": 0.6,
+          "h": 1,
+          "s": 0.75,
           "w": 1
         }
       }
@@ -817,15 +838,60 @@
       "url": "img-karmany/b-08-460b2dc6.png",
       "widthPx": 1672
     },
+    "B-09": {
+      "heightPx": 941,
+      "url": "img-karmany/b-09-693370dd.png",
+      "widthPx": 1672
+    },
+    "B-10": {
+      "heightPx": 941,
+      "url": "img-karmany/b-10-8355042c.png",
+      "widthPx": 1672
+    },
+    "B-11": {
+      "heightPx": 941,
+      "url": "img-karmany/b-11-a9a94b97.png",
+      "widthPx": 1672
+    },
+    "B-12": {
+      "heightPx": 941,
+      "url": "img-karmany/b-12-36a0347e.png",
+      "widthPx": 1671
+    },
+    "B-13": {
+      "heightPx": 941,
+      "url": "img-karmany/b-13-b7bef881.png",
+      "widthPx": 1671
+    },
     "B-14": {
       "heightPx": 1530,
       "url": "img-karmany/b-14-1bf4e9c2.jpg",
       "widthPx": 2720
     },
+    "B-15": {
+      "heightPx": 941,
+      "url": "img-karmany/b-15-118a055c.png",
+      "widthPx": 1672
+    },
+    "B-16": {
+      "heightPx": 941,
+      "url": "img-karmany/b-16-34da1020.png",
+      "widthPx": 1672
+    },
+    "B-17": {
+      "heightPx": 941,
+      "url": "img-karmany/b-17-3ede480c.png",
+      "widthPx": 1672
+    },
     "B-18": {
       "heightPx": 1530,
       "url": "img-karmany/b-18-4feb287f.jpg",
       "widthPx": 2720
+    },
+    "B-19": {
+      "heightPx": 941,
+      "url": "img-karmany/b-19-1e9be29c.png",
+      "widthPx": 1672
     },
     "B-20": {
       "heightPx": 941,
@@ -838,10 +904,10 @@
       "widthPx": 1672
     },
     "B-22": {
-      "heightPx": 1530,
+      "heightPx": 941,
       "scale": 0.98,
-      "url": "img-karmany/b-22-3218857f.jpg",
-      "widthPx": 2720
+      "url": "img-karmany/b-22-605bea09.png",
+      "widthPx": 1672
     },
     "B-23": {
       "heightPx": 941,
@@ -1558,5 +1624,5 @@
   "textGrow": true,
   "textScale": 1,
   "version": "0.75",
-  "savedAt": "2026-12-14T23:38:48.014Z"
+  "savedAt": "2026-12-15T01:36:54.233Z"
 }
