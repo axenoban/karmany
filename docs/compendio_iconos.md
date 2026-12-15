@@ -341,6 +341,8 @@ Los marcadores son piezas redondas de mesa. Sus emblemas se dibujan como monedas
 
 ## Dados
 
+> **Descartado:** los dados no se imprimen, así que estos 5 iconos (dado-instinto, dado-riesgo, cara-descartar, cara-intercambiar y cara-triunfo) no se generan. Forja Studio sigue dibujando sus marcas nativas en la hoja de dados. Las fichas se conservan por si algún día se fabrican.
+
 Los dados tienen caras de 22 mm. Sus símbolos se imprimen pequeños junto a la cifra y deben poder grabarse, así que el sello manda. El emblema se usa en la web y en la ayuda rápida.
 
 ### dado-instinto · Dado de Instinto

@@ -1720,6 +1720,7 @@
         const sc = ov.scale ?? 1;
         const ox = ov.offsetX ?? 0;
         const oy = ov.offsetY ?? 0;
+        artBoxSeen.set(piece.id, { w: w * sc, h: h * sc, bw: w, bh: h, sc });
         const flip = flipX ? ` transform="translate(${(cx * 2).toFixed(2)},0) scale(-1,1)"` : '';
         return `${baseBg}
           <g${flip}>
@@ -2952,6 +2953,130 @@
       return [...fitOverflows.keys()].filter((k) => k.startsWith(`${piece.id}:`)).map((k) => k.slice(piece.id.length + 1));
     }
 
+    // --- Resolución efectiva de la ilustración (aviso de la lista de comprobación) ---
+    // La caja es la que usó de verdad renderArtLayer (ventana nativa, ventana de un marco
+    // externo, Full Art a sangre, escala de la Capa 1) y la imagen se pinta con «slice»,
+    // así que los DPI efectivos son 25,4 · min(ancho_px / ancho_mm, alto_px / alto_mm).
+    const ART_MIN_DPI = 280;
+    const artBoxSeen = new Map();       // id de pieza -> { w, h (mm, con escala), bw, bh, sc }
+    const artPxCache = new Map();       // url -> { w, h } | null (no se pudo leer)
+    const artPxPending = new Set();
+    const artPxQueue = [];
+    let artPxActive = 0;
+
+    // Ancho y alto de una PNG, JPEG o WebP a partir de sus primeros bytes.
+    function parseImageHeader(b) {
+      const u16 = (i) => (b[i] << 8) | b[i + 1];
+      const u32 = (i) => ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
+      if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return { w: u32(16), h: u32(20) };
+      if (b.length >= 4 && b[0] === 0xFF && b[1] === 0xD8) {
+        let i = 2;
+        while (i + 9 < b.length) {
+          if (b[i] !== 0xFF) return null;
+          const mk = b[i + 1];
+          if (mk === 0xFF) { i++; continue; }
+          if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) return { w: u16(i + 7), h: u16(i + 5) };
+          if (mk === 0xD8 || mk === 0x01 || (mk >= 0xD0 && mk <= 0xD7)) { i += 2; continue; }
+          i += 2 + u16(i + 2);
+        }
+        return null;
+      }
+      const tag = (i) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+      if (b.length >= 30 && tag(0) === 'RIFF' && tag(8) === 'WEBP') {
+        const ch = tag(12);
+        if (ch === 'VP8 ') return { w: ((b[27] << 8) | b[26]) & 0x3FFF, h: ((b[29] << 8) | b[28]) & 0x3FFF };
+        if (ch === 'VP8L') return { w: 1 + (((b[22] & 0x3F) << 8) | b[21]), h: 1 + (((b[24] & 0x0F) << 10) | (b[23] << 2) | ((b[22] & 0xC0) >> 6)) };
+        if (ch === 'VP8X') return { w: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), h: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+      }
+      return null;
+    }
+    // Primeros bytes de una URL: pide un rango y, si el servidor lo ignora, corta la descarga.
+    async function fetchHead(url, max = 65536) {
+      const r = await fetch(url, { headers: { Range: `bytes=0-${max - 1}` } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!r.body) return new Uint8Array(await r.arrayBuffer()).subarray(0, max);
+      const reader = r.body.getReader();
+      const parts = []; let n = 0;
+      while (n < max) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); n += value.length;
+      }
+      reader.cancel().catch(() => {});
+      const out = new Uint8Array(Math.min(n, max)); let o = 0;
+      for (const p of parts) { const take = Math.min(p.length, out.length - o); out.set(p.subarray(0, take), o); o += take; if (o >= out.length) break; }
+      return out;
+    }
+    async function probeImagePx(url) {
+      try {
+        let head = null;
+        if (url.startsWith('data:')) {
+          const info = dataUrlInfo(url);
+          if (info?.base64) {
+            const bin = atob(info.body.slice(0, 87380));
+            head = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) head[i] = bin.charCodeAt(i);
+          }
+        } else if (!url.startsWith('blob:')) {
+          head = await fetchHead(url);
+        }
+        const d = head && parseImageHeader(head);
+        if (d?.w && d?.h) return d;
+      } catch (err) { /* se intenta decodificando la imagen */ }
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+    // Tamaño conocido de una imagen; si aún no se conoce, lo pide (4 a la vez) y devuelve undefined.
+    function artPxOf(url) {
+      if (artPxCache.has(url)) return artPxCache.get(url);
+      if (!artPxPending.has(url)) { artPxPending.add(url); artPxQueue.push(url); pumpArtPx(); }
+      return undefined;
+    }
+    function pumpArtPx() {
+      while (artPxActive < 4 && artPxQueue.length) {
+        const url = artPxQueue.shift();
+        artPxActive++;
+        probeImagePx(url).catch(() => null).then((d) => {
+          artPxCache.set(url, d);
+          artPxPending.delete(url);
+          artPxActive--;
+          pumpArtPx();
+          artPxReady(url);
+        });
+      }
+    }
+    // Cuando llega un tamaño se actualizan el aviso de la pieza abierta y las etiquetas
+    // OK / WARN de la matriz de las piezas que usan esa imagen.
+    function artPxReady(url) {
+      const cur = PIECES.find((p) => p.id === state.selectedId);
+      if (cur && artFor(cur)?.url === url) renderLinter(cur);
+      document.querySelectorAll('#deck-grid-container [data-lint-id]').forEach((el) => {
+        const p = PIECES.find((x) => x.id === el.dataset.lintId);
+        if (p && artFor(p)?.url === url) setLintBadge(el, lintPiece(p).every((c) => c.ok));
+      });
+    }
+    function setLintBadge(el, ok) {
+      el.className = `text-[10px] font-bold px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`;
+      el.textContent = ok ? 'OK' : 'WARN';
+    }
+    function artResolution(piece) {
+      const ov = artFor(piece);
+      const box = artBoxSeen.get(piece.id);
+      if (!ov?.url || !box) return null;
+      const px = artPxOf(ov.url);
+      if (px === undefined) return { dpi: null };
+      if (!px) return null;
+      return {
+        dpi: Math.round(25.4 * Math.min(px.w / box.w, px.h / box.h)),
+        px, box,
+        need: { w: Math.ceil((box.w / 25.4) * 300), h: Math.ceil((box.h / 25.4) * 300) },
+      };
+    }
+
     function lintPiece(piece) {
       const allText = [piece.name, piece.ability, piece.passive, piece.active, piece.setup, piece.effect, piece.condition, piece.victory, piece.defeat, piece.onExplore, piece.onEnter, piece.subsequentUse].filter(Boolean).join(' ');
       const codeLeak = /\b(?:K-\d{2}|B-\d{2}|E-0\d|R-\d{2}|N[1-3]-\d{2}|L-01|EQ-\d{2}|OP-[EDCA]\d{2}|ME-[A-Z]\d)\b/.test(allText);
@@ -2966,11 +3091,14 @@
       checks.push(over.length
         ? { ok: false, text: `Texto que no cabe ni al cuerpo mínimo: ${over.join(', ')}` }
         : { ok: true, text: 'Todos los textos caben en su caja (ajuste automático)' });
-      const ov = artFor(piece);
-      if (ov?.widthPx && ov?.heightPx) {
-        const effDpi = Math.round(Math.min((ov.widthPx / 81) * 25.4, (ov.heightPx / 46) * 25.4) / (ov.scale || 1));
-        checks.push({ ok: effDpi >= 280, text: `Resolución efectiva arte: ~${effDpi} DPI` });
-      }
+      const res = artResolution(piece);
+      if (res) checks.push(res.dpi == null
+        ? { ok: true, text: 'Resolución efectiva arte: midiendo la imagen…' }
+        : {
+          ok: res.dpi >= ART_MIN_DPI,
+          text: `Resolución efectiva arte: ~${res.dpi} DPI (${res.px.w}×${res.px.h} px en ${res.box.bw.toFixed(1)}×${res.box.bh.toFixed(1)} mm${res.box.sc !== 1 ? ` al ${Math.round(res.box.sc * 100)} %` : ''})`
+            + (res.dpi >= ART_MIN_DPI ? '' : ` · para 300 DPI hacen falta ${res.need.w}×${res.need.h} px`),
+        });
       if (piece.family === 'table') {
         checks.push({ ok: true, text: `Cantidad por copia del juego: ${piece.quantity ?? 1} · caras: ${(piece.sides || ['front']).map((s) => (s === 'back' ? 'reverso' : 'anverso')).join(' + ')}` });
       }
@@ -3177,13 +3305,17 @@
       const fov = state.frameOverrides[piece.id];
       document.getElementById('spec-frame-source').textContent = (fov?.source === 'custom_png' && fov.rawUrl) ? 'Marco externo (imagen)' : 'Marco SVG Nativo';
 
-      const checks = lintPiece(piece);
-      document.getElementById('linter-status-pill').textContent = checks.every(c => c.ok) ? 'OK' : 'WARN';
-      document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
+      renderLinter(piece);
       document.getElementById('repo-art-count').textContent = `${PIECES.filter((p) => artFor(p)?.url).length} / ${PIECES.length}`;
       renderCalibrationPanel();
       updateFamilyUi();
       scheduleAutosave();
+    }
+
+    function renderLinter(piece) {
+      const checks = lintPiece(piece);
+      document.getElementById('linter-status-pill').textContent = checks.every(c => c.ok) ? 'OK' : 'WARN';
+      document.getElementById('linter-checks').innerHTML = checks.map(c => `<li class="flex items-start gap-1.5"><span class="${c.ok ? 'text-emerald-400' : 'text-amber-400'} font-bold">${c.ok ? '✓' : '!'}</span><span class="text-[#F0E6D2]/80">${esc(c.text)}</span></li>`).join('');
     }
 
     function renderDeckGrid() {
@@ -3199,7 +3331,7 @@
           <div class="w-full flex justify-center ${state.gridGrayscale ? 'filter-grayscale' : ''}" data-grid-w="${w}">${svg}</div>
           <div class="w-full flex items-center justify-between text-xs pt-2 border-t bronze-border">
             <div class="truncate"><span class="font-bold text-[#F0E6D2] group-hover:text-[#C6A25A]">${esc(p.name)}</span><span class="text-[10px] text-[#F0E6D2]/50 ml-1">${p.id}${p.quantity > 1 ? ` · ×${p.quantity}` : ''}</span></div>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${ok ? 'OK' : 'WARN'}</span>
+            <span data-lint-id="${p.id}" class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${ok ? 'OK' : 'WARN'}</span>
           </div>
         </div>`;
       }).join('');
@@ -3362,8 +3494,268 @@
       return new Blob(parts, { type: 'image/png' });
     }
 
+    // -------------------------------------------------------------------------
+    // Reducción de alta calidad de las imágenes al exportar a PNG.
+    // Al rasterizar el SVG, el navegador reduce cada <image> con un filtro sencillo
+    // que ablanda el detalle fino (escamas, plumas, pelo) y crea moiré. Antes de
+    // rasterizar, cada imagen que se va a reducir se remuestrea aquí con Lanczos-3
+    // (alfa premultiplicado) a los píxeles exactos que ocupará, alineada con la
+    // rejilla de píxeles de la exportación, para que el navegador la pinte 1:1 sin
+    // volver a filtrarla. La geometría (escala, desplazamiento, volteo, «slice»,
+    // «meet») sale de la matriz real de cada <image>, así que el resultado coincide
+    // con lo que pintaría el navegador, solo que más nítido.
+    // -------------------------------------------------------------------------
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const XLINK_NS = 'http://www.w3.org/1999/xlink';
+    const HQ_SKIP_PARENTS = new Set(['defs', 'mask', 'clipPath', 'pattern', 'symbol', 'marker']);
+    // Cachés: muchas entradas para las imágenes pequeñas (iconos, que se repiten en cada pieza)
+    // y muy pocas para las grandes (ilustraciones y marcos externos), que en un lote se repiten
+    // seguidas cuando toda una familia comparte marco.
+    const HQ_SMALL_PX = 1.5e6;
+    const hqDecoded = { small: new Map(), big: new Map() };   // url -> Promise<{ w, h, data }>
+    const hqOutputs = { small: new Map(), big: new Map() };   // url + geometría -> Promise<dataURL>
+    const HQ_MAX = { small: 48, big: 2 };
+    const lruSet = (map, key, value, max) => {
+      map.set(key, value);
+      while (map.size > max) map.delete(map.keys().next().value);
+      return value;
+    };
+
+    function lanczos3(x) {
+      if (x === 0) return 1;
+      if (x <= -3 || x >= 3) return 0;
+      const px = Math.PI * x;
+      return (3 * Math.sin(px) * Math.sin(px / 3)) / (px * px);
+    }
+    // Pesos de una dimensión. La salida i cubre en la fuente [c0 + i·step, c0 + (i+1)·step]
+    // (coordenadas continuas: el píxel k ocupa [k, k+1]). Fuera de la fuente se repite el borde.
+    function hqWeights(n, srcLen, c0, step) {
+      const scale = Math.max(1, step), sup = 3 * scale;
+      const taps = Math.ceil(2 * sup) + 2;
+      const idx = new Int32Array(n * taps), wt = new Float32Array(n * taps), cnt = new Int32Array(n);
+      for (let i = 0; i < n; i++) {
+        const c = c0 + (i + 0.5) * step;
+        const k0 = Math.floor(c - sup), k1 = Math.ceil(c + sup);
+        let m = 0, sum = 0;
+        for (let k = k0; k <= k1 && m < taps; k++) {
+          const v = lanczos3((k + 0.5 - c) / scale);
+          if (v === 0) continue;
+          idx[i * taps + m] = k < 0 ? 0 : (k >= srcLen ? srcLen - 1 : k);
+          wt[i * taps + m] = v;
+          sum += v; m++;
+        }
+        if (sum) for (let t = 0; t < m; t++) wt[i * taps + t] /= sum;
+        cnt[i] = m;
+      }
+      return { idx, wt, cnt, taps };
+    }
+    // Remuestreo separable (horizontal y luego vertical) con alfa premultiplicado.
+    function hqResample(src, sw, sh, ow, oh, cx0, sx, cy0, sy) {
+      const H = hqWeights(ow, sw, cx0, sx), V = hqWeights(oh, sh, cy0, sy);
+      let r0 = sh, r1 = -1;
+      for (let j = 0; j < oh; j++) {
+        for (let t = 0; t < V.cnt[j]; t++) { const r = V.idx[j * V.taps + t]; if (r < r0) r0 = r; if (r > r1) r1 = r; }
+      }
+      const rows = r1 - r0 + 1, rowLen = ow * 4;
+      const tmp = new Float32Array(rows * rowLen);
+      for (let r = 0; r < rows; r++) {
+        const srow = (r0 + r) * sw * 4, trow = r * rowLen;
+        for (let i = 0; i < ow; i++) {
+          let R = 0, G = 0, B = 0, A = 0;
+          const base = i * H.taps;
+          for (let t = 0; t < H.cnt[i]; t++) {
+            const p = srow + H.idx[base + t] * 4;
+            const a = src[p + 3] * H.wt[base + t];
+            R += src[p] * a; G += src[p + 1] * a; B += src[p + 2] * a; A += a;
+          }
+          const q = trow + i * 4;
+          tmp[q] = R; tmp[q + 1] = G; tmp[q + 2] = B; tmp[q + 3] = A;
+        }
+      }
+      const out = new Uint8ClampedArray(ow * oh * 4);
+      const acc = new Float32Array(rowLen);
+      for (let j = 0; j < oh; j++) {
+        acc.fill(0);
+        const base = j * V.taps;
+        for (let t = 0; t < V.cnt[j]; t++) {
+          const w = V.wt[base + t], trow = (V.idx[base + t] - r0) * rowLen;
+          for (let k = 0; k < rowLen; k++) acc[k] += tmp[trow + k] * w;
+        }
+        const orow = j * rowLen;
+        for (let k = 0; k < rowLen; k += 4) {
+          const A = acc[k + 3];
+          if (A <= 0.5) continue; // transparente: queda a 0
+          out[orow + k] = acc[k] / A;
+          out[orow + k + 1] = acc[k + 1] / A;
+          out[orow + k + 2] = acc[k + 2] / A;
+          out[orow + k + 3] = A;
+        }
+      }
+      return out;
+    }
+
+    function hqMirror(px, w, h, flipH, flipV) {
+      const out = new Uint8ClampedArray(px.length);
+      for (let y = 0; y < h; y++) {
+        const sy = flipV ? h - 1 - y : y;
+        for (let x = 0; x < w; x++) {
+          const s = (sy * w + (flipH ? w - 1 - x : x)) * 4, d = (y * w + x) * 4;
+          out[d] = px[s]; out[d + 1] = px[s + 1]; out[d + 2] = px[s + 2]; out[d + 3] = px[s + 3];
+        }
+      }
+      return out;
+    }
+
+    async function hqDecode(url) {
+      const hit = hqDecoded.small.get(url) || hqDecoded.big.get(url);
+      if (hit) return hit;
+      const pr = (async () => {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const bmp = await createImageBitmap(await r.blob());
+        const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(bmp, 0, 0);
+        bmp.close?.();
+        return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      })();
+      const d = await pr;
+      const kind = d.w * d.h <= HQ_SMALL_PX ? 'small' : 'big';
+      lruSet(hqDecoded[kind], url, Promise.resolve(d), HQ_MAX[kind]);
+      return d;
+    }
+
+    async function hqEncode(data, w, h) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0);
+      const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+      return blobToDataUrl(blob);
+    }
+
+    // Raíz del SVG en píxeles de exportación y estirada al lienzo: es lo mismo que ya hacía
+    // drawImage (estira el SVG al tamaño pedido), pero explícito, para que la medición de las
+    // imágenes y el dibujo usen la misma correspondencia mm → píxel en el PNG y en sus máscaras.
+    function svgRootForRaster(svg, w, h) {
+      return svg.replace(/<svg\b[^>]*>/, (open) => open
+        .replace(/\s(?:width|height|preserveAspectRatio)="[^"]*"/g, '')
+        .replace(/^<svg\b/, `<svg width="${w}" height="${h}" preserveAspectRatio="none"`));
+    }
+
+    async function prepareRasterImages(svg, w, h, warnings = []) {
+      if (!svg.includes('<image')) return svg;
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const root = doc.documentElement;
+      if (root.localName !== 'svg' || doc.getElementsByTagName('parsererror').length) return svg;
+      const hrefOf = (el) => el.getAttribute('href') || el.getAttributeNS(XLINK_NS, 'href') || '';
+      const imgs = [...root.getElementsByTagNameNS(SVG_NS, 'image')].filter((el) => {
+        const u = hrefOf(el);
+        if (!u || /^data:image\/svg|\.svg(?:[?#]|$)/i.test(u)) return false;
+        for (let p = el.parentNode; p && p !== root; p = p.parentNode) if (HQ_SKIP_PARENTS.has(p.localName)) return false;
+        return true;
+      });
+      if (!imgs.length) return svg;
+
+      // 1) Geometría: se monta el SVG (sin cargar las imágenes) fuera de la vista y se lee la
+      //    matriz de cada <image> en píxeles del PNG final.
+      const hrefs = imgs.map(hrefOf);
+      imgs.forEach((el) => { el.removeAttribute('href'); el.removeAttributeNS(XLINK_NS, 'href'); });
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;';
+      root.setAttribute('style', 'display:block;max-width:none;max-height:none;');
+      host.appendChild(root);
+      document.body.appendChild(host);
+      let ctm;
+      try {
+        const rr = root.getBoundingClientRect();
+        ctm = imgs.map((el) => {
+          const m = el.getScreenCTM();
+          return m && { a: m.a, b: m.b, c: m.c, d: m.d, e: m.e - rr.left, f: m.f - rr.top };
+        });
+      } finally {
+        host.remove();
+        root.removeAttribute('style');
+        imgs.forEach((el, i) => el.setAttribute('href', hrefs[i]));
+      }
+
+      // 2) Remuestreo de cada imagen que se reduce.
+      const num = (el, a) => parseFloat(el.getAttribute(a) || '0') || 0;
+      const mk = (name, attrs) => {
+        const el = root.ownerDocument.createElementNS(SVG_NS, name);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      };
+      for (const [i, el] of imgs.entries()) {
+        const m = ctm[i];
+        if (!m || Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || !m.a || !m.d) continue; // girada: la pinta el navegador
+        const x = num(el, 'x'), y = num(el, 'y'), bw = num(el, 'width'), bh = num(el, 'height');
+        if (!(bw > 0 && bh > 0)) continue;
+        let src;
+        try { src = await hqDecode(hrefs[i]); }
+        catch (err) { warnings.push(`Reducción de alta calidad no aplicada a una imagen (${err.message})`); continue; }
+        const iw = src.w, ih = src.h;
+        // Rectángulo donde se pinta la imagen según preserveAspectRatio.
+        const par = (el.getAttribute('preserveAspectRatio') || 'xMidYMid meet').trim().split(/\s+/);
+        let dx = x, dy = y, dw = bw, dh = bh;
+        if (par[0] !== 'none') {
+          const k = par[1] === 'slice' ? Math.max(bw / iw, bh / ih) : Math.min(bw / iw, bh / ih);
+          dw = iw * k; dh = ih * k;
+          const fx = /xMin/.test(par[0]) ? 0 : /xMax/.test(par[0]) ? 1 : 0.5;
+          const fy = /YMin/.test(par[0]) ? 0 : /YMax/.test(par[0]) ? 1 : 0.5;
+          dx = x + (bw - dw) * fx; dy = y + (bh - dh) * fy;
+        }
+        // Parte visible (con «slice» la recorta la caja) y su rectángulo en píxeles del PNG.
+        const vx0 = Math.max(dx, x), vx1 = Math.min(dx + dw, x + bw);
+        const vy0 = Math.max(dy, y), vy1 = Math.min(dy + dh, y + bh);
+        if (vx1 <= vx0 || vy1 <= vy0) continue;
+        const X0 = m.a * vx0 + m.e, X1 = m.a * vx1 + m.e, Y0 = m.d * vy0 + m.f, Y1 = m.d * vy1 + m.f;
+        const L = Math.floor(Math.min(X0, X1) + 1e-3), R = Math.ceil(Math.max(X0, X1) - 1e-3);
+        const T = Math.floor(Math.min(Y0, Y1) + 1e-3), B = Math.ceil(Math.max(Y0, Y1) - 1e-3);
+        const ow = R - L, oh = B - T;
+        if (ow < 1 || oh < 1) continue;
+        const stepX = iw / (dw * Math.abs(m.a)), stepY = ih / (dh * Math.abs(m.d));
+        if (stepX < 1.02 && stepY < 1.02) continue; // no se reduce: el navegador la pinta igual de bien
+        // Rejilla de salida en unidades de la imagen: cada píxel del PNG, un píxel de la salida.
+        const u0 = (L - m.e) / m.a, u1 = (R - m.e) / m.a, v0 = (T - m.f) / m.d, v1 = (B - m.f) / m.d;
+        const ux = Math.min(u0, u1), uw = Math.abs(u1 - u0), uy = Math.min(v0, v1), uh = Math.abs(v1 - v0);
+        const cx0 = ((ux - dx) * iw) / dw, sx = (uw / ow) * (iw / dw);
+        const cy0 = ((uy - dy) * ih) / dh, sy = (uh / oh) * (ih / dh);
+        // Con volteo (escala negativa) el navegador vuelve a filtrar la imagen: se voltea el
+        // propio mapa de bits y la imagen lleva un espejo local que anula el del grupo.
+        const flipH = m.a < 0, flipV = m.d < 0;
+        const key = `${hrefs[i]}|${ow}x${oh}|${cx0.toFixed(4)},${sx.toFixed(6)}|${cy0.toFixed(4)},${sy.toFixed(6)}|${+flipH}${+flipV}`;
+        const kind = iw * ih <= HQ_SMALL_PX ? 'small' : 'big';
+        let outUrl = hqOutputs[kind].get(key);
+        if (!outUrl) {
+          const px = hqResample(src.data, iw, ih, ow, oh, cx0, sx, cy0, sy);
+          outUrl = hqEncode(flipH || flipV ? hqMirror(px, ow, oh, flipH, flipV) : px, ow, oh);
+          lruSet(hqOutputs[kind], key, outUrl, HQ_MAX[kind]);
+        }
+        try { outUrl = await outUrl; }
+        catch (err) { hqOutputs[kind].delete(key); warnings.push(`Reducción de alta calidad no aplicada a una imagen (${err.message})`); continue; }
+        // Sustitución: <g> con los atributos de la imagen (transform, opacidad, recortes…),
+        // un <svg> que recorta exactamente la parte visible y la imagen ya reducida, a 1:1.
+        const g = root.ownerDocument.createElementNS(SVG_NS, 'g');
+        for (const at of [...el.attributes]) {
+          if (!['href', 'xlink:href', 'x', 'y', 'width', 'height', 'preserveAspectRatio'].includes(at.name)) g.setAttribute(at.name, at.value);
+        }
+        const clip = mk('svg', { x: vx0, y: vy0, width: vx1 - vx0, height: vy1 - vy0, viewBox: `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`, preserveAspectRatio: 'none', overflow: 'hidden' });
+        const im = mk('image', { href: outUrl, x: ux, y: uy, width: uw, height: uh, preserveAspectRatio: 'none' });
+        if (flipH || flipV) im.setAttribute('transform', `matrix(${flipH ? -1 : 1} 0 0 ${flipV ? -1 : 1} ${flipH ? 2 * ux + uw : 0} ${flipV ? 2 * uy + uh : 0})`);
+        clip.appendChild(im);
+        g.appendChild(clip);
+        el.replaceWith(g);
+      }
+      return new XMLSerializer().serializeToString(root);
+    }
+
     async function svgToPngBlob(svg, w, h, warnings = []) {
-      const ready = await embedSvgResources(svg, warnings);
+      let prepared = svgRootForRaster(svg, w, h);
+      try {
+        prepared = await prepareRasterImages(prepared, w, h, warnings);
+      } catch (err) {
+        warnings.push(`Reducción de alta calidad no aplicada (${err.message}); se usa la del navegador`);
+      }
+      const ready = await embedSvgResources(prepared, warnings);
       const url = URL.createObjectURL(new Blob([ready], { type: 'image/svg+xml;charset=utf-8' }));
       try {
         const img = new Image();
